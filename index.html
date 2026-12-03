@@ -59,7 +59,6 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP</h1>
-<p class="sub">Select a color to see who owns it.</p>
 
 <nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button></nav>
 <div class="tp on" id="p-colors">
@@ -199,7 +198,7 @@ var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,candycanename:1,eqtn:1,
 var BLOCK={enferie:1},ONLY={underwatername:["cadaver"]};
 var SPECIAL={stonename:"g:#8F8F8F:#8F8F8F:#7F7F7F:#747474:#7F7F7F:#7F7F7F",fadename:"g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2"};
 var NAMED={dark_aqua:"#00AAAA",black:"#000000",red:"#FF5555",light_purple:"#FF55FF",aqua:"#55FFFF",gray:"#AAAAAA",white:"#FFFFFF",gold:"#FFAA00",yellow:"#FFFF55",green:"#55FF55",blue:"#5555FF"};
-var DATES={"Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
+var DATES={"Stone":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
 var SERIES={"Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
 function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replace(/<italic>/g,"");var m;
  if(v=="<rainbow>")return "rainbow"+it;

@@ -127,17 +127,13 @@ def load_snaps():
 
 
 def pick_base(snaps, t):
-    """Start of the current week = the snapshot taken at the most recent Sunday 12am US Eastern.
-    Returns (base_date, week_start)."""
-    week_start = t - dt.timedelta(days=(t.weekday() + 1) % 7)
-    if week_start == t:
-        # It's Sunday and the new week just began: keep showing the week that just finished.
-        week_start = t - dt.timedelta(days=7)
-    older = [d for d in snaps if d <= week_start]
-    if older:
-        return max(older), week_start
-    earlier = [d for d in snaps if d < t]
-    return (min(earlier) if earlier else None), week_start
+    """The report is published on Sunday (US Eastern) and covers the week that just ended.
+    Its start is the snapshot from the Sunday before. Returns None if there isn't one yet."""
+    if t.weekday() != 6:
+        return None
+    lo, hi = t - dt.timedelta(days=9), t - dt.timedelta(days=7)
+    ok = [d for d in snaps if lo <= d <= hi]
+    return max(ok) if ok else None
 
 
 def compute(cur, base_snap, base_date):
@@ -206,22 +202,14 @@ def main():
         sys.exit(1)
 
     snaps = load_snaps()
-    base_date, week_start = pick_base(snaps, t)
+    base_date = pick_base(snaps, t)
 
     os.makedirs(DATA_DIR, exist_ok=True)
     if not reuse:
         write_json(sun_file, {"date": t.isoformat(), "players": cur})
 
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    if base_date is None:
-        write_json(OUT, {
-            "status": "collecting",
-            "generated": now,
-            "started": t.isoformat(),
-            "message": "Collecting the first numbers. The report starts tomorrow. Weeks run Sunday 12am to Sunday 12am US Eastern.",
-        })
-        print("First run: saved a snapshot, no report yet.")
-    else:
+    if base_date is not None:
         days = (t - base_date).days
         report = {
             "status": "ok",
@@ -229,11 +217,32 @@ def main():
             "from": base_date.isoformat(),
             "to": t.isoformat(),
             "days": days,
-            "partial": base_date != week_start,
+            "partial": False,
             "categories": compute(cur, snaps[base_date], base_date),
         }
         write_json(OUT, report)
-        print("Report covers %s to %s (%d days)." % (report["from"], report["to"], days))
+        print("Published the report for %s to %s." % (report["from"], report["to"]))
+    else:
+        # Not a publishing day (or no starting snapshot yet): keep the last report as it is.
+        keep = False
+        try:
+            with open(OUT) as fh:
+                keep = json.load(fh).get("status") == "ok"
+        except Exception:
+            pass
+        if keep:
+            print("Saved a snapshot. The report is only updated on Sundays.")
+        else:
+            sundays = [d for d in snaps if d.weekday() == 6 and d <= t]
+            first_sun = min(sundays) if sundays else t + dt.timedelta(days=(6 - t.weekday()) % 7)  # the Sunday the first week starts
+            first = first_sun + dt.timedelta(days=7)
+            write_json(OUT, {
+                "status": "collecting",
+                "generated": now,
+                "started": t.isoformat(),
+                "message": "The first weekly report comes out Sunday %s. Reports are published every Sunday at 12am US Eastern." % first.strftime("%b %-d"),
+            })
+            print("Saved a snapshot. First report on %s." % first.isoformat())
 
     # tidy: remove snapshots older than KEEP_DAYS
     cutoff = t - dt.timedelta(days=KEEP_DAYS)

@@ -231,7 +231,7 @@ function fmtD(d){var p=String(d).split("-");return new Date(Date.UTC(+p[0],+p[1]
 function weekly(){var sub=document.getElementById("wsub"),g=document.getElementById("wgrid");
 fetch(WURL+"?t="+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){g.innerHTML="";
 if(d.status!="ok"){sub.textContent=d.message||"Collecting the first numbers. Check back soon.";return}
-sub.textContent=fmtD(d.from)+" - "+fmtD(d.to)+(d.partial?" (only "+d.days+" day"+(d.days==1?"":"s")+" of data so far, the first full week starts Sunday)":"")+". The week resets Sunday 12am US Eastern. Diamonds are net: spending them lowers the number.";
+sub.textContent="Week of "+fmtD(d.from)+" to "+fmtD(d.to)+". New report every Sunday at 12am US Eastern. Diamonds are net: spending them lowers the number.";
 WCATS.forEach(function(c){var box=el("div","wc lb");box.appendChild(el("h3","",c[1]));var a=(d.categories&&d.categories[c[0]])||[];
 if(!a.length)box.appendChild(el("div","none","No data yet"));
 a.forEach(function(r,i){var b=el("button","lbr");b.type="button";b.appendChild(el("span","",(i+1)+". "+r.name));b.appendChild(el("b","",c[2](r.value)));b.onclick=function(){showPlayer(r.name)};box.appendChild(b)});g.appendChild(box)})

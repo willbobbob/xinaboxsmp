@@ -179,10 +179,11 @@ function fmtDate(ms){var d=new Date(ms);return typeof ms=="number"&&!isNaN(d)?d.
 function hm(m){m=Math.round(m);return Math.floor(m/60)+" h "+(m%60)+" min"}
 function fmtPlay(p){if(!p||typeof p.total_minutes!="number")return "Unknown";return hm(p.total_minutes)+" total ("+(typeof p.active_minutes=="number"?hm(p.active_minutes)+" active":"")+(typeof p.afk_minutes=="number"?", "+hm(p.afk_minutes)+" AFK":"")+")"}
 function ents(o){if(Array.isArray(o))return o.length&&typeof o[0]=="object"&&o[0]&&"name" in o[0]?o:[];if(o&&typeof o=="object"){var ks=["entries","players","leaderboard","results","items","data"];for(var i=0;i<ks.length;i++)if(o[ks[i]]){var r=ents(o[ks[i]]);if(r.length)return r}}return[]}
+function pid(d){var ks=["player_id","playerId","id","pid","number","num","index"];for(var i=0;i<ks.length;i++){var v=d[ks[i]];if(typeof v=="number"||(typeof v=="string"&&/^\d+$/.test(v)))return "#"+v}return d.uuid||"Unknown"}
 function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
  getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";pdet.appendChild(el("h2","",d.name||nm));
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
-  var rows=[["Player ID",d.player_id!=null?String(d.player_id):d.id!=null?String(d.id):(d.uuid||"Unknown")],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
+  var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
   var prow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v});
   getJ("/playtime?from=1&to=500").then(function(l){var a=ents(l),k=String(d.name||nm).toLowerCase();for(var i=0;i<a.length;i++){if(String(a[i].name).toLowerCase()==k){var rk=typeof a[i].rank=="number"?a[i].rank:i+1;if(prow)prow.textContent=hm(tm)+" (Rank #"+rk+")";break}}}).catch(function(){})
  }).catch(function(){none(nm)})}

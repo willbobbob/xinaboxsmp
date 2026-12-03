@@ -22,6 +22,12 @@ input:focus{border-color:#fff}
 label{display:block;margin-bottom:6px}
 .prev{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .tag{padding:6px 12px;font-size:20px;background:var(--chat)}
+.tabs{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap}
+.tb{font:inherit;padding:8px 16px;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);cursor:pointer}
+.tb:hover{outline:2px solid #fff}
+.tb.on{background:var(--chat);outline:3px solid #FFAA00}
+.tp{display:none}.tp.on{display:block}
+.gold{color:#FFAA00;text-shadow:.125em .125em 0 #2A2A00}
 .top{display:flex;gap:20px;align-items:stretch}
 .top>section{flex:1;min-width:0}
 .side{width:240px;flex:none}
@@ -51,7 +57,10 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP Nickname Colors</h1>
 <p class="sub">Select a color to see who owns it.</p>
+<p class="sub" id="upd"></p>
 
+<nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button></nav>
+<div class="tp on" id="p-colors">
 <div class="top"><section class="box"><h2>Username previewer</h2>
 <label for="u">Username</label><input id="u" value="Steve" maxlength="16" autocomplete="off">
 <div class="prev" id="prev"></div></section>
@@ -62,6 +71,12 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <label for="q">Search colors or players</label>
 <input id="q" placeholder="Type a color or player" autocomplete="off">
 <div class="grid" id="grid" style="margin-top:14px"></div>
+</div>
+<div class="tp" id="p-weekly"><section class="box"><h2 class="gold">Weekly Player Report</h2><p class="sub">Coming soon.</p></section></div>
+<div class="tp" id="p-lookup">
+<label for="pl">Player lookup</label>
+<input id="pl" list="pn" placeholder="Type a username and press Enter" autocomplete="off"><datalist id="pn"></datalist>
+<section class="box det" id="pdet" aria-live="polite" style="margin-top:14px"></section></div>
 </main>
 <script>
 // ===== EDIT HERE: [name, color, series, date issued, number issued, players] =====
@@ -101,7 +116,7 @@ var COLORS=[
 ["Seaweed","alt:#485E27:#415222:#5A662E:#485E27:#54602B:#5F712B:#617D26:#485E27:#485E27:#415222:#5F712B","Fishing 2026","Nov 2026",null,["8ees","alvii_","aniu","bleefy","cadaver","captaingzman","cites","clicktab","creatorr_","dancingfire9","freaking","jonnyballgame","l5l","l9l","lavau","louis_coolsorta","microlight","occasioned","pigax","saltsell","sekkso","shr0omsie_","sirgappo","spoonovevo","squidswag","ssrx","vniu","willbobbob","xkinny"]],
 ["Clownfish","alt:#E56D05:#E56D05:#FFFFFF","Fishing 2026","Nov 2026",null,["bleefy","dancingfire9","freaking","jonnyballgame","louis_coolsorta","shr0omsie_","spoonovevo","squidswag","ssrx","willbobbob"]],
 ["Ink Sac","alt:#223B4D:#385265:#122737:#223B4D:#122737:#223B4D:#385265:#122737","Fishing 2026","Nov 2026",null,["ssrx"]],
-["Fade","gp:#D99F4E@0:#BF774A@0.18:#CD635A@0.25:#C05266@0.33:#AE5276@0.43:#935688@0.56:#735D99@0.67:#65609F@0.82:#5B62A2@1","Thanksgiving 2026","Nov 2026",null,["alvii_","bleefy","cadaver","captaingzman","cites","coal_god","dark_blox_gaming","eli69","eqtn","fire_xd_","lavau","louis_coolsorta","roboman00","sirgappo","spoonovevo","ssrx","willbobbob","znzc"]],
+["Fade","g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2","Thanksgiving 2026","Nov 2026",null,["alvii_","bleefy","cadaver","captaingzman","cites","coal_god","dark_blox_gaming","eli69","eqtn","fire_xd_","lavau","louis_coolsorta","roboman00","sirgappo","spoonovevo","ssrx","willbobbob","znzc"]],
 ["Denim","#00618B","Community Series 4","Nov 2026",null,["eli69"]],
 ["Ultraviolet","#C800FF","Community Series 4","Nov 2026",null,["louis_coolsorta"]],
 ["Midnight","#183278","Community Series 4","Nov 2026",null,["captaingzman"]],
@@ -145,10 +160,10 @@ function render(){var t=q.value.trim().toLowerCase();grid.innerHTML="";var n=0;
  COLORS.forEach(function(c){var hit=!t||c[0].toLowerCase().indexOf(t)>-1||(c[2]||"").toLowerCase().indexOf(t)>-1||c[5].some(function(p){return p.toLowerCase().indexOf(t)>-1});if(hit){grid.appendChild(card(c));n++}});
  if(!n)grid.appendChild(el("p","none","No colors or players match that search."))}
 function preview(){prev.innerHTML="";var nm=u.value||"Steve";COLORS.forEach(function(c){var s=el("span","tag");var n=el("span","nt");paint(n,nm,c.P);s.title=c[0];s.appendChild(n);prev.appendChild(s)})}
-function showPlayer(nm){det.className="box det on";det.innerHTML="";det.appendChild(el("h2","",nm));
- var own=COLORS.filter(function(c){return c[5].indexOf(nm)>-1});
- det.appendChild(el("div","none",own.length+" color"+(own.length==1?"":"s")+" owned"));
- var w=el("div");own.forEach(function(c){var b=el("button","pc");b.type="button";b.onclick=function(){show(c)};var s=el("span");paint(s,c[0],c.P);b.appendChild(s);w.appendChild(b)});det.appendChild(w)}
+function showPlayer(nm,ids){pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("h2","",nm));
+ var own=COLORS.filter(function(c){return ids?ids.indexOf(c[6])>-1:c[5].some(function(p){return p.toLowerCase()==nm.toLowerCase()})});
+ pdet.appendChild(el("div","none",own.length+" color"+(own.length==1?"":"s")+" owned"));
+ var w=el("div");own.forEach(function(c){var b=el("button","pc");b.type="button";b.onclick=function(){tab("colors");show(c);det.scrollIntoView({block:"nearest"})};var s=el("span");paint(s,c[0],c.P);b.appendChild(s);w.appendChild(b)});pdet.appendChild(w);tab("lookup")}
 function rare(){var a=COLORS.slice().sort(function(x,y){return x[5].length-y[5].length||x[0].localeCompare(y[0])}).slice(0,3);
  var r=document.getElementById("rare");r.innerHTML="";r.appendChild(el("h2","","Rarest Colors"));r.appendChild(el("div","none","Fewest players"));
  a.forEach(function(c){var d=el("button","lbr");d.type="button";d.onclick=function(){show(c);det.scrollIntoView({block:"nearest"})};var s=el("span");paint(s,c[0],c.P);d.appendChild(s);d.appendChild(el("span","none",String(c[5].length)));r.appendChild(d)})}
@@ -156,6 +171,46 @@ function board(){var m={};COLORS.forEach(function(c){c[5].forEach(function(p){m[
  var a=Object.keys(m).map(function(p){return [p,m[p]]}).sort(function(x,y){return y[1]-x[1]||x[0].localeCompare(y[0])}).slice(0,5);
  var lb=document.getElementById("lb");lb.innerHTML="";lb.appendChild(el("h2","","Color Leaderboard"));lb.appendChild(el("div","none","Most colors owned"));
  a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showPlayer(r[0]);det.scrollIntoView({block:"nearest"})};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
-q.oninput=render;u.oninput=preview;render();preview();board();rare();
+var API="https://api.xinabox.net";
+var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,candycanename:1,eqtn:1,winter1:1,falltricolor:1,coraltest:1,mosstest:1,oceantest:1};
+var BLOCK={enferie:1},ONLY={underwatername:["cadaver"]};
+var SPECIAL={fadename:"g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2"};
+var NAMED={dark_aqua:"#00AAAA",black:"#000000",red:"#FF5555",light_purple:"#FF55FF"};
+var DATES={"Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
+var SERIES={"Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
+function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replace(/<italic>/g,"");var m;
+ if(v=="<rainbow>")return "rainbow"+it;
+ if((m=v.match(/^<gradient:([^>]+)>$/)))return "g:"+m[1]+it;
+ if((m=v.match(/^\{(alternate|split):([^}]+)\}$/)))return (m[1]=="alternate"?"alt":"split")+":"+m[2]+it;
+ if((m=v.match(/^<(#[0-9A-Fa-f]{6})>$/)))return m[1]+it;
+ if((m=v.match(/^<([a-z_]+)>$/))&&NAMED[m[1]])return NAMED[m[1]]+it;
+ return null}
+function fromData(d){var rows=[];ALL=d.players.filter(function(p){return p&&p.name&&!BLOCK[String(p.name).toLowerCase()]});
+ d.cosmetics.forEach(function(c){if(!c||!c.id||HIDE[c.id]||(c.category&&c.category!="name-color"))return;
+  var nm=String(c.name).replace(/ Name Color$/,"");var sp=SPECIAL[c.id]||mm(c.value);if(!sp||!OK.test(sp.replace(/@[0-9.]+/g,"")))return;
+  var pl=ONLY[c.id]||ALL.filter(function(p){return (p.cosmetics||[]).indexOf(c.id)>-1}).map(function(p){return p.name}).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1});
+  rows.push([nm,sp,SERIES[nm]||c.series||null,c.released||DATES[nm]||null,c.issued||null,pl,c.id])});
+ return rows}
+var pdet=document.getElementById("pdet"),plk=document.getElementById("pl"),pnl=document.getElementById("pn"),upd=document.getElementById("upd");
+function fillNames(){var s={};ALL.forEach(function(p){s[p.name]=1});COLORS.forEach(function(c){c[5].forEach(function(n){s[n]=1})});
+ pnl.innerHTML="";Object.keys(s).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1}).forEach(function(n){var o=document.createElement("option");o.value=n;pnl.appendChild(o)})}
+function none(n){pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","No player named "+n+" found."));tab("lookup")}
+function lookup(n){n=n.trim();var k=n.toLowerCase();if(!k)return;var f=null;
+ ALL.forEach(function(p){if(p.name.toLowerCase()==k)f=p.name});
+ if(!f)COLORS.forEach(function(c){c[5].forEach(function(p){if(p.toLowerCase()==k)f=p})});
+ if(f){showPlayer(f);return}
+ if(BLOCK[k]||!/^[A-Za-z0-9_]{3,16}$/.test(n))return none(n);
+ getJ("/players/"+encodeURIComponent(n)+"/cosmetics").then(function(d){var ids=(d&&d.owned&&d.owned["name-color"])||[];showPlayer((d&&d.name)||n,ids)}).catch(function(){none(n)})}
+plk.onchange=function(){lookup(plk.value)};
+function tab(n){document.querySelectorAll(".tb").forEach(function(b){b.className="tb"+(b.getAttribute("data-t")==n?" on":"")});document.querySelectorAll(".tp").forEach(function(x){x.className="tp"+(x.id=="p-"+n?" on":"")})}
+document.querySelectorAll(".tb").forEach(function(b){b.onclick=function(){tab(b.getAttribute("data-t"))}});
+function getJ(path){return fetch(API+path,{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function loadLive(){Promise.all([getJ("/cosmetics?from=1&to=500"),getJ("/cosmetics/owners?from=1&to=500")]).then(function(a){
+  var cl=Array.isArray(a[0])?a[0]:(a[0].entries||a[0].cosmetics||[]),ow=a[1].entries||[];
+  var d={cosmetics:cl,players:ow.map(function(e){return{name:e.name,cosmetics:(e.owned&&e.owned["name-color"])||[]}})};
+  var rows=fromData(d);if(rows.length<10)return;
+  COLORS.length=0;rows.forEach(function(r){r.P=parse(r[1]);COLORS.push(r)});
+  render();preview();board();rare();fillNames();upd.textContent="Live data from the server, refreshed every 5 minutes"}).catch(function(){})}
+q.oninput=render;u.oninput=preview;render();preview();board();rare();fillNames();loadLive();setInterval(loadLive,300000);
 var th=document.getElementById("th");th.onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")?d.getAttribute("data-theme")=="dark":!matchMedia("(prefers-color-scheme: light)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
 </script></body></html>

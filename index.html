@@ -75,6 +75,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <div class="grid" id="grid" style="margin-top:14px"></div>
 </div>
 <div class="tp" id="p-parts">
+<aside class="box lb" id="plb"></aside>
 <section class="box det" id="pdt" aria-live="polite"></section>
 <label for="pq">Search particle effects or players</label>
 <input id="pq" placeholder="Type a particle effect or player" autocomplete="off">
@@ -150,7 +151,7 @@ function paint(box,text,P){box.textContent="";var n=text.length;if(P.it)box.styl
  for(var i=0;i<n;i++){var c=colAt(P,i,n),s=el("span","",text[i]);s.style.color=hex(c);s.style.textShadow=".125em .125em 0 "+shade(c);box.appendChild(s)}}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function ser(c){if(!c[2])return "Series not set";return /^\d+$/.test(c[2])?"Series "+c[2]:c[2]}
-function dt(c){return c[3]||"Date not set"}
+function dt(c){return c[3]||"Oct 2026"}
 COLORS.forEach(function(c){c.P=parse(c[1])});
 var grid=document.getElementById("grid"),det=document.getElementById("det"),q=document.getElementById("q"),u=document.getElementById("u"),prev=document.getElementById("prev");
 function card(c){var b=el("button","card");b.type="button";var f=colAt(c.P,0,2);b.style.color=hex(f);b.style.textShadow=".125em .125em 0 "+shade(f);
@@ -158,11 +159,19 @@ function card(c){var b=el("button","card");b.type="button";var f=colAt(c.P,0,2);
  b.appendChild(el("div","h",ser(c)));b.appendChild(el("div","h",dt(c)));
  b.appendChild(el("div","h",c[5].length+" player"+(c[5].length==1?"":"s")));
  b.onclick=function(){show(c);det.scrollIntoView({block:"nearest"})};return b}
+function owns(list,n){var k=String(n).toLowerCase();return list.filter(function(c){return c[5].some(function(p){return p.toLowerCase()==k})})}
+function ownerView(box,n,list,what,open){box.className="box det on";box.innerHTML="";box.appendChild(el("h2","",n));
+ var a=owns(list,n);box.appendChild(el("div","none",a.length+" "+what+(a.length==1?"":"s")+" owned"));
+ var p=el("div");if(!a.length)p.appendChild(el("span","none","No "+what+"s yet."));
+ a.forEach(function(c){var b=el("button","pl");b.type="button";var sp=el("span");paint(sp,c[0],c.P);b.appendChild(sp);b.onclick=function(){open(c)};p.appendChild(b)});box.appendChild(p);
+ var v=el("button","pl","View profile");v.type="button";v.style.marginTop="8px";v.onclick=function(){showPlayer(n)};box.appendChild(v);box.scrollIntoView({block:"nearest"})}
+function showOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(det,n,COLORS,"color",show)}
+function showPOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(pdt,n,PARTS,"particle effect",pshow)}
 function show(c){det.className="box det on";det.innerHTML="";
  var h=el("h2");paint(h,c[0],c.P);det.appendChild(h);
  det.appendChild(el("div","none",ser(c)+" - issued "+dt(c)+(c[4]?" - "+c[4]+" issued":"")));
  var p=el("div");if(!c[5].length)p.appendChild(el("span","none","No players have this color yet."));
- c[5].forEach(function(n){var b=el("button","pl",n);b.type="button";b.onclick=function(){showPlayer(n)};p.appendChild(b)});det.appendChild(p)}
+ c[5].forEach(function(n){var b=el("button","pl",n);b.type="button";b.onclick=function(){showOwner(n)};p.appendChild(b)});det.appendChild(p)}
 function render(){var t=q.value.trim().toLowerCase();grid.innerHTML="";var n=0;
  COLORS.forEach(function(c){var hit=!t||c[0].toLowerCase().indexOf(t)>-1||(c[2]||"").toLowerCase().indexOf(t)>-1||c[5].some(function(p){return p.toLowerCase().indexOf(t)>-1});if(hit){grid.appendChild(card(c));n++}});
  if(!n)grid.appendChild(el("p","none","No colors or players match that search."))}
@@ -174,7 +183,7 @@ function ents(o){if(Array.isArray(o))return o.length&&typeof o[0]=="object"&&o[0
 function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
  getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";pdet.appendChild(el("h2","",d.name||nm));
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
-  var rows=[["Player ID",d.player_id!=null?String(d.player_id):d.id!=null?String(d.id):(d.uuid||"Unknown")],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)]];
+  var rows=[["Player ID",d.player_id!=null?String(d.player_id):d.id!=null?String(d.id):(d.uuid||"Unknown")],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
   var prow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v});
   getJ("/playtime?from=1&to=500").then(function(l){var a=ents(l),k=String(d.name||nm).toLowerCase();for(var i=0;i<a.length;i++){if(String(a[i].name).toLowerCase()==k){var rk=typeof a[i].rank=="number"?a[i].rank:i+1;if(prow)prow.textContent=hm(tm)+" (Rank #"+rk+")";break}}}).catch(function(){})
  }).catch(function(){none(nm)})}
@@ -184,7 +193,7 @@ function rare(){var a=COLORS.slice().sort(function(x,y){return x[5].length-y[5].
 function board(){var m={};COLORS.forEach(function(c){c[5].forEach(function(p){m[p]=(m[p]||0)+1})});
  var a=Object.keys(m).map(function(p){return [p,m[p]]}).sort(function(x,y){return y[1]-x[1]||x[0].localeCompare(y[0])}).slice(0,5);
  var lb=document.getElementById("lb");lb.innerHTML="";lb.appendChild(el("h2","","Color Leaderboard"));lb.appendChild(el("div","none","Most colors owned"));
- a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showPlayer(r[0]);det.scrollIntoView({block:"nearest"})};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
+ a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showOwner(r[0])};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
 var API="https://api.xinabox.net";
 var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,candycanename:1,eqtn:1,winter1:1,falltricolor:1,coraltest:1,mosstest:1,oceantest:1};
 var BLOCK={enferie:1},ONLY={underwatername:["cadaver"]};
@@ -245,19 +254,24 @@ function pshow(c){pdt.className="box det on";pdt.innerHTML="";
  var h=el("h2");paint(h,c[0],c.P);pdt.appendChild(h);
  pdt.appendChild(el("div","none",[c.note,c.rarity,dt(c)].filter(Boolean).join(" - ")));
  var p=el("div");if(!c[5].length)p.appendChild(el("span","none","No players have this particle effect yet."));
- c[5].forEach(function(n){var b=el("button","pl",n);b.type="button";b.onclick=function(){showPlayer(n)};p.appendChild(b)});pdt.appendChild(p)}
+ c[5].forEach(function(n){var b=el("button","pl",n);b.type="button";b.onclick=function(){showPOwner(n)};p.appendChild(b)});pdt.appendChild(p)}
 function prender(){var t=pq.value.trim().toLowerCase();pgrid.innerHTML="";var n=0;
  if(!PLOADED){pgrid.appendChild(el("p","none","Loading..."));return}
  PARTS.forEach(function(c){var hit=!t||c[0].toLowerCase().indexOf(t)>-1||(c.note||"").toLowerCase().indexOf(t)>-1||c[5].some(function(p){return p.toLowerCase().indexOf(t)>-1});if(hit){pgrid.appendChild(pcard(c));n++}});
  if(!n)pgrid.appendChild(el("p","none","No particle effects or players match that search."))}
+function pboard(){var m={};PARTS.forEach(function(c){c[5].forEach(function(p){m[p]=(m[p]||0)+1})});
+ var a=Object.keys(m).map(function(p){return [p,m[p]]}).sort(function(x,y){return y[1]-x[1]||x[0].localeCompare(y[0])}).slice(0,5);
+ var lb=document.getElementById("plb");lb.innerHTML="";lb.appendChild(el("h2","","Particle Leaderboard"));lb.appendChild(el("div","none","Most particle effects owned"));
+ if(!a.length)lb.appendChild(el("div","none","No data yet"));
+ a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showPOwner(r[0])};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
 var pdt=document.getElementById("pdt"),pq=document.getElementById("pq"),pgrid=document.getElementById("pgrid");pq.oninput=prender;
 function loadLive(){Promise.all([getJ("/cosmetics?from=1&to=500"),getJ("/cosmetics/owners?from=1&to=500")]).then(function(a){
   var cl=Array.isArray(a[0])?a[0]:(a[0].entries||a[0].cosmetics||[]),ow=a[1].entries||[];
   var d={cosmetics:cl,players:ow.map(function(e){return{name:e.name,cosmetics:(e.owned&&e.owned["name-color"])||[]}})};
-  var pr=partRows(cl,ow);if(pr.length){PARTS=pr;PLOADED=true;prender()}
+  var pr=partRows(cl,ow);if(pr.length){PARTS=pr;PLOADED=true;prender();pboard()}
   var rows=fromData(d);if(rows.length<10)return;
   COLORS.length=0;rows.forEach(function(r){r.P=parse(r[1]);COLORS.push(r)});
   render();preview();board();rare();fillNames()}).catch(function(){})}
-q.oninput=render;u.oninput=preview;render();preview();board();rare();fillNames();weekly();prender();loadLive();setInterval(loadLive,300000);
+q.oninput=render;u.oninput=preview;render();preview();board();rare();fillNames();weekly();prender();pboard();loadLive();setInterval(loadLive,300000);
 var th=document.getElementById("th");th.onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")?d.getAttribute("data-theme")=="dark":!matchMedia("(prefers-color-scheme: light)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
 </script></body></html>

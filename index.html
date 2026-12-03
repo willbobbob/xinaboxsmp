@@ -27,10 +27,13 @@ label{display:block;margin-bottom:6px}
 .tb:hover{outline:2px solid #fff}
 .tb.on{background:var(--chat);outline:3px solid #FFAA00}
 .tp{display:none}.tp.on{display:block}
+.prow{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:2px solid var(--edge);flex-wrap:wrap}
+.prow span:last-child{word-break:break-all;text-align:right}
 .gold{color:#FFAA00;text-shadow:.125em .125em 0 #2A2A00}
 .top{display:flex;gap:20px;align-items:stretch}
 .top>section{flex:1;min-width:0}
 .side{width:240px;flex:none}
+.wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.wc h3{color:#FFAA00;text-shadow:.125em .125em 0 #2A2A00;margin:0 0 6px;font-size:1em}.wc .lbr b{font-weight:normal;opacity:.85}
 .lb{width:100%}
 .lbr{display:flex;justify-content:space-between;gap:8px;padding:4px 0;width:100%;font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
 .lbr:hover{text-decoration:underline}
@@ -72,7 +75,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <input id="q" placeholder="Type a color or player" autocomplete="off">
 <div class="grid" id="grid" style="margin-top:14px"></div>
 </div>
-<div class="tp" id="p-weekly"><section class="box"><h2 class="gold">Weekly Player Report</h2><p class="sub">Coming soon.</p></section></div>
+<div class="tp" id="p-weekly"><section class="box"><h2 class="gold">Weekly Player Report</h2><p class="sub" id="wsub">Loading...</p><div class="wg" id="wgrid"></div></section></div>
 <div class="tp" id="p-lookup">
 <label for="pl">Player lookup</label>
 <input id="pl" list="pn" placeholder="Type a username and press Enter" autocomplete="off"><datalist id="pn"></datalist>
@@ -160,10 +163,12 @@ function render(){var t=q.value.trim().toLowerCase();grid.innerHTML="";var n=0;
  COLORS.forEach(function(c){var hit=!t||c[0].toLowerCase().indexOf(t)>-1||(c[2]||"").toLowerCase().indexOf(t)>-1||c[5].some(function(p){return p.toLowerCase().indexOf(t)>-1});if(hit){grid.appendChild(card(c));n++}});
  if(!n)grid.appendChild(el("p","none","No colors or players match that search."))}
 function preview(){prev.innerHTML="";var nm=u.value||"Steve";COLORS.forEach(function(c){var s=el("span","tag");var n=el("span","nt");paint(n,nm,c.P);s.title=c[0];s.appendChild(n);prev.appendChild(s)})}
-function showPlayer(nm,ids){pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("h2","",nm));
- var own=COLORS.filter(function(c){return ids?ids.indexOf(c[6])>-1:c[5].some(function(p){return p.toLowerCase()==nm.toLowerCase()})});
- pdet.appendChild(el("div","none",own.length+" color"+(own.length==1?"":"s")+" owned"));
- var w=el("div");own.forEach(function(c){var b=el("button","pc");b.type="button";b.onclick=function(){tab("colors");show(c);det.scrollIntoView({block:"nearest"})};var s=el("span");paint(s,c[0],c.P);b.appendChild(s);w.appendChild(b)});pdet.appendChild(w);tab("lookup")}
+function fmtDate(ms){var d=new Date(ms);return typeof ms=="number"&&!isNaN(d)?d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}):"Unknown"}
+function hm(m){m=Math.round(m);return Math.floor(m/60)+" h "+(m%60)+" min"}
+function fmtPlay(p){if(!p||typeof p.total_minutes!="number")return "Unknown";return hm(p.total_minutes)+" total ("+(typeof p.active_minutes=="number"?hm(p.active_minutes)+" active":"")+(typeof p.afk_minutes=="number"?", "+hm(p.afk_minutes)+" AFK":"")+")"}
+function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
+ getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";pdet.appendChild(el("h2","",d.name||nm));
+  [["Player ID",d.uuid||"Unknown"],["First joined",fmtDate(d.first_joined)],["Playtime",fmtPlay(d.playtime)]].forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));x.appendChild(el("span","",r[1]));pdet.appendChild(x)})}).catch(function(){none(nm)})}
 function rare(){var a=COLORS.slice().sort(function(x,y){return x[5].length-y[5].length||x[0].localeCompare(y[0])}).slice(0,3);
  var r=document.getElementById("rare");r.innerHTML="";r.appendChild(el("h2","","Rarest Colors"));r.appendChild(el("div","none","Fewest players"));
  a.forEach(function(c){var d=el("button","lbr");d.type="button";d.onclick=function(){show(c);det.scrollIntoView({block:"nearest"})};var s=el("span");paint(s,c[0],c.P);d.appendChild(s);d.appendChild(el("span","none",String(c[5].length)));r.appendChild(d)})}
@@ -198,10 +203,21 @@ function none(n){pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(
 function lookup(n){n=n.trim();var k=n.toLowerCase();if(!k)return;var f=null;
  ALL.forEach(function(p){if(p.name.toLowerCase()==k)f=p.name});
  if(!f)COLORS.forEach(function(c){c[5].forEach(function(p){if(p.toLowerCase()==k)f=p})});
- if(f){showPlayer(f);return}
  if(BLOCK[k]||!/^[A-Za-z0-9_]{3,16}$/.test(n))return none(n);
- getJ("/players/"+encodeURIComponent(n)+"/cosmetics").then(function(d){var ids=(d&&d.owned&&d.owned["name-color"])||[];showPlayer((d&&d.name)||n,ids)}).catch(function(){none(n)})}
+ showPlayer(f||n)}
 plk.onchange=function(){lookup(plk.value)};
+var WURL="https://raw.githubusercontent.com/willzeljo/xinaboxsmp/main/weekly.json";
+function fmtMin(m){var h=Math.floor(m/60);return h>=24?Math.floor(h/24)+"d "+(h%24)+"h":h+"h "+(m%60)+"m"}
+var WCATS=[["playtime","Playtime",fmtMin],["diamonds","Diamonds Gained",function(v){return "+"+v.toLocaleString()}],["fishing","Most Fished",function(v){return v.toLocaleString()}],["mining","Blocks Mined",function(v){return v.toLocaleString()}],["deaths","Deaths",function(v){return v.toLocaleString()}]];
+function fmtD(d){var p=String(d).split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:"UTC"})}
+function weekly(){var sub=document.getElementById("wsub"),g=document.getElementById("wgrid");
+fetch(WURL+"?t="+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){g.innerHTML="";
+if(d.status!="ok"){sub.textContent=d.message||"Collecting the first numbers. Check back soon.";return}
+sub.textContent=fmtD(d.from)+" - "+fmtD(d.to)+(d.partial?" (only "+d.days+" day"+(d.days==1?"":"s")+" of data so far, the first full week starts Sunday)":"")+". The week resets Sunday 12am US Eastern. Diamonds are net: spending them lowers the number.";
+WCATS.forEach(function(c){var box=el("div","wc lb");box.appendChild(el("h3","",c[1]));var a=(d.categories&&d.categories[c[0]])||[];
+if(!a.length)box.appendChild(el("div","none","No data yet"));
+a.forEach(function(r,i){var b=el("button","lbr");b.type="button";b.appendChild(el("span","",(i+1)+". "+r.name));b.appendChild(el("b","",c[2](r.value)));b.onclick=function(){showPlayer(r.name)};box.appendChild(b)});g.appendChild(box)})
+}).catch(function(){sub.textContent="The weekly report isn't available yet. Check back soon."})}
 function tab(n){document.querySelectorAll(".tb").forEach(function(b){b.className="tb"+(b.getAttribute("data-t")==n?" on":"")});document.querySelectorAll(".tp").forEach(function(x){x.className="tp"+(x.id=="p-"+n?" on":"")})}
 document.querySelectorAll(".tb").forEach(function(b){b.onclick=function(){tab(b.getAttribute("data-t"))}});
 function getJ(path){return fetch(API+path,{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
@@ -211,6 +227,6 @@ function loadLive(){Promise.all([getJ("/cosmetics?from=1&to=500"),getJ("/cosmeti
   var rows=fromData(d);if(rows.length<10)return;
   COLORS.length=0;rows.forEach(function(r){r.P=parse(r[1]);COLORS.push(r)});
   render();preview();board();rare();fillNames();upd.textContent="Live data from the server, refreshed every 5 minutes"}).catch(function(){})}
-q.oninput=render;u.oninput=preview;render();preview();board();rare();fillNames();loadLive();setInterval(loadLive,300000);
+q.oninput=render;u.oninput=preview;render();preview();board();rare();fillNames();weekly();loadLive();setInterval(loadLive,300000);
 var th=document.getElementById("th");th.onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")?d.getAttribute("data-theme")=="dark":!matchMedia("(prefers-color-scheme: light)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
 </script></body></html>

@@ -209,7 +209,7 @@ function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replac
  if((m=v.match(/^<([a-z_]+)>$/))&&NAMED[m[1]])return NAMED[m[1]]+it;
  return null}
 function fromData(d){var rows=[];ALL=d.players.filter(function(p){return p&&p.name&&!BLOCK[String(p.name).toLowerCase()]});
- d.cosmetics.forEach(function(c){if(!c||!c.id||HIDE[c.id]||(c.category&&c.category!="name-color"))return;
+ d.cosmetics.forEach(function(c){if(!c||!c.id||HIDE[c.id]||/spruce/i.test(c.id+" "+c.name)||(c.category&&c.category!="name-color"))return;
   var nm=String(c.name).replace(/ Name Color$/,"");var sp=SPECIAL[c.id]||mm(c.value);if(!sp||!OK.test(sp.replace(/@[0-9.]+/g,"")))return;
   var pl=ONLY[c.id]||ALL.filter(function(p){return (p.cosmetics||[]).indexOf(c.id)>-1}).map(function(p){return p.name}).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1});
   rows.push([nm,sp,SERIES[nm]||c.series||null,c.released||DATES[nm]||null,c.issued||null,pl,c.id])});
@@ -224,7 +224,7 @@ function lookup(n){n=n.trim();var k=n.toLowerCase();if(!k)return;var f=null;
  if(BLOCK[k]||!/^[A-Za-z0-9_]{3,16}$/.test(n))return none(n);
  showPlayer(f||n)}
 plk.onchange=function(){lookup(plk.value)};
-var WURL="https://raw.githubusercontent.com/willzeljo/xinaboxsmp/main/weekly.json";
+var WURL="https://raw.githubusercontent.com/willbobbob/xinaboxsmp/main/weekly.json";
 function fmtMin(m){var h=Math.floor(m/60);return h>=24?Math.floor(h/24)+"d "+(h%24)+"h":h+"h "+(m%60)+"m"}
 var WCATS=[["playtime","Playtime",fmtMin],["diamonds","Diamonds Gained",function(v){return "+"+v.toLocaleString()}],["fishing","Most Fished",function(v){return v.toLocaleString()}],["mining","Blocks Mined",function(v){return v.toLocaleString()}],["deaths","Deaths",function(v){return v.toLocaleString()}]];
 function fmtD(d){var p=String(d).split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:"UTC"})}

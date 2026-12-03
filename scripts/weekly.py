@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import time
+from zoneinfo import ZoneInfo
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,8 +35,9 @@ CATS = [("playtime", "play"), ("diamonds", "dia"), ("fishing", "fish"), ("mining
 
 
 def today():
+    """Today's date in US Eastern time, because the week runs Sunday 12am to Sunday 12am there."""
     t = os.environ.get("TODAY")
-    return dt.date.fromisoformat(t) if t else dt.datetime.now(dt.timezone.utc).date()
+    return dt.date.fromisoformat(t) if t else dt.datetime.now(ZoneInfo("America/New_York")).date()
 
 
 def get(path, tries=4):
@@ -125,13 +127,17 @@ def load_snaps():
 
 
 def pick_base(snaps, t):
-    """The snapshot from 7 days ago, or the oldest earlier one while history is still short."""
-    target = t - dt.timedelta(days=WINDOW_DAYS)
-    older = [d for d in snaps if d <= target]
+    """Start of the current week = the snapshot taken at the most recent Sunday 12am US Eastern.
+    Returns (base_date, week_start)."""
+    week_start = t - dt.timedelta(days=(t.weekday() + 1) % 7)
+    if week_start == t:
+        # It's Sunday and the new week just began: keep showing the week that just finished.
+        week_start = t - dt.timedelta(days=7)
+    older = [d for d in snaps if d <= week_start]
     if older:
-        return max(older)
+        return max(older), week_start
     earlier = [d for d in snaps if d < t]
-    return min(earlier) if earlier else None
+    return (min(earlier) if earlier else None), week_start
 
 
 def compute(cur, base_snap, base_date):
@@ -174,26 +180,37 @@ def write_json(path, obj):
 
 def main():
     t = today()
-    names = player_names()
+    sun_file = os.path.join(DATA_DIR, "snap-%s.json" % t.isoformat())
+    if t.weekday() == 6 and os.path.exists(sun_file):
+        # Sunday snapshot already taken near midnight: keep it, just rebuild the report from it.
+        with open(sun_file) as fh:
+            cur = json.load(fh)["players"]
+        names = {k: v["name"] for k, v in cur.items()}
+        reuse = True
+    else:
+        reuse = False
+        names = player_names()
     if len(names) < 5:
         print("Found too few players (%d). Stopping so nothing wrong gets saved." % len(names))
         sys.exit(1)
     print("Found %d players" % len(names))
 
-    cur = {}
-    for key, nm in sorted(names.items()):
-        p = profile(nm)
-        if p:
-            cur[key] = p
+    if not reuse:
+        cur = {}
+        for key, nm in sorted(names.items()):
+            p = profile(nm)
+            if p:
+                cur[key] = p
     if len(cur) < 0.8 * len(names):
         print("Only got %d of %d profiles. Stopping so nothing wrong gets saved." % (len(cur), len(names)))
         sys.exit(1)
 
     snaps = load_snaps()
-    base_date = pick_base(snaps, t)
+    base_date, week_start = pick_base(snaps, t)
 
     os.makedirs(DATA_DIR, exist_ok=True)
-    write_json(os.path.join(DATA_DIR, "snap-%s.json" % t.isoformat()), {"date": t.isoformat(), "players": cur})
+    if not reuse:
+        write_json(sun_file, {"date": t.isoformat(), "players": cur})
 
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     if base_date is None:
@@ -201,7 +218,7 @@ def main():
             "status": "collecting",
             "generated": now,
             "started": t.isoformat(),
-            "message": "Collecting the first numbers. The report starts tomorrow.",
+            "message": "Collecting the first numbers. The report starts tomorrow. Weeks run Sunday 12am to Sunday 12am US Eastern.",
         })
         print("First run: saved a snapshot, no report yet.")
     else:
@@ -212,7 +229,7 @@ def main():
             "from": base_date.isoformat(),
             "to": t.isoformat(),
             "days": days,
-            "partial": days < WINDOW_DAYS,
+            "partial": base_date != week_start,
             "categories": compute(cur, snaps[base_date], base_date),
         }
         write_json(OUT, report)

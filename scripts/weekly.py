@@ -30,8 +30,35 @@ BLOCK = {"enferie"}  # players left out of the report (lowercase)
 DATA_DIR = "data"
 OUT = "weekly.json"
 
-# report category -> field name in the saved snapshot
-CATS = [("playtime", "play"), ("diamonds", "dia"), ("fishing", "fish"), ("mining", "mined"), ("deaths", "deaths")]
+# report category -> field name in the saved snapshot.
+# Every category is worked out each week; the website decides which ones to show.
+CATS = [
+    ("playtime", "play"),          # active playtime (minutes, AFK not counted)
+    ("total_playtime", "tplay"),   # playtime including AFK (minutes)
+    ("afk", "afk"),                # AFK time (minutes)
+    ("diamonds", "dia"),           # diamonds held (net)
+    ("fishing", "fish"),           # fish caught
+    ("fish_loot", "floot"),        # fishing loot rolls (all rarities)
+    ("best_catches", "frare"),     # rare + epic fishing loot
+    ("epic_catches", "fepic"),     # epic fishing loot
+    ("mining", "mined"),           # blocks mined
+    ("mine_loot", "mloot"),        # mining loot rolls (all rarities)
+    ("lucky_miner", "mrare"),      # rare + epic mining loot
+    ("epic_finds", "mepic"),       # epic mining loot
+    ("deaths", "deaths"),
+    ("mob_kills", "mobs"),
+    ("player_kills", "pvp"),
+    ("crafted", "craft"),          # items crafted
+    ("walked", "walk"),            # km walked
+    ("jumps", "jumps"),
+]
+# Player of the Week: points for placing in these categories (1st = 5 points ... 5th = 1 point)
+MVP_CATS = ["playtime", "diamonds", "fishing", "best_catches", "mining", "lucky_miner",
+            "mob_kills", "player_kills", "crafted", "walked"]
+NEW_TOP = 10  # how many new players to list
+# stats already saved under their own short names above
+KNOWN_STATS = {"play_time_minutes", "deaths", "mob_kills", "player_kills", "fish_caught",
+               "blocks_mined", "items_crafted", "walked_km", "jumps"}
 
 
 def today():
@@ -85,10 +112,17 @@ def player_names():
     """Every player we can find from the cosmetics owners list and the playtime and diamond leaderboards."""
     names = {}
     for path in ("/cosmetics/owners", "/playtime", "/dia"):
-        for e in entries(get(path + "?from=1&to=500")):
-            n = e.get("name")
-            if isinstance(n, str) and n:
-                names[n.lower()] = n
+        # page through 500 at a time so players past rank 500 (often brand-new ones) are found too
+        for page in range(20):
+            got = entries(get("%s?from=%d&to=%d" % (path, page * 500 + 1, page * 500 + 500)))
+            new = 0
+            for e in got:
+                n = e.get("name")
+                if isinstance(n, str) and n and n.lower() not in names:
+                    names[n.lower()] = n
+                    new += 1
+            if len(got) < 500 or new == 0:
+                break
     return names
 
 
@@ -103,15 +137,40 @@ def profile(name):
     st = d.get("stats") or {}
     pt = d.get("playtime") or {}
     dia = d.get("diamonds") or {}
-    return {
+    fi = d.get("fishing") or {}
+    mi = d.get("mining") or {}
+
+    def rare(x):
+        r, e = num(x.get("rare")), num(x.get("epic"))
+        return None if r is None and e is None else (r or 0) + (e or 0)
+
+    p = {
         "name": d.get("name") or name,
         "first_joined": num(d.get("first_joined")),
         "play": num(pt.get("active_minutes")),
+        "tplay": num(pt.get("total_minutes")),
+        "afk": num(pt.get("afk_minutes")),
         "dia": num(dia.get("total")),
         "fish": num(st.get("fish_caught")),
+        "floot": num(fi.get("total")),
+        "frare": rare(fi),
+        "fepic": num(fi.get("epic")),
         "mined": num(st.get("blocks_mined")),
+        "mloot": num(mi.get("total")),
+        "mrare": rare(mi),
+        "mepic": num(mi.get("epic")),
         "deaths": num(st.get("deaths")),
+        "mobs": num(st.get("mob_kills")),
+        "pvp": num(st.get("player_kills")),
+        "craft": num(st.get("items_crafted")),
+        "walk": num(st.get("walked_km")),
+        "jumps": num(st.get("jumps")),
     }
+    # also record any other number stats (e.g. new ones added to the API later), so they can be used later
+    extra = {k: v for k, v in st.items() if k not in KNOWN_STATS and num(v) is not None}
+    if extra:
+        p["x"] = extra
+    return {k: v for k, v in p.items() if v is not None}
 
 
 def load_snaps():
@@ -160,12 +219,29 @@ def compute(cur, base_snap, base_date):
                 if bv is None:
                     continue
             delta = cv - bv
+            if isinstance(delta, float):
+                delta = round(delta, 1)
             if delta > 0:
                 res[cat].append((delta, c["name"]))
     out = {}
     for cat, rows in res.items():
         rows.sort(key=lambda r: (-r[0], r[1].lower()))
         out[cat] = [{"name": n, "value": v} for v, n in rows[:TOP]]
+
+    # Player of the Week: add up placing points across MVP_CATS
+    pts = {}
+    for cat in MVP_CATS:
+        for i, r in enumerate(out.get(cat, [])):
+            pts[r["name"]] = pts.get(r["name"], 0) + (TOP - i)
+    mvp = sorted(pts.items(), key=lambda r: (-r[1], r[0].lower()))
+    out["mvp"] = [{"name": n, "value": v} for n, v in mvp[:TOP]]
+
+    # New players: everyone whose first join is inside this week (value = first join time in ms)
+    new = [(c["first_joined"], c["name"]) for k, c in cur.items()
+           if k not in BLOCK and isinstance(c.get("first_joined"), (int, float)) and c["first_joined"] >= base_ms]
+    new.sort(key=lambda r: (r[0], r[1].lower()))
+    out["new_players"] = [{"name": n, "value": v} for v, n in new[:NEW_TOP]]
+    out["new_players_count"] = len(new)
     return out
 
 

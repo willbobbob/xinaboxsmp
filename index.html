@@ -226,15 +226,41 @@ function lookup(n){n=n.trim();var k=n.toLowerCase();if(!k)return;var f=null;
 plk.onchange=function(){lookup(plk.value)};
 var WURL="https://raw.githubusercontent.com/willbobbob/xinaboxsmp/main/weekly.json";
 function fmtMin(m){var h=Math.floor(m/60);return h>=24?Math.floor(h/24)+"d "+(h%24)+"h":h+"h "+(m%60)+"m"}
-var WCATS=[["playtime","Playtime",fmtMin],["diamonds","Diamonds Gained",function(v){return "+"+v.toLocaleString()}],["fishing","Most Fished",function(v){return v.toLocaleString()}],["mining","Blocks Mined",function(v){return v.toLocaleString()}],["deaths","Deaths",function(v){return v.toLocaleString()}]];
+// ===== EDIT HERE: weekly report boxes. Set the last value to true to show a box, false to hide it. Change the order by moving lines. =====
+var WEEKLY=[
+["mvp","Player of the Week",true],
+["playtime","Playtime",true],
+["diamonds","Diamonds Gained",true],
+["fishing","Most Fished",true],
+["mining","Blocks Mined",true],
+["deaths","Deaths",true],
+["mob_kills","Mob Kills",true],
+["player_kills","Player Kills",true],
+["crafted","Items Crafted",true],
+["walked","Distance Walked",true],
+["best_catches","Best Catches",true],
+["new_players","New Players",true],
+["total_playtime","Total Playtime (with AFK)",false],
+["afk","Most AFK",false],
+["fish_loot","Fishing Loot",false],
+["epic_catches","Epic Catches",false],
+["mine_loot","Mining Loot",false],
+["lucky_miner","Lucky Miner",false],
+["epic_finds","Epic Mining Finds",false],
+["jumps","Jumps",false],
+];
+// ==============================================================================
+var WFMT={playtime:fmtMin,total_playtime:fmtMin,afk:fmtMin,diamonds:function(v){return "+"+v.toLocaleString()},walked:function(v){return v.toLocaleString(undefined,{maximumFractionDigits:1})+" km"},mvp:function(v){return v+" pts"},new_players:function(v){return "joined "+new Date(v).toLocaleDateString(undefined,{month:"short",day:"numeric"})}};
 function fmtD(d){var p=String(d).split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:"UTC"})}
 function weekly(){var sub=document.getElementById("wsub"),g=document.getElementById("wgrid");
 fetch(WURL+"?t="+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){g.innerHTML="";
 if(d.status!="ok"){sub.textContent=d.message||"Collecting the first numbers. Check back soon.";return}
 sub.textContent="Week of "+fmtD(d.from)+" to "+fmtD(d.to)+". New report every Sunday at 12am US Eastern. Diamonds are net: spending them lowers the number.";
-WCATS.forEach(function(c){var box=el("div","wc lb");box.appendChild(el("h3","",c[1]));var a=(d.categories&&d.categories[c[0]])||[];
-if(!a.length)box.appendChild(el("div","none","No data yet"));
-a.forEach(function(r,i){var b=el("button","lbr");b.type="button";b.appendChild(el("span","",(i+1)+". "+r.name));b.appendChild(el("b","",c[2](r.value)));b.onclick=function(){showPlayer(r.name)};box.appendChild(b)});g.appendChild(box)})
+WEEKLY.forEach(function(c){if(!c[2])return;var a=(d.categories&&d.categories[c[0]]);if(!Array.isArray(a))return;var f=WFMT[c[0]]||function(v){return Number(v).toLocaleString()};
+var box=el("div","wc lb");box.appendChild(el("h3","",c[1]));
+if(c[0]=="new_players"&&d.categories.new_players_count>a.length)box.appendChild(el("div","none",d.categories.new_players_count+" new players, first "+a.length+" shown"));
+if(!a.length)box.appendChild(el("div","none",c[0]=="new_players"?"No new players this week":"No data yet"));
+a.forEach(function(r,i){var b=el("button","lbr");b.type="button";b.appendChild(el("span","",(c[0]=="new_players"?"":(i+1)+". ")+r.name));b.appendChild(el("b","",f(r.value)));b.onclick=function(){showPlayer(r.name)};box.appendChild(b)});g.appendChild(box)})
 }).catch(function(){sub.textContent="The weekly report isn't available yet. Check back soon."})}
 function tab(n){document.querySelectorAll(".tb").forEach(function(b){b.className="tb"+(b.getAttribute("data-t")==n?" on":"")});document.querySelectorAll(".tp").forEach(function(x){x.className="tp"+(x.id=="p-"+n?" on":"")})}
 document.querySelectorAll(".tb").forEach(function(b){b.onclick=function(){tab(b.getAttribute("data-t"))}});

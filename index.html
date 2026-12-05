@@ -210,15 +210,15 @@ function board(){var m={};COLORS.forEach(function(c){c[5].forEach(function(p){m[
  var lb=document.getElementById("lb");lb.innerHTML="";lb.appendChild(el("h2","","Color Leaderboard"));lb.appendChild(el("div","none","Most colors owned"));
  a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showOwner(r[0])};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
 // ===== EDIT HERE: tags shown next to a player's name (lowercase name: tag text) =====
-// [tag text, tag colour]. Minecraft colours: &4 #AA0000, &c #FF5555, &5 #AA00AA, &d #FF55FF, &6 #FFAA00, &9 #5555FF
+// [tag text, tag colour, (optional) text colour]. Minecraft colours: &e #FFFF55, &4 #AA0000, &c #FF5555, &5 #AA00AA, &d #FF55FF, &6 #FFAA00, &9 #5555FF
 var OWNER=["Owner","#AA0000"],ADMIN=["Admin","#FF5555"],MOD=["Mod","#AA00AA"];
-var ROLES={xinabox:OWNER,willbobbob:ADMIN,dancingfire9:MOD,jonnyballgame:MOD,eli69:MOD,roboman00:MOD,alvii_:MOD};
+var ROLES={xinabox:OWNER,willbobbob:ADMIN,enferie:["Mentally Ill","#FFFF55","#000"],dancingfire9:MOD,jonnyballgame:MOD,eli69:MOD,roboman00:MOD,alvii_:MOD};
 // ==============================================================================
-function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(!r)return;if(typeof r=="string")r=[r,"#AA0000"];var t=el("span","role",r[0]);t.style.background=r[1];box.appendChild(t)}
+function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(!r)return;if(typeof r=="string")r=[r,"#AA0000"];var t=el("span","role",r[0]);t.style.background=r[1];if(r[2]){t.style.color=r[2];t.style.textShadow="none"}box.appendChild(t)}
 function headURL(n,size){return "https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(n||"")?n:"MHF_Steve")+"/"+(size||32)}
 var API="https://api.xinabox.net";
 var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,candycanename:1,eqtn:1,winter1:1,falltricolor:1,coraltest:1,mosstest:1,oceantest:1};
-var BLOCK={enferie:1},ONLY={underwatername:["cadaver"]};
+var BLOCK={},ONLY={underwatername:["cadaver"]};
 var SPECIAL={stonename:"g:#8F8F8F:#8F8F8F:#7F7F7F:#747474:#7F7F7F:#7F7F7F",fadename:"g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2"};
 var NAMED={dark_aqua:"#00AAAA",black:"#000000",red:"#FF5555",light_purple:"#FF55FF",aqua:"#55FFFF",gray:"#AAAAAA",white:"#FFFFFF",gold:"#FFAA00",yellow:"#FFFF55",green:"#55FF55",blue:"#5555FF"};
 var DATES={"Stone":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};

@@ -55,14 +55,15 @@ label{display:block;margin-bottom:6px}
 .sw{display:inline-block;width:18px;height:18px;border:2px solid #000;vertical-align:-3px;margin-right:6px}
 .pl{font:inherit;color:inherit;cursor:pointer;display:inline-block;margin:4px 6px 0 0;padding:4px 10px;background:#000;border:2px solid #555}
 .none{color:var(--mute)}
-.hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.role{font-size:13px;padding:2px 8px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #2A0000;text-transform:uppercase;letter-spacing:1px}
+.ilist{margin-top:12px}.ir{display:grid;grid-template-columns:64px 32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:6px 4px;font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid var(--edge);text-align:left;cursor:pointer}.ir:hover{background:#0002}.ir .gold{text-align:right}.ir img{width:32px;height:32px;image-rendering:pixelated;background:#0004}.inm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.idt{color:var(--mute);white-space:nowrap}@media (max-width:520px){.ir{grid-template-columns:52px 32px minmax(0,1fr)}.idt{grid-column:3;font-size:13px;margin-top:-6px}}
+.hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.role{font-size:13px;padding:2px 8px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #0008;text-transform:uppercase;letter-spacing:1px}
 .phd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.phd h2{margin:0}.face{width:43px;height:43px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP</h1>
 
-<nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button></nav>
+<nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button><button class="tb" type="button" data-t="ids" role="tab">Player IDs</button></nav>
 <div class="tp on" id="p-colors">
 <div class="top"><section class="box"><h2>Username previewer</h2>
 <label for="u">Username</label><input id="u" value="Steve" maxlength="16" autocomplete="off">
@@ -86,6 +87,9 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <label for="pl">Player lookup</label>
 <input id="pl" list="pn" placeholder="Type a username and press Enter" autocomplete="off"><datalist id="pn"></datalist>
 <section class="box det" id="pdet" aria-live="polite" style="margin-top:14px"></section></div>
+<div class="tp" id="p-ids"><section class="box"><h2 class="gold">Player IDs</h2><p class="sub" id="isub">Every player in the order they first joined.</p>
+<label for="iq">Search players</label><input id="iq" placeholder="Type a username or #ID" autocomplete="off">
+<div id="ilist" class="ilist"></div></section></div>
 </main>
 <script>
 // ===== EDIT HERE: [name, color, series, date issued, number issued, players] =====
@@ -184,7 +188,7 @@ function ents(o){if(Array.isArray(o))return o.length&&typeof o[0]=="object"&&o[0
 function pid(d){var ks=["player_id","playerId","id","pid","number","num","index"];for(var i=0;i<ks.length;i++){var v=d[ks[i]];if(typeof v=="number"||(typeof v=="string"&&/^\d+$/.test(v)))return "#"+v}return d.uuid||"Unknown"}
 function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
  getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";var hd=el("div","phd"),fc=document.createElement("img"),pn=d.name||nm;fc.className="face";fc.alt=pn+"'s head";fc.width=43;fc.height=43;
-  fc.src="https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(pn)?pn:(d.uuid||"MHF_Steve"))+"/64";fc.onerror=function(){fc.onerror=null;fc.src="https://mc-heads.net/avatar/MHF_Steve/64"};
+  fc.src=headURL(pn,64);fc.onerror=function(){fc.onerror=null;fc.src="https://mc-heads.net/avatar/MHF_Steve/64"};
   hd.appendChild(fc);hd.appendChild(el("h2","",pn));roleTag(hd,pn);pdet.appendChild(hd);
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
   var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
@@ -202,9 +206,12 @@ function board(){var m={};COLORS.forEach(function(c){c[5].forEach(function(p){m[
  var lb=document.getElementById("lb");lb.innerHTML="";lb.appendChild(el("h2","","Color Leaderboard"));lb.appendChild(el("div","none","Most colors owned"));
  a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showOwner(r[0])};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
 // ===== EDIT HERE: tags shown next to a player's name (lowercase name: tag text) =====
-var ROLES={xinabox:"Owner"};
+// [tag text, tag colour]. Minecraft colours: &4 #AA0000, &c #FF5555, &5 #AA00AA, &d #FF55FF, &6 #FFAA00, &9 #5555FF
+var OWNER=["Owner","#AA0000"],ADMIN=["Admin","#FF5555"],MOD=["Mod","#AA00AA"];
+var ROLES={xinabox:OWNER,willbobbob:ADMIN,dancingfire9:MOD,jonnyballgame:MOD,eli69:MOD,roboman00:MOD,alvii_:MOD};
 // ==============================================================================
-function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(r)box.appendChild(el("span","role",r))}
+function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(!r)return;if(typeof r=="string")r=[r,"#AA0000"];var t=el("span","role",r[0]);t.style.background=r[1];box.appendChild(t)}
+function headURL(n,size){return "https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(n||"")?n:"MHF_Steve")+"/"+(size||32)}
 var API="https://api.xinabox.net";
 var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,candycanename:1,eqtn:1,winter1:1,falltricolor:1,coraltest:1,mosstest:1,oceantest:1};
 var BLOCK={enferie:1},ONLY={underwatername:["cadaver"]};
@@ -309,6 +316,19 @@ function loadLive(){Promise.all([getJ("/cosmetics?from=1&to=500"),getJ("/cosmeti
   var rows=fromData(d);if(rows.length<10)return;
   COLORS.length=0;rows.forEach(function(r){r.P=parse(r[1]);COLORS.push(r)});
   render();preview();board();rare();fillNames()}).catch(function(){})}
+var IDS=null,iq=document.getElementById("iq"),ilist=document.getElementById("ilist");
+function loadIds(){if(IDS)return;IDS=[];ilist.innerHTML="";ilist.appendChild(el("p","none","Loading..."));
+ var page=function(f){return getJ("/ids?from="+f+"&to="+(f+499)).then(function(d){var a=ents(d);IDS=IDS.concat(a);if(a.length==500&&(!d.total||IDS.length<d.total))return page(f+500)})};
+ page(1).then(function(){IDS=IDS.filter(function(p){return p&&p.name&&!BLOCK[String(p.name).toLowerCase()]});
+  document.getElementById("isub").textContent="Every player in the order they first joined. "+IDS.length+" players so far.";irender()}).catch(function(){IDS=null;ilist.innerHTML="";ilist.appendChild(el("p","none","Couldn't load the player list. Try again later."))})}
+function irender(){if(!IDS)return;var t=iq.value.trim().toLowerCase().replace(/^#/,"");ilist.innerHTML="";var n=0,frag=document.createDocumentFragment();
+ IDS.forEach(function(p){var id=String(p.id!=null?p.id:p.rank);if(t&&String(p.name).toLowerCase().indexOf(t)<0&&id!=t)return;n++;
+  var b=el("button","ir");b.type="button";b.appendChild(el("span","gold","#"+id));
+  var im=document.createElement("img");im.loading="lazy";im.alt="";im.width=32;im.height=32;im.src=headURL(p.name,32);im.onerror=function(){im.onerror=null;im.src=headURL("",32)};b.appendChild(im);
+  var nm=el("span","inm");nm.appendChild(el("span","",p.name));roleTag(nm,p.name);b.appendChild(nm);
+  b.appendChild(el("span","idt",fmtDate(p.first_joined)));b.onclick=function(){showPlayer(p.name)};frag.appendChild(b)});
+ ilist.appendChild(frag);if(!n)ilist.appendChild(el("p","none","No players match that search."))}
+iq.oninput=irender;document.querySelector('.tb[data-t="ids"]').addEventListener("click",loadIds);
 q.oninput=render;u.oninput=preview;render();preview();board();rare();fillNames();weekly();prender();pboard();loadLive();setInterval(loadLive,300000);
 var th=document.getElementById("th");th.onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")?d.getAttribute("data-theme")=="dark":!matchMedia("(prefers-color-scheme: light)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
 </script></body></html>

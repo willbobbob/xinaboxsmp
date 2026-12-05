@@ -56,7 +56,7 @@ label{display:block;margin-bottom:6px}
 .pl{font:inherit;color:inherit;cursor:pointer;display:inline-block;margin:4px 6px 0 0;padding:4px 10px;background:#000;border:2px solid #555}
 .none{color:var(--mute)}
 .ilist{margin-top:12px}.ir{display:grid;grid-template-columns:64px 32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:6px 4px;font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid var(--edge);text-align:left;cursor:pointer}.ir:hover{background:#0002}.ir .gold{text-align:right}.ir img{width:32px;height:32px;image-rendering:pixelated;background:#0004}.inm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.idt{color:var(--mute);white-space:nowrap}@media (max-width:520px){.ir{grid-template-columns:52px 32px minmax(0,1fr)}.idt{grid-column:3;font-size:13px;margin-top:-6px}}
-.hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.role{font-size:13px;padding:2px 8px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #0008;text-transform:uppercase;letter-spacing:1px}
+.hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.role{font-size:11px;line-height:1.3;padding:1px 5px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #0008;text-transform:uppercase;letter-spacing:.5px}
 .phd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.phd h2{margin:0}.face{width:43px;height:43px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
 </style></head><body><main>
@@ -192,10 +192,14 @@ function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.
   hd.appendChild(fc);hd.appendChild(el("h2","",pn));roleTag(hd,pn);pdet.appendChild(hd);
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
   var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
-  var prow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);
+  var prow=null,jrow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);
    var hl=r[0]=="Colors owned"?COLORS:(r[0]=="Particle effects owned"&&PLOADED?PARTS:null);
    if(hl){var oc=owns(hl,d.name||nm);if(oc.length){v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",r[1]));var tp=el("span","tip");oc.forEach(function(c){var t=el("span","tc");paint(t,c[0],c.P);tp.appendChild(t)});v.appendChild(tp)}}
-   x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v});
+   x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v;if(r[0]=="First joined")jrow=v});
+  // the join date in the Player IDs list is the correct one, so use it here too
+  var setJ=function(e){if(e&&typeof e.first_joined=="number"&&jrow)jrow.textContent=fmtDate(e.first_joined)};
+  var ik=String(d.name||nm).toLowerCase(),hit=IDS&&IDS.filter(function(e){return String(e.name).toLowerCase()==ik})[0];
+  if(hit)setJ(hit);else if(d.id!=null)getJ("/ids/"+encodeURIComponent(d.id)).then(function(e){setJ(e&&e.first_joined!=null?e:ents(e)[0])}).catch(function(){});
   getJ("/playtime?from=1&to=500").then(function(l){var a=ents(l),k=String(d.name||nm).toLowerCase();for(var i=0;i<a.length;i++){if(String(a[i].name).toLowerCase()==k){var rk=typeof a[i].rank=="number"?a[i].rank:i+1;if(prow)prow.textContent=hm(tm)+" (Rank #"+rk+")";break}}}).catch(function(){})
  }).catch(function(){none(nm)})}
 function rare(){var a=COLORS.slice().sort(function(x,y){return x[5].length-y[5].length||x[0].localeCompare(y[0])}).slice(0,3);

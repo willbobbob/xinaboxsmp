@@ -212,7 +212,7 @@ function board(){var m={};COLORS.forEach(function(c){c[5].forEach(function(p){m[
 // ===== EDIT HERE: tags shown next to a player's name (lowercase name: tag text) =====
 // [tag text, tag colour, (optional) text colour]. Minecraft colours: &e #FFFF55, &4 #AA0000, &c #FF5555, &5 #AA00AA, &d #FF55FF, &6 #FFAA00, &9 #5555FF
 var OWNER=["Owner","#AA0000"],ADMIN=["Admin","#FF5555"],MOD=["Mod","#AA00AA"];
-var ROLES={xinabox:OWNER,willbobbob:ADMIN,enferie:["Mentally Ill","#FFFF55","#000"],dancingfire9:MOD,jonnyballgame:MOD,eli69:MOD,roboman00:MOD,alvii_:MOD};
+var ROLES={xinabox:OWNER,willbobbob:ADMIN,dancingfire9:MOD,jonnyballgame:MOD,eli69:MOD,roboman00:MOD,alvii_:MOD};
 // ==============================================================================
 function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(!r)return;if(typeof r=="string")r=[r,"#AA0000"];var t=el("span","role",r[0]);t.style.background=r[1];if(r[2]){t.style.color=r[2];t.style.textShadow="none"}box.appendChild(t)}
 function headURL(n,size){return "https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(n||"")?n:"MHF_Steve")+"/"+(size||32)}

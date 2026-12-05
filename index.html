@@ -55,6 +55,7 @@ label{display:block;margin-bottom:6px}
 .sw{display:inline-block;width:18px;height:18px;border:2px solid #000;vertical-align:-3px;margin-right:6px}
 .pl{font:inherit;color:inherit;cursor:pointer;display:inline-block;margin:4px 6px 0 0;padding:4px 10px;background:#000;border:2px solid #555}
 .none{color:var(--mute)}
+.phd{display:flex;align-items:center;gap:14px;margin-bottom:8px}.phd h2{margin:0}.face{width:64px;height:64px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
@@ -181,7 +182,9 @@ function fmtPlay(p){if(!p||typeof p.total_minutes!="number")return "Unknown";ret
 function ents(o){if(Array.isArray(o))return o.length&&typeof o[0]=="object"&&o[0]&&"name" in o[0]?o:[];if(o&&typeof o=="object"){var ks=["entries","players","leaderboard","results","items","data"];for(var i=0;i<ks.length;i++)if(o[ks[i]]){var r=ents(o[ks[i]]);if(r.length)return r}}return[]}
 function pid(d){var ks=["player_id","playerId","id","pid","number","num","index"];for(var i=0;i<ks.length;i++){var v=d[ks[i]];if(typeof v=="number"||(typeof v=="string"&&/^\d+$/.test(v)))return "#"+v}return d.uuid||"Unknown"}
 function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
- getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";pdet.appendChild(el("h2","",d.name||nm));
+ getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";var hd=el("div","phd"),fc=document.createElement("img"),pn=d.name||nm;fc.className="face";fc.alt=pn+"'s head";fc.width=64;fc.height=64;
+  fc.src="https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(pn)?pn:(d.uuid||"MHF_Steve"))+"/64";fc.onerror=function(){fc.onerror=null;fc.src="https://mc-heads.net/avatar/MHF_Steve/64"};
+  hd.appendChild(fc);hd.appendChild(el("h2","",pn));pdet.appendChild(hd);
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
   var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
   var prow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v});

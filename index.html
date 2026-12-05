@@ -55,7 +55,8 @@ label{display:block;margin-bottom:6px}
 .sw{display:inline-block;width:18px;height:18px;border:2px solid #000;vertical-align:-3px;margin-right:6px}
 .pl{font:inherit;color:inherit;cursor:pointer;display:inline-block;margin:4px 6px 0 0;padding:4px 10px;background:#000;border:2px solid #555}
 .none{color:var(--mute)}
-.ilist{margin-top:12px}.ir{display:grid;grid-template-columns:64px 32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:6px 4px;font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid var(--edge);text-align:left;cursor:pointer}.ir:hover{background:#0002}.ir .gold{text-align:right}.ir img{width:32px;height:32px;image-rendering:pixelated;background:#0004}.inm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.idt{color:var(--mute);white-space:nowrap}@media (max-width:520px){.ir{grid-template-columns:52px 32px minmax(0,1fr)}.idt{grid-column:3;font-size:13px;margin-top:-6px}}
+select{font:inherit;width:100%;padding:10px;background:#000;color:#fff;border:3px solid #555;border-top-color:#222;border-left-color:#222;outline:none}select:focus{border-color:#fff}.lsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.lv{color:#FFAA00;text-shadow:.125em .125em 0 #2A2A00;white-space:nowrap;text-align:right}
+.ilist{margin-top:12px}.ir{display:grid;grid-template-columns:64px 32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:6px 4px;font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid var(--edge);text-align:left;cursor:pointer}.ir:hover{background:#0002}.ir .gold{text-align:right}.ir img{width:32px;height:32px;image-rendering:pixelated;background:#0004}.inm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.idt{color:var(--mute);white-space:nowrap}@media (max-width:520px){.ir{grid-template-columns:52px 32px minmax(0,1fr)}.idt,.lv{grid-column:3;font-size:13px;margin-top:-6px}.lv{text-align:left}}
 .hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.role{font-size:11px;line-height:1.3;padding:1px 5px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #0008;text-transform:uppercase;letter-spacing:.5px}
 .phd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.phd h2{margin:0}.face{width:43px;height:43px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
@@ -63,7 +64,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP</h1>
 
-<nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button><button class="tb" type="button" data-t="ids" role="tab">Player IDs</button></nav>
+<nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="lead" role="tab">Leaderboards</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button><button class="tb" type="button" data-t="ids" role="tab">Player IDs</button></nav>
 <div class="tp on" id="p-colors">
 <div class="top"><section class="box"><h2>Username previewer</h2>
 <label for="u">Username</label><input id="u" value="Steve" maxlength="16" autocomplete="off">
@@ -82,6 +83,12 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <label for="pq">Search particle effects or players</label>
 <input id="pq" placeholder="Type a particle effect or player" autocomplete="off">
 <div class="grid" id="pgrid" style="margin-top:14px"></div></div>
+<div class="tp" id="p-lead"><section class="box"><h2 class="gold">Leaderboards</h2>
+<div class="lsel"><div><label for="lcat">Leaderboard type</label><select id="lcat"></select></div>
+<div><label for="lfil">Filter stats</label><input id="lfil" placeholder="Type to narrow the stat list" autocomplete="off"></div>
+<div><label for="lstat">Stat</label><select id="lstat"></select></div></div>
+<p class="sub" id="lsub" style="margin:12px 0 0"></p><div id="llist" class="ilist"></div>
+<button class="pl" id="lmore" type="button" style="display:none;margin-top:10px">Show more</button></section></div>
 <div class="tp" id="p-weekly"><section class="box"><h2 class="gold">Weekly Player Report</h2><p class="sub" id="wsub">Loading...</p><div class="wg" id="wgrid"></div></section></div>
 <div class="tp" id="p-lookup">
 <label for="pl">Player lookup</label>
@@ -333,6 +340,68 @@ function irender(){if(!IDS)return;var t=iq.value.trim().toLowerCase().replace(/^
   b.appendChild(el("span","idt",fmtDate(p.first_joined)));b.onclick=function(){showPlayer(p.name)};frag.appendChild(b)});
  ilist.appendChild(frag);if(!n)ilist.appendChild(el("p","none","No players match that search."))}
 iq.oninput=irender;document.querySelector('.tb[data-t="ids"]').addEventListener("click",loadIds);
+// ===== Leaderboards tab =====
+function cap(t){return t.replace(/_/g," ").replace(/\b\w/g,function(x){return x.toUpperCase()})}
+function bare(k){return String(k).replace(/^minecraft:/,"")}
+function fNum(v){return Number(v).toLocaleString()}
+function fCm(v){var m=v/100;return m>=1000?(m/1000).toLocaleString(undefined,{maximumFractionDigits:1})+" km":Math.round(m).toLocaleString()+" blocks"}
+function fTicks(v){return hm(v/1200)}
+function fHearts(v){return (v/20).toLocaleString(undefined,{maximumFractionDigits:1})+" hearts"}
+var CNAMES={play_time:"Time Played",total_world_time:"Time in World",time_since_death:"Time Since Last Death",time_since_rest:"Time Since Last Sleep",sneak_time:"Time Sneaking",
+ walk_one_cm:"Distance Walked",sprint_one_cm:"Distance Sprinted",crouch_one_cm:"Distance Crouched",swim_one_cm:"Distance Swum",fly_one_cm:"Distance Flown",aviate_one_cm:"Distance by Elytra",
+ fall_one_cm:"Distance Fallen",climb_one_cm:"Distance Climbed",boat_one_cm:"Distance by Boat",minecart_one_cm:"Distance by Minecart",horse_one_cm:"Distance by Horse",pig_one_cm:"Distance by Pig",
+ strider_one_cm:"Distance by Strider",happy_ghast_one_cm:"Distance by Happy Ghast",walk_on_water_one_cm:"Distance Walked on Water",walk_under_water_one_cm:"Distance Walked Under Water",
+ jump:"Jumps",deaths:"Deaths",mob_kills:"Mob Kills",player_kills:"Player Kills",fish_caught:"Fish Caught",animals_bred:"Animals Bred",traded_with_villager:"Villager Trades",
+ talked_to_villager:"Talked to Villagers",enchant_item:"Items Enchanted",leave_game:"Games Quit",drop:"Items Dropped",eat_cake_slice:"Cake Slices Eaten",sleep_in_bed:"Times Slept in a Bed",
+ open_chest:"Chests Opened",open_enderchest:"Ender Chests Opened",open_shulker_box:"Shulker Boxes Opened",open_barrel:"Barrels Opened",raid_win:"Raids Won",raid_trigger:"Raids Triggered",
+ damage_dealt:"Damage Dealt",damage_taken:"Damage Taken",damage_absorbed:"Damage Absorbed",damage_resisted:"Damage Resisted",damage_blocked_by_shield:"Damage Blocked by Shield",damage_dealt_absorbed:"Damage Dealt (Absorbed)",
+ target_hit:"Targets Hit",bell_ring:"Bells Rung",pot_flower:"Plants Potted",fill_cauldron:"Cauldrons Filled",play_record:"Music Discs Played",play_noteblock:"Note Blocks Played",tune_noteblock:"Note Blocks Tuned"};
+var CUSTOM=["play_time","total_world_time","time_since_death","time_since_rest","sneak_time","walk_one_cm","sprint_one_cm","crouch_one_cm","swim_one_cm","walk_on_water_one_cm","walk_under_water_one_cm","fly_one_cm","aviate_one_cm","fall_one_cm","climb_one_cm","boat_one_cm","minecart_one_cm","horse_one_cm","pig_one_cm","strider_one_cm","happy_ghast_one_cm","jump","deaths","mob_kills","player_kills","fish_caught","animals_bred","traded_with_villager","talked_to_villager","enchant_item","drop","leave_game","eat_cake_slice","sleep_in_bed","open_chest","open_enderchest","open_shulker_box","open_barrel","raid_win","raid_trigger","damage_dealt","damage_taken","damage_absorbed","damage_resisted","damage_blocked_by_shield","damage_dealt_absorbed","target_hit","bell_ring","pot_flower","fill_cauldron","play_record","play_noteblock","tune_noteblock","interact_with_anvil","interact_with_beacon","interact_with_blast_furnace","interact_with_brewingstand","interact_with_campfire","interact_with_cartography_table","interact_with_crafting_table","interact_with_furnace","interact_with_grindstone","interact_with_lectern","interact_with_smithing_table","interact_with_smoker","interact_with_stonecutter","inspect_dispenser","inspect_dropper","inspect_hopper"];
+function cName(k){return CNAMES[k]||cap(k.replace(/^interact_with_/,"used ").replace(/^inspect_/,"opened "))}
+function cFmt(k){return /_one_cm$/.test(k)?fCm:(/^(play_time|total_world_time|time_since_|sneak_time)/.test(k)?fTicks:(/^damage_/.test(k)?fHearts:fNum))}
+var TIERS=["total","legendary","epic","rare","uncommon","common","junk"];
+var LCATS=[
+ ["server","Server",function(){return [["playtime","Playtime (active)"],["playtime_total","Playtime (with AFK)"],["playtime_afk","AFK Time"],["dia","Diamonds"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"]]
+   .concat(TIERS.map(function(t){return ["fishing:"+t,"Fishing Finds ("+cap(t)+")"]})).concat(TIERS.map(function(t){return ["mining:"+t,"Mining Finds ("+cap(t)+")"]}))}],
+ ["custom","General Stats",function(){return CUSTOM.map(function(k){return [k,cName(k)]}).sort(function(a,b){return a[1].localeCompare(b[1])})}],
+ ["mined","Blocks Mined"],["killed","Mobs Killed"],["killed_by","Killed By"],["crafted","Items Crafted"],["used","Items Used"],["picked_up","Items Picked Up"],["dropped","Items Dropped"],["broken","Items Broken (Worn Out)"]];
+var lcat=document.getElementById("lcat"),lstat=document.getElementById("lstat"),lfil=document.getElementById("lfil"),llist=document.getElementById("llist"),lsub=document.getElementById("lsub"),lmore=document.getElementById("lmore");
+var ITEMKEYS=null,LST={},LTOK=0;
+LCATS.forEach(function(c){var o=document.createElement("option");o.value=c[0];o.textContent=c[1];lcat.appendChild(o)});
+function itemKeys(){if(ITEMKEYS)return ITEMKEYS;var who=["xinabox","Willbobbob","roboman00","JonnyBallgame","Bleefy"];var m={};
+ ITEMKEYS=Promise.all(who.map(function(n){return getJ("/stats/"+encodeURIComponent(n)).then(function(d){var st=(d&&d.stats)||{};Object.keys(st).forEach(function(c){var k=bare(c);m[k]=m[k]||{};Object.keys(st[c]||{}).forEach(function(i){m[k][bare(i)]=1})})}).catch(function(){})})).then(function(){return m});return ITEMKEYS}
+function fillStats(){var c=LCATS.filter(function(x){return x[0]==lcat.value})[0];lstat.innerHTML="";var o=document.createElement("option");o.textContent="Loading...";lstat.appendChild(o);
+ var done=function(list){LST.all=list;filterStats(true)};
+ if(c[2])done(c[2]());else itemKeys().then(function(m){done(Object.keys(m[c[0]]||{}).sort().map(function(k){return [k,cap(k)]}))})}
+function filterStats(load){var t=lfil.value.trim().toLowerCase(),keep=lstat.value;lstat.innerHTML="";var n=0;
+ (LST.all||[]).forEach(function(s){if(t&&s[1].toLowerCase().indexOf(t)<0)return;var o=document.createElement("option");o.value=s[0];o.textContent=s[1];lstat.appendChild(o);n++});
+ if(!n){var o=document.createElement("option");o.textContent="No stats match";o.value="";lstat.appendChild(o)}
+ if(keep&&[].some.call(lstat.options,function(o){return o.value==keep}))lstat.value=keep;
+ if(load||lstat.value!=keep)loadBoard(true)}
+function getAll(path){var out=[];var page=function(f){return getJ(path+"?from="+f+"&to="+(f+499)).then(function(d){var a=ents(d);out=out.concat(a);if(a.length==500&&(!d.total||out.length<d.total))return page(f+500);return out})};return page(1)}
+function lrow(rank,name,val){var b=el("button","ir");b.type="button";b.appendChild(el("span","gold","#"+rank));
+ var im=document.createElement("img");im.loading="lazy";im.alt="";im.width=32;im.height=32;im.src=headURL(name,32);im.onerror=function(){im.onerror=null;im.src=headURL("",32)};b.appendChild(im);
+ var nm=el("span","inm");nm.appendChild(el("span","",name));roleTag(nm,name);b.appendChild(nm);b.appendChild(el("span","lv",val));b.onclick=function(){showPlayer(name)};return b}
+function loadBoard(reset){var cat=lcat.value,st=lstat.value,tok=++LTOK;if(reset){LST.from=1;llist.innerHTML=""}lmore.style.display="none";if(!st){lsub.textContent="";return}
+ var label=lstat.options[lstat.selectedIndex].textContent,from=LST.from,to=from+99;lsub.textContent="Loading...";
+ var show=function(rows,total){if(tok!=LTOK)return;rows.forEach(function(r){llist.appendChild(lrow(r[0],r[1],r[2]))});
+  var shown=llist.children.length;lsub.textContent=label+": "+(total?total.toLocaleString()+" players":shown+" players")+".";if(!shown)llist.appendChild(el("p","none","No one has this stat yet."));
+  if(total&&shown<total){LST.from=to+1;lmore.style.display=""}};
+ var local=function(list,what){var m={};list.forEach(function(c){c[5].forEach(function(p){m[p]=(m[p]||0)+1})});var a=Object.keys(m).map(function(p){return [p,m[p]]}).sort(function(x,y){return y[1]-x[1]||x[0].localeCompare(y[0])});
+  show(a.slice(from-1,to).map(function(r,i){return [from+i,r[0],fNum(r[1])]}),a.length)};
+ if(cat=="server"&&st=="colors")return local(COLORS);
+ if(cat=="server"&&st=="particles")return local(PARTS);
+ var path,val;
+ if(cat=="server"&&/^playtime/.test(st)){path="/playtime";var f={playtime:"active_minutes",playtime_total:"total_minutes",playtime_afk:"afk_minutes"}[st];
+  if(st!="playtime"){return getAll("/playtime").then(function(a){a=a.slice().sort(function(x,y){return (y[f]||0)-(x[f]||0)});show(a.slice(from-1,to).map(function(e,i){return [from+i,e.name,hm(e[f]||0)]}),a.length)}).catch(fail)}
+  val=function(e){return hm(e.active_minutes||0)}}
+ else if(cat=="server"&&st=="dia"){path="/dia";val=function(e){return fNum(e.total)}}
+ else if(cat=="server"){var sp=st.split(":");path="/"+sp[0]+"?tier="+sp[1];val=function(e){return fNum(e.count)}}
+ else{path="/stats/top/"+cat+"/"+encodeURIComponent(st);var fm=cat=="custom"?cFmt(st):fNum;val=function(e){return fm(e.value)}}
+ getJ(path+(path.indexOf("?")>-1?"&":"?")+"from="+from+"&to="+to).then(function(d){var a=ents(d);show(a.map(function(e,i){return [e.rank||from+i,e.name,val(e)]}),d&&d.total)}).catch(fail);
+ function fail(){if(tok!=LTOK)return;lsub.textContent="";if(!llist.children.length)llist.appendChild(el("p","none","Couldn't load this leaderboard. Try again later."))}}
+lcat.onchange=function(){lfil.value="";fillStats()};lstat.onchange=function(){loadBoard(true)};lfil.oninput=function(){filterStats(false)};lmore.onclick=function(){loadBoard(false)};
+var LINIT=false;document.querySelector('.tb[data-t="lead"]').addEventListener("click",function(){if(!LINIT){LINIT=true;fillStats()}});
 q.oninput=render;u.oninput=preview;render();preview();board();rare();fillNames();weekly();prender();pboard();loadLive();setInterval(loadLive,300000);
 var th=document.getElementById("th");th.onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")?d.getAttribute("data-theme")=="dark":!matchMedia("(prefers-color-scheme: light)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
 </script></body></html>

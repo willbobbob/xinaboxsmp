@@ -57,7 +57,7 @@ label{display:block;margin-bottom:6px}
 .none{color:var(--mute)}
 select{font:inherit;width:100%;padding:10px;background:#000;color:#fff;border:3px solid #555;border-top-color:#222;border-left-color:#222;outline:none}select:focus{border-color:#fff}.lsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.lv{color:#FFAA00;text-shadow:.125em .125em 0 #2A2A00;white-space:nowrap;text-align:right}
 .ilist{margin-top:12px}.ir{display:grid;grid-template-columns:64px 32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:6px 4px;font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid var(--edge);text-align:left;cursor:pointer}.ir:hover{background:#0002}.ir .gold{text-align:right}.ir img{width:32px;height:32px;image-rendering:pixelated;background:#0004}.inm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.idt{color:var(--mute);white-space:nowrap}@media (max-width:520px){.ir{grid-template-columns:52px 32px minmax(0,1fr)}.idt,.lv{grid-column:3;font-size:13px;margin-top:-6px}.lv{text-align:left}}
-.hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.role{font-size:11px;line-height:1.3;padding:1px 5px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #0008;text-transform:uppercase;letter-spacing:.5px}
+.hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.role.ban{font-size:9px;padding:0 4px;border-width:1px}.phd:has(.ban) h2,.inm:has(.ban)>span:first-child{color:#d0d0d0}.phd:has(.ban) img,.ir:has(.ban) img{filter:grayscale(1)}.role{font-size:11px;line-height:1.3;padding:1px 5px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #0008;text-transform:uppercase;letter-spacing:.5px}
 .phd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.phd h2{margin:0}.face{width:43px;height:43px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
 </style></head><body><main>
@@ -85,8 +85,8 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <div class="grid" id="pgrid" style="margin-top:14px"></div></div>
 <div class="tp" id="p-lead"><section class="box"><h2 class="gold">Leaderboards</h2>
 <div class="lsel"><div><label for="lcat">Leaderboard type</label><select id="lcat"></select></div>
-<div><label for="lfil">Filter stats</label><input id="lfil" placeholder="Type to narrow the stat list" autocomplete="off"></div>
-<div><label for="lstat">Stat</label><select id="lstat"></select></div></div>
+<div><label for="lstat">Stat</label><select id="lstat"></select></div>
+<div><label for="lfil">Search stats</label><input id="lfil" placeholder="Example: diamond" autocomplete="off"></div></div>
 <p class="sub" id="lsub" style="margin:12px 0 0"></p><div id="llist" class="ilist"></div>
 <button class="pl" id="lmore" type="button" style="display:none;margin-top:10px">Show more</button></section></div>
 <div class="tp" id="p-weekly"><section class="box"><h2 class="gold">Weekly Player Report</h2><p class="sub" id="wsub">Loading...</p><div class="wg" id="wgrid"></div></section></div>
@@ -217,11 +217,12 @@ function board(){var m={};COLORS.forEach(function(c){c[5].forEach(function(p){m[
  var lb=document.getElementById("lb");lb.innerHTML="";lb.appendChild(el("h2","","Color Leaderboard"));lb.appendChild(el("div","none","Most colors owned"));
  a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showOwner(r[0])};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
 // ===== EDIT HERE: tags shown next to a player's name (lowercase name: tag text) =====
-// [tag text, tag colour, (optional) text colour]. Minecraft colours: &e #FFFF55, &4 #AA0000, &c #FF5555, &5 #AA00AA, &d #FF55FF, &6 #FFAA00, &9 #5555FF
-var OWNER=["Owner","#AA0000"],ADMIN=["Admin","#FF5555"],MOD=["Mod","#AA00AA"];
-var ROLES={xinabox:OWNER,willbobbob:ADMIN,dancingfire9:MOD,jonnyballgame:MOD,eli69:MOD,roboman00:MOD,alvii_:MOD};
+// [tag text, tag colour, (optional) text colour, (optional) "ban" = smaller tag, gray name and head]. Minecraft colours: &e #FFFF55, &4 #AA0000, &c #FF5555, &5 #AA00AA, &d #FF55FF, &6 #FFAA00, &9 #5555FF
+var OWNER=["Owner","#AA0000"],ADMIN=["Admin","#FF5555"],MOD=["Mod","#AA00AA"],BANNED=["Banned","#555555","#fff","ban"];
+var ROLES={xinabox:OWNER,willbobbob:ADMIN,dancingfire9:MOD,jonnyballgame:MOD,eli69:MOD,roboman00:MOD,alvii_:MOD,
+ enferie:BANNED,obfuscations:BANNED,occasioned:BANNED,yzedeka:BANNED,joshewaa:BANNED};
 // ==============================================================================
-function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(!r)return;if(typeof r=="string")r=[r,"#AA0000"];var t=el("span","role",r[0]);t.style.background=r[1];if(r[2]){t.style.color=r[2];t.style.textShadow="none"}box.appendChild(t)}
+function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(!r)return;if(typeof r=="string")r=[r,"#AA0000"];var t=el("span","role"+(r[3]?" "+r[3]:""),r[0]);t.style.background=r[1];if(r[2]){t.style.color=r[2];t.style.textShadow="none"}box.appendChild(t)}
 function headURL(n,size){return "https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(n||"")?n:"MHF_Steve")+"/"+(size||32)}
 var API="https://api.xinabox.net";
 var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,candycanename:1,eqtn:1,winter1:1,falltricolor:1,coraltest:1,mosstest:1,oceantest:1};
@@ -361,7 +362,7 @@ function cName(k){return CNAMES[k]||cap(k.replace(/^interact_with_/,"used ").rep
 function cFmt(k){return /_one_cm$/.test(k)?fCm:(/^(play_time|total_world_time|time_since_|sneak_time)/.test(k)?fTicks:(/^damage_/.test(k)?fHearts:fNum))}
 var TIERS=["total","legendary","epic","rare","uncommon","common","junk"];
 var LCATS=[
- ["server","Server",function(){return [["playtime","Playtime (active)"],["playtime_total","Playtime (with AFK)"],["playtime_afk","AFK Time"],["dia","Diamonds"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"]]
+ ["server","Server",function(){return [["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"]]
    .concat(TIERS.map(function(t){return ["fishing:"+t,"Fishing Finds ("+cap(t)+")"]})).concat(TIERS.map(function(t){return ["mining:"+t,"Mining Finds ("+cap(t)+")"]}))}],
  ["custom","General Stats",function(){return CUSTOM.map(function(k){return [k,cName(k)]}).sort(function(a,b){return a[1].localeCompare(b[1])})}],
  ["mined","Blocks Mined"],["killed","Mobs Killed"],["killed_by","Killed By"],["crafted","Items Crafted"],["used","Items Used"],["picked_up","Items Picked Up"],["dropped","Items Dropped"],["broken","Items Broken (Worn Out)"]];

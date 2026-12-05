@@ -57,7 +57,7 @@ label{display:block;margin-bottom:6px}
 .none{color:var(--mute)}
 select{font:inherit;width:100%;padding:10px;background:#000;color:#fff;border:3px solid #555;border-top-color:#222;border-left-color:#222;outline:none}select:focus{border-color:#fff}.lsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.lv{color:#FFAA00;text-shadow:.125em .125em 0 #2A2A00;white-space:nowrap;text-align:right}
 .ilist{margin-top:12px}.ir{display:grid;grid-template-columns:64px 32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:6px 4px;font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid var(--edge);text-align:left;cursor:pointer}.ir:hover{background:#0002}.ir .gold{text-align:right}.ir img{width:32px;height:32px;image-rendering:pixelated;background:#0004}.inm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.idt{color:var(--mute);white-space:nowrap}@media (max-width:520px){.ir{grid-template-columns:52px 32px minmax(0,1fr)}.idt,.lv{grid-column:3;font-size:13px;margin-top:-6px}.lv{text-align:left}}
-.hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.role.ban{font-size:9px;padding:0 4px;border-width:1px}.phd:has(.ban) h2,.inm:has(.ban)>span:first-child{color:#d0d0d0}.phd:has(.ban) img,.ir:has(.ban) img{filter:grayscale(1)}.role{font-size:11px;line-height:1.3;padding:1px 5px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #0008;text-transform:uppercase;letter-spacing:.5px}
+.hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.pct{color:#bbb;text-shadow:none}.role.ban,.role.small{font-size:9px;padding:0 4px;border-width:1px}.phd:has(.ban) h2,.inm:has(.ban)>span:first-child{color:#d0d0d0}.phd:has(.ban) img,.ir:has(.ban) img{filter:grayscale(1)}.role{font-size:11px;line-height:1.3;padding:1px 5px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #0008;text-transform:uppercase;letter-spacing:.5px}
 .phd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.phd h2{margin:0}.face{width:43px;height:43px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
 </style></head><body><main>
@@ -146,13 +146,23 @@ function rgb(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),pa
 function hex(a){return "#"+a.map(function(v){v=Math.round(v);return (v<16?"0":"")+v.toString(16)}).join("")}
 function parse(s){var it=/ italic$/.test(s);s=s.replace(/ italic$/,"");var p=s.split(":");
  if(s=="rainbow")return{t:"rainbow",st:[],it:it};
+ if(p[0]=="fade")return{t:"fade",f:parseFloat(p[1])||50,st:FADEBAR,it:it};
  if(p.length==1)return{t:"solid",st:[rgb(p[0])],it:it};
  if(p[0]=="gp"){var st=[],ps=[];p.slice(1).forEach(function(x){var q=x.split("@");st.push(rgb(q[0]));ps.push(parseFloat(q[1]))});return{t:"gradp",st:st,ps:ps,it:it}}
  return{t:p[0]=="g"?"grad":p[0],st:p.slice(1).map(rgb),it:it}}
+// Fade: each copy rolls a %; the name shows a window of this strip that moves right (grey to purple) as the % goes up (matches xinabox.farlow.fun)
+var FADEBAR="#85827A:#85827A:#85827A:#85827A:#8B8477:#938773:#9B8C70:#A48F6C:#AB9269:#B49666:#BC9962:#C39C60:#CDA05D:#D0A05C:#D09F5B:#D09D5C:#CF9B5C:#CF995B:#CF975C:#CF965C:#CE935B:#CD8F5B:#CC8C5C:#CB885B:#C9825C:#C77D5C:#C4765D:#C3705D:#C06B5E:#BF655F:#BC6160:#BA5F62:#B75C64:#B55965:#B25968:#AE586B:#AB586D:#A95870:#A55773:#A25776:#9F5779:#9A577B:#96587E:#915882:#8B5984:#875A87:#825A8A:#7C5C8E:#785C90:#725D93:#6E5E96:#6B5F97:#695E99:#675F9A:#665F9A:#64609B:#63619C:#61619C:#5F619D:#5E629D:#5C629E".split(":").map(rgb),FADES=null;
+function isFade(c){return c[6]=="fadename"||c[0]=="Fade"}
+function fadeCopies(n){var k=String(n).toLowerCase();return (FADES||[]).filter(function(x){return x.name.toLowerCase()==k})}
+// adds a colour name to box; Fade gets the player's own pattern and % for each copy they own
+function itemParts(c,player){var fc=player&&isFade(c)?fadeCopies(player):[];
+ if(!fc.length){var t=el("span","tc");paint(t,c[0],c.P);return [t]}
+ return fc.map(function(x){var t=el("span","tc");paint(t,c[0],parse("fade:"+x.pct));t.appendChild(el("span","pct"," "+x.pct+"%"));return t})}
 function hsv(h){var f=function(n){var k=(n+h/60)%6;return 255*(1-Math.max(0,Math.min(k,4-k,1)))};return [f(5),f(3),f(1)]}
 function colAt(P,i,n){var k=P.st.length;
  if(P.t=="solid")return P.st[0];
  if(P.t=="rainbow")return hsv(n>1?i/n*360:0);
+ if(P.t=="fade"){var a0=(1.05+0.14975*P.f)/100,a1=(24.98+0.71313*P.f)/100,u=a0+(a1-a0)*(n>1?i/(n-1):0),q=Math.max(0,Math.min(1,u))*(k-1),b=Math.min(k-2,Math.floor(q)),g=q-b;return P.st[b].map(function(v,j){return v+(P.st[b+1][j]-v)*g})}
  if(P.t=="split")return P.st[Math.min(k-1,Math.floor(i*k/n))];
  if(P.t=="alt")return P.st[i%k];
  if(P.t=="gradp"){var u=n>1?i/(n-1):0,b=0;while(b<k-2&&u>P.ps[b+1])b++;var g=Math.max(0,Math.min(1,(u-P.ps[b])/(P.ps[b+1]-P.ps[b])));return P.st[b].map(function(v,j){return v+(P.st[b+1][j]-v)*g})}
@@ -175,7 +185,7 @@ function owns(list,n){var k=String(n).toLowerCase();return list.filter(function(
 function ownerView(box,n,list,what,open){box.className="box det on";box.innerHTML="";var oh=el("div","phd");oh.appendChild(el("h2","",n));roleTag(oh,n);box.appendChild(oh);
  var a=owns(list,n);box.appendChild(el("div","none",a.length+" "+what+(a.length==1?"":"s")+" owned"));
  var p=el("div");if(!a.length)p.appendChild(el("span","none","No "+what+"s yet."));
- a.forEach(function(c){var b=el("button","pl");b.type="button";var sp=el("span");paint(sp,c[0],c.P);b.appendChild(sp);b.onclick=function(){open(c)};p.appendChild(b)});box.appendChild(p);
+ a.forEach(function(c){itemParts(c,n).forEach(function(t){var b=el("button","pl");b.type="button";b.appendChild(t);b.onclick=function(){open(c)};p.appendChild(b)})});box.appendChild(p);
  var v=el("button","pl","View profile");v.type="button";v.style.marginTop="8px";v.onclick=function(){showPlayer(n)};box.appendChild(v);box.scrollIntoView({block:"nearest"})}
 function showOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(det,n,COLORS,"color",show)}
 function showPOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(pdt,n,PARTS,"particle effect",pshow)}
@@ -183,6 +193,7 @@ function show(c){det.className="box det on";det.innerHTML="";
  var h=el("h2");paint(h,c[0],c.P);det.appendChild(h);
  det.appendChild(el("div","none",ser(c)+" - issued "+dt(c)+(c[4]?" - "+c[4]+" issued":"")));
  var p=el("div");if(!c[5].length)p.appendChild(el("span","none","No players have this color yet."));
+ if(isFade(c)&&FADES&&FADES.length){FADES.slice().sort(function(x,y){return x.pct-y.pct||x.name.localeCompare(y.name)}).forEach(function(x){var b=el("button","pl");b.type="button";b.appendChild(el("span","pct",x.pct+"% "));var t=el("span");paint(t,x.name,parse("fade:"+x.pct));b.appendChild(t);b.onclick=function(){showOwner(x.name)};p.appendChild(b)});det.appendChild(p);return}
  c[5].forEach(function(n){var b=el("button","pl",n);b.type="button";b.onclick=function(){showOwner(n)};p.appendChild(b)});det.appendChild(p)}
 function render(){var t=q.value.trim().toLowerCase();grid.innerHTML="";var n=0;
  COLORS.forEach(function(c){var hit=!t||c[0].toLowerCase().indexOf(t)>-1||(c[2]||"").toLowerCase().indexOf(t)>-1||c[5].some(function(p){return p.toLowerCase().indexOf(t)>-1});if(hit){grid.appendChild(card(c));n++}});
@@ -201,7 +212,7 @@ function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.
   var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
   var prow=null,jrow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);
    var hl=r[0]=="Colors owned"?COLORS:(r[0]=="Particle effects owned"&&PLOADED?PARTS:null);
-   if(hl){var oc=owns(hl,d.name||nm);if(oc.length){v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",r[1]));var tp=el("span","tip");oc.forEach(function(c){var t=el("span","tc");paint(t,c[0],c.P);tp.appendChild(t)});v.appendChild(tp)}}
+   if(hl){var oc=owns(hl,d.name||nm);if(oc.length){v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",r[1]));var tp=el("span","tip");oc.forEach(function(c){itemParts(c,d.name||nm).forEach(function(t){tp.appendChild(t)})});v.appendChild(tp)}}
    x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v;if(r[0]=="First joined")jrow=v});
   // the join date in the Player IDs list is the correct one, so use it here too
   var setJ=function(e){if(e&&typeof e.first_joined=="number"&&jrow)jrow.textContent=fmtDate(e.first_joined)};
@@ -217,10 +228,11 @@ function board(){var m={};COLORS.forEach(function(c){c[5].forEach(function(p){m[
  var lb=document.getElementById("lb");lb.innerHTML="";lb.appendChild(el("h2","","Color Leaderboard"));lb.appendChild(el("div","none","Most colors owned"));
  a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showOwner(r[0])};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
 // ===== EDIT HERE: tags shown next to a player's name (lowercase name: tag text) =====
-// [tag text, tag colour, (optional) text colour, (optional) "ban" = smaller tag, gray name and head]. Minecraft colours: &e #FFFF55, &4 #AA0000, &c #FF5555, &5 #AA00AA, &d #FF55FF, &6 #FFAA00, &9 #5555FF
-var OWNER=["Owner","#AA0000"],ADMIN=["Admin","#FF5555"],MOD=["Mod","#AA00AA"],BANNED=["Banned","#555555","#fff","ban"];
+// [tag text, tag colour, (optional) text colour, (optional) "ban" = smaller tag + gray name and head, "small" = smaller tag only]. Minecraft colours: &e #FFFF55, &4 #AA0000, &c #FF5555, &5 #AA00AA, &d #FF55FF, &6 #FFAA00, &9 #5555FF
+var OWNER=["Owner","#AA0000"],ADMIN=["Admin","#FF5555"],MOD=["Mod","#AA00AA"],BANNED=["Banned","#555555","#fff","ban"],ALT=["Alt","#555555","#fff","small"];
 var ROLES={xinabox:OWNER,willbobbob:ADMIN,dancingfire9:MOD,jonnyballgame:MOD,eli69:MOD,roboman00:MOD,alvii_:MOD,
- enferie:BANNED,obfuscations:BANNED,occasioned:BANNED,yzedeka:BANNED,joshewaa:BANNED};
+ enferie:BANNED,obfuscations:BANNED,occasioned:BANNED,yzedeka:BANNED,joshewaa:BANNED,cienega:BANNED,
+ crucifix:ALT,pvp_dojo:ALT,znzc:ALT,p_ug:ALT,disguisal:ALT,vniu:ALT,combosses:ALT,momz:ALT};
 // ==============================================================================
 function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(!r)return;if(typeof r=="string")r=[r,"#AA0000"];var t=el("span","role"+(r[3]?" "+r[3]:""),r[0]);t.style.background=r[1];if(r[2]){t.style.color=r[2];t.style.textShadow="none"}box.appendChild(t)}
 function headURL(n,size){return "https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(n||"")?n:"MHF_Steve")+"/"+(size||32)}
@@ -230,7 +242,7 @@ var BLOCK={},ONLY={underwatername:["cadaver"]};
 var SPECIAL={stonename:"g:#8F8F8F:#8F8F8F:#7F7F7F:#747474:#7F7F7F:#7F7F7F",fadename:"g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2"};
 var NAMED={dark_aqua:"#00AAAA",black:"#000000",red:"#FF5555",light_purple:"#FF55FF",aqua:"#55FFFF",gray:"#AAAAAA",white:"#FFFFFF",gold:"#FFAA00",yellow:"#FFFF55",green:"#55FF55",blue:"#5555FF"};
 var DATES={"Stone":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
-var SERIES={"Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
+var SERIES={"Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|fade:[0-9.]+|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
 function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replace(/<italic>/g,"");var m;
  if(v=="<rainbow>")return "rainbow"+it;
  if((m=v.match(/^<gradient:([^>]+)>$/)))return "g:"+m[1]+it;
@@ -321,7 +333,8 @@ function pboard(){var m={};PARTS.forEach(function(c){c[5].forEach(function(p){m[
  if(!a.length)lb.appendChild(el("div","none","No data yet"));
  a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showPOwner(r[0])};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
 var pdt=document.getElementById("pdt"),pq=document.getElementById("pq"),pgrid=document.getElementById("pgrid");pq.oninput=prender;
-function loadLive(){Promise.all([getJ("/cosmetics?from=1&to=500"),getJ("/cosmetics/owners?from=1&to=500")]).then(function(a){
+function loadFades(){getJ("/track/fadename").then(function(t){FADES=((t&&t.copies)||[]).map(function(x){var m=String(x.detail||"").match(/(\d+(?:\.\d+)?)\s*%/);return m&&x.owner?{name:x.owner,pct:parseFloat(m[1])}:null}).filter(Boolean)}).catch(function(){})}
+function loadLive(){loadFades();Promise.all([getJ("/cosmetics?from=1&to=500"),getJ("/cosmetics/owners?from=1&to=500")]).then(function(a){
   var cl=Array.isArray(a[0])?a[0]:(a[0].entries||a[0].cosmetics||[]),ow=a[1].entries||[];
   var d={cosmetics:cl,players:ow.map(function(e){return{name:e.name,cosmetics:(e.owned&&e.owned["name-color"])||[]}})};
   var pr=partRows(cl,ow);if(pr.length){PARTS=pr;PLOADED=true;prender();pboard()}

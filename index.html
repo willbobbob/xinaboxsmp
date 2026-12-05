@@ -55,7 +55,8 @@ label{display:block;margin-bottom:6px}
 .sw{display:inline-block;width:18px;height:18px;border:2px solid #000;vertical-align:-3px;margin-right:6px}
 .pl{font:inherit;color:inherit;cursor:pointer;display:inline-block;margin:4px 6px 0 0;padding:4px 10px;background:#000;border:2px solid #555}
 .none{color:var(--mute)}
-.phd{display:flex;align-items:center;gap:14px;margin-bottom:8px}.phd h2{margin:0}.face{width:64px;height:64px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
+.hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.role{font-size:13px;padding:2px 8px;background:#AA0000;color:#fff;border:2px solid #000;text-shadow:.125em .125em 0 #2A0000;text-transform:uppercase;letter-spacing:1px}
+.phd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.phd h2{margin:0}.face{width:43px;height:43px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
@@ -160,7 +161,7 @@ function card(c){var b=el("button","card");b.type="button";var f=colAt(c.P,0,2);
  b.appendChild(el("div","h",c[5].length+" player"+(c[5].length==1?"":"s")));
  b.onclick=function(){show(c);det.scrollIntoView({block:"nearest"})};return b}
 function owns(list,n){var k=String(n).toLowerCase();return list.filter(function(c){return c[5].some(function(p){return p.toLowerCase()==k})})}
-function ownerView(box,n,list,what,open){box.className="box det on";box.innerHTML="";box.appendChild(el("h2","",n));
+function ownerView(box,n,list,what,open){box.className="box det on";box.innerHTML="";var oh=el("div","phd");oh.appendChild(el("h2","",n));roleTag(oh,n);box.appendChild(oh);
  var a=owns(list,n);box.appendChild(el("div","none",a.length+" "+what+(a.length==1?"":"s")+" owned"));
  var p=el("div");if(!a.length)p.appendChild(el("span","none","No "+what+"s yet."));
  a.forEach(function(c){var b=el("button","pl");b.type="button";var sp=el("span");paint(sp,c[0],c.P);b.appendChild(sp);b.onclick=function(){open(c)};p.appendChild(b)});box.appendChild(p);
@@ -182,12 +183,15 @@ function fmtPlay(p){if(!p||typeof p.total_minutes!="number")return "Unknown";ret
 function ents(o){if(Array.isArray(o))return o.length&&typeof o[0]=="object"&&o[0]&&"name" in o[0]?o:[];if(o&&typeof o=="object"){var ks=["entries","players","leaderboard","results","items","data"];for(var i=0;i<ks.length;i++)if(o[ks[i]]){var r=ents(o[ks[i]]);if(r.length)return r}}return[]}
 function pid(d){var ks=["player_id","playerId","id","pid","number","num","index"];for(var i=0;i<ks.length;i++){var v=d[ks[i]];if(typeof v=="number"||(typeof v=="string"&&/^\d+$/.test(v)))return "#"+v}return d.uuid||"Unknown"}
 function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
- getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";var hd=el("div","phd"),fc=document.createElement("img"),pn=d.name||nm;fc.className="face";fc.alt=pn+"'s head";fc.width=64;fc.height=64;
+ getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";var hd=el("div","phd"),fc=document.createElement("img"),pn=d.name||nm;fc.className="face";fc.alt=pn+"'s head";fc.width=43;fc.height=43;
   fc.src="https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(pn)?pn:(d.uuid||"MHF_Steve"))+"/64";fc.onerror=function(){fc.onerror=null;fc.src="https://mc-heads.net/avatar/MHF_Steve/64"};
-  hd.appendChild(fc);hd.appendChild(el("h2","",pn));pdet.appendChild(hd);
+  hd.appendChild(fc);hd.appendChild(el("h2","",pn));roleTag(hd,pn);pdet.appendChild(hd);
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
   var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
-  var prow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v});
+  var prow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);
+   var hl=r[0]=="Colors owned"?COLORS:(r[0]=="Particle effects owned"&&PLOADED?PARTS:null);
+   if(hl){var oc=owns(hl,d.name||nm);if(oc.length){v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",r[1]));var tp=el("span","tip");oc.forEach(function(c){var t=el("span","tc");paint(t,c[0],c.P);tp.appendChild(t)});v.appendChild(tp)}}
+   x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v});
   getJ("/playtime?from=1&to=500").then(function(l){var a=ents(l),k=String(d.name||nm).toLowerCase();for(var i=0;i<a.length;i++){if(String(a[i].name).toLowerCase()==k){var rk=typeof a[i].rank=="number"?a[i].rank:i+1;if(prow)prow.textContent=hm(tm)+" (Rank #"+rk+")";break}}}).catch(function(){})
  }).catch(function(){none(nm)})}
 function rare(){var a=COLORS.slice().sort(function(x,y){return x[5].length-y[5].length||x[0].localeCompare(y[0])}).slice(0,3);
@@ -197,6 +201,10 @@ function board(){var m={};COLORS.forEach(function(c){c[5].forEach(function(p){m[
  var a=Object.keys(m).map(function(p){return [p,m[p]]}).sort(function(x,y){return y[1]-x[1]||x[0].localeCompare(y[0])}).slice(0,5);
  var lb=document.getElementById("lb");lb.innerHTML="";lb.appendChild(el("h2","","Color Leaderboard"));lb.appendChild(el("div","none","Most colors owned"));
  a.forEach(function(r,i){var d=el("button","lbr");d.type="button";d.onclick=function(){showOwner(r[0])};d.appendChild(el("span","",(i+1)+". "+r[0]));d.appendChild(el("span","none",String(r[1])));lb.appendChild(d)})}
+// ===== EDIT HERE: tags shown next to a player's name (lowercase name: tag text) =====
+var ROLES={xinabox:"Owner"};
+// ==============================================================================
+function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(r)box.appendChild(el("span","role",r))}
 var API="https://api.xinabox.net";
 var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,candycanename:1,eqtn:1,winter1:1,falltricolor:1,coraltest:1,mosstest:1,oceantest:1};
 var BLOCK={enferie:1},ONLY={underwatername:["cadaver"]};

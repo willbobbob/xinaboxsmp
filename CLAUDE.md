@@ -1,0 +1,39 @@
+# xinabox SMP website
+
+Website for the xinabox Minecraft SMP: name colors, particle effects, leaderboards, weekly report, player lookup, player IDs.
+Live at https://willbobbob.github.io/xinaboxsmp/ (GitHub Pages, branch `main`, repo root). Owner: willbobbob (Admin on the site).
+
+## How to work with me
+- Make the change, commit it and push to `main` yourself. The site updates a minute or two after the push.
+- Give short, step-by-step instructions when I need to do something myself.
+- Never ask me to paste passwords, tokens or webhook links into chat.
+- Test changes before pushing (open index.html in a browser, check the console for errors).
+
+## Files
+- `index.html`: the whole site in one file (HTML, CSS, JS, Minecraft font embedded as base64). No build step.
+- `scripts/weekly.py` + `.github/workflows/weekly.yml`: weekly report. Saves a stats snapshot of every player in `data/` daily (15:17 UTC) and on Sundays 04:05/05:05 UTC; writes `weekly.json` each Sunday 12am US Eastern. First report: Sunday Dec 13, 2026. Records ~20 categories; which ones show is chosen in index.html.
+- `scripts/announce.py` + `.github/workflows/announce.yml`: Discord announcer. Posts when someone finds (mining), catches (fishing), gets, or trades a name color / particle. Uses the `DISCORD_WEBHOOK` repo secret. State in `data/announce-state.json`. Has a manual "Send a test message" option. GitHub's 10-minute schedule is unreliable; a free timer (cron-job.org) could trigger it if needed.
+- Python scripts use the standard library only. Both workflows pull --rebase before pushing.
+
+## Data source
+My brother's read-only API: https://api.xinabox.net (CORS open, 120 requests/min, pages `?from=1&to=500`).
+- `/cosmetics`, `/cosmetics/owners`, `/track/<id>` (every copy with owner history; Fade copies have `detail: "Fade: 38%"`)
+- `/players/<name>`, `/ids` (join order with correct `first_joined`; the profile's `first_joined` can be wrong), `/stats/<name>`, `/stats/top/<category>/<stat>`
+- `/playtime` (skips some players, e.g. UghElise; the site fills gaps with Minecraft's `play_time` stat = /stats play_one_minute), `/dia`, `/fishing?tier=`, `/mining?tier=`
+- The site also has a built-in backup list of colors (`COLORS` in index.html) if the API is down.
+
+## Things to edit in index.html (search for "EDIT HERE")
+- `COLORS`: backup color list.
+- `WEEKLY`: which weekly report boxes show (true/false) and their order.
+- `ROLES`: name tags. OWNER dark red (xinabox), ADMIN &c red (willbobbob), MOD &5 purple (dancingfire9, jonnyballgame, eli69, roboman00, alvii_), BANNED small gray tag + gray name/head (enferie, obfuscations, occasioned, yzedeka, joshewaa, cienega), ALT small gray tag (crucifix, pvp_dojo, znzc, p_ug, disguisal, vniu, combosses, momz). Names lowercase.
+
+## Site rules
+- Hidden colors: any id/name containing "spruce", plus the ids in `HIDE`. "Underwater" is cadaver-only. Items without a date show "Oct 2026".
+- Enferie (my alt) is shown on the site, with the Banned tag. weekly.py and announce.py still hide Enferie.
+- Fade: one card; each copy's own pattern is drawn from its % (formula and color strip `FADEBAR` in index.html, matched to xinabox.farlow.fun).
+- Player heads come from mc-heads.net (Bedrock "." names get Steve).
+
+## Ideas not done yet
+- Custom domain (needs a CNAME in repo Settings > Pages).
+- "Bought from villager" announcements need my brother to add how each copy was obtained to the API.
+- Switch the announcer to a more reliable timer (cron-job.org).

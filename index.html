@@ -543,6 +543,9 @@ tun.oninput=function(){tsave();trender()};town.onchange=function(){tsave();trend
 document.getElementById("treset").onclick=function(){if(!confirm("Move everything back to Unranked?"))return;TL[tkey()]={};trender();tsave()};
 document.getElementById("tmode").onclick=function(){tsave();TL.mode=TL.mode=="p"?"":"p";tpick(null);tiersBox.innerHTML="";tpool.innerHTML="";tstore();trender()};
 document.querySelector('.tb[data-t="tier"]').addEventListener("click",trender);
+// EDIT HERE: show the Wheel tab (true) or hide it (false)
+var SHOW_WHEEL=false;
+if(!SHOW_WHEEL)document.querySelector('.tb[data-t="wheel"]').style.display="none";
 // ===== Wheel: spin for a random name color, player or custom entry (settings saved in this browser) =====
 var WS=(function(){try{return JSON.parse(localStorage.getItem("wheel"))||{}}catch(e){return {}}})();WS.mode=WS.mode||"c";WS.off=WS.off||{c:{},p:{},x:{}};WS.sec=WS.sec||5;WS.txt=WS.txt||"";
 var WH={all:[],items:[],rot:0,spinning:false,last:null},wcv=document.getElementById("wheel"),wres=document.getElementById("wres"),wtxt=document.getElementById("wtxt"),wsec=document.getElementById("wsec"),wauto=document.getElementById("wauto"),wrem=document.getElementById("wrem");

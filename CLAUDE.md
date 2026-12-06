@@ -32,7 +32,7 @@ My brother's read-only API: https://api.xinabox.net (CORS open, 120 requests/min
 - Enferie (my alt) is shown on the site, with the Banned tag. weekly.py and announce.py still hide Enferie.
 - Fade: one card; each copy's own pattern is drawn from its % (formula and color strip `FADEBAR` in index.html, matched to xinabox.farlow.fun).
 - Player Lookup: gold trophy tags for most name colors / most particle effects (ties all get it), plus a gold "N Legendary Colors" tag for anyone owning at least one (from each color's API `rarity`), and a diamond-colored "#N Diamonds" tag for the top 10 of `/dia`.
-- Tier List tab: type a name, drag colors into S/A/B/C/D/F (mouse drag; phone = hold ~250ms then drag; or tap color then tap tier; keys S-F / U; "Show color names" button swaps the username for each color's name). Saved per browser in localStorage `tierlist`, by color name. `TIER_EXTRA` adds colors to the tier list only (for colors not in the API yet; empty now).
+- Tier List tab: type a name, drag colors into S/A/B/C/D/F (mouse drag; phone = hold ~250ms then drag; or tap color then tap tier; keys S-F / U; "Show color names" button swaps the username for each color's name). Saved per browser in localStorage `tierlist`, by color name. `TIER_EXTRA` adds colors to the tier list only (for colors not in the API yet; empty now). Small top-right button switches to a Player Tier List (players with `TIER_MIN_PLAY` = 300 min / 5 h playtime or more, from /playtime; saved separately as `pt`).
 - Online count next to the title: mcstatus.io (backup mcsrvstat.us) for `SERVER` = xinabox.net.
 - Player heads come from mc-heads.net (Bedrock "." names get Steve).
 

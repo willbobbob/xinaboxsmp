@@ -64,7 +64,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 .trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
 .rar{text-shadow:.125em .125em 0 #0008}
 .trw:empty{display:none}.troph.dia{background:#4AEDD9}
-.tlop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:14px}.tlop>div{flex:1 1 220px}.tchk{display:flex;align-items:center;gap:6px;margin:0 0 10px;cursor:pointer}.tchk input{width:auto;margin:0}#treset,#tcn{margin:0 0 6px}#tcn[aria-pressed=true]{border-color:#FFAA00}
+.tlop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:14px}.tlop>div{flex:1 1 220px}.tchk{display:flex;align-items:center;gap:6px;margin:0 0 10px;cursor:pointer}.tchk input{width:auto;margin:0}#treset,#tcn{margin:0 0 6px}.tbox{position:relative}.tmode{position:absolute;top:10px;right:14px;margin:0;font-size:12px;padding:3px 8px}.pm .cmo{display:none!important}.pm .tlop{justify-content:flex-end}.tph{display:inline-flex;align-items:center;gap:6px;font-size:16px}.tph img{width:20px;height:20px;image-rendering:pixelated}@media(max-width:600px){.tmode{position:static;margin:0 0 8px}}#tcn[aria-pressed=true]{border-color:#FFAA00}
 .trow{display:flex;border:2px solid #000;margin-bottom:-2px;background:var(--chat)}.tlab{flex:none;width:64px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#000;border-right:2px solid #000}
 .tzone{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:6px;min-height:54px}.tpool{background:var(--chat);border:2px solid #000}
 .tit{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:18px;padding:4px 8px;outline:2px solid transparent}.tit.sel{outline-color:#FFAA00}.tit.drag{opacity:.3}
@@ -103,10 +103,10 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <label for="pl">Player lookup</label>
 <input id="pl" list="pn" placeholder="Type a username and press Enter" autocomplete="off"><datalist id="pn"></datalist>
 <section class="box det" id="pdet" aria-live="polite" style="margin-top:14px"></section></div>
-<div class="tp" id="p-tier"><section class="box"><h2 class="gold">Name Color Tier List</h2>
+<div class="tp" id="p-tier"><section class="box tbox"><button class="pl tmode" id="tmode" type="button">Player tier list</button><h2 class="gold" id="ttl">Name Color Tier List</h2>
 <p class="sub" style="margin-bottom:12px">Click and drag or click name then tier</p>
-<div class="tlop"><div><label for="tun">Username</label><input id="tun" list="pn" maxlength="16" autocomplete="off" placeholder="Steve"></div>
-<label class="tchk"><input type="checkbox" id="town"> Only colors this player owns</label><button class="pl" id="tcn" type="button" aria-pressed="false">Show color names</button><button class="pl" id="treset" type="button">Reset</button></div>
+<div class="tlop"><div class="cmo"><label for="tun">Username</label><input id="tun" list="pn" maxlength="16" autocomplete="off" placeholder="Steve"></div>
+<label class="tchk cmo"><input type="checkbox" id="town"> Only colors this player owns</label><button class="pl cmo" id="tcn" type="button" aria-pressed="false">Show color names</button><button class="pl" id="treset" type="button">Reset</button></div>
 <div id="tiers"></div><h2 style="margin:16px 0 6px;font-size:16px">Unranked</h2><div class="tzone tpool" id="tpool" data-tier=""></div></section></div>
 <div class="tp" id="p-ids"><section class="box"><h2 class="gold">Player IDs</h2><p class="sub" id="isub">Every player in the order they first joined.</p>
 <label for="iq">Search players</label><input id="iq" placeholder="Type a username or #ID" autocomplete="off">
@@ -466,14 +466,28 @@ var TIERS_L=[["S","#FF7F7F"],["A","#FFBF7F"],["B","#FFDF7F"],["C","#FFFF7F"],["D
 var TL=(function(){try{return JSON.parse(localStorage.getItem("tierlist"))||{}}catch(e){return {}}})();TL.t=TL.t||{};
 var tun=document.getElementById("tun"),town=document.getElementById("town"),tiersBox=document.getElementById("tiers"),tpool=document.getElementById("tpool"),TSEL=null;
 tun.value=TL.name||"";town.checked=!!TL.own;
-function tsave(){TL.name=tun.value;TL.own=town.checked;var shown={},old=TL.t,nt={};document.querySelectorAll("#p-tier .tit").forEach(function(x){shown[x.getAttribute("data-id")]=1});
+function tkey(){return TL.mode=="p"?"pt":"t"}
+function tsave(){TL.name=tun.value;TL.own=town.checked;var key=tkey(),shown={},old=TL[key]||{},nt={};document.querySelectorAll("#p-tier .tit").forEach(function(x){shown[x.getAttribute("data-id")]=1});
  // colours hidden by "only colors this player owns" keep their old tier
- document.querySelectorAll("#tiers .tzone").forEach(function(z){var k=z.getAttribute("data-tier");nt[k]=[].map.call(z.children,function(x){return x.getAttribute("data-id")}).concat((old[k]||[]).filter(function(id){return !shown[id]}))});TL.t=nt;try{localStorage.setItem("tierlist",JSON.stringify(TL))}catch(e){}}
+ document.querySelectorAll("#tiers .tzone").forEach(function(z){var k=z.getAttribute("data-tier");nt[k]=[].map.call(z.children,function(x){return x.getAttribute("data-id")}).concat((old[k]||[]).filter(function(id){return !shown[id]}))});TL[key]=nt;tstore()}
+function tstore(){try{localStorage.setItem("tierlist",JSON.stringify(TL))}catch(e){}}
 function tid(c){return String(c[0])}
 // EDIT HERE: extra colors shown only in the tier list (not on the rest of the site yet): [name, color]
 var TIER_EXTRA=[];
 function tlist(){var have={};COLORS.forEach(function(c){have[c[0].toLowerCase()]=1});return COLORS.concat(TIER_EXTRA.filter(function(x){return !have[x[0].toLowerCase()]}).map(function(x){var r=[x[0],x[1],null,null,null,[],null];r.P=parse(x[1]);return r}))}
-function trender(){var nm=tun.value.trim()||"Steve",byId={},list=tlist();if(town.checked&&tun.value.trim())list=owns(COLORS,tun.value.trim());list.forEach(function(c){byId[tid(c)]=c});
+// EDIT HERE: player tier list only shows players with at least this many minutes of playtime
+var TIER_MIN_PLAY=300;
+var TTOK=0;
+function tmodeSet(){var pm=TL.mode=="p";document.getElementById("p-tier").classList.toggle("pm",pm);document.getElementById("tmode").textContent=pm?"Color tier list":"Player tier list";document.getElementById("ttl").textContent=pm?"Player Tier List":"Name Color Tier List"}
+function tzones(list,idOf,item,tiers){tiersBox.innerHTML="";tpool.innerHTML="";var used={},byId={};list.forEach(function(c){byId[idOf(c)]=c});
+ TIERS_L.forEach(function(t){var row=el("div","trow"),lab=el("div","tlab",t[0]);lab.style.background=t[1];row.appendChild(lab);var z=el("div","tzone");z.setAttribute("data-tier",t[0]);
+  (tiers[t[0]]||[]).forEach(function(id){if(byId[id]&&!used[id]){used[id]=1;z.appendChild(item(byId[id]))}});row.appendChild(z);tiersBox.appendChild(row)});
+ list.forEach(function(c){if(!used[idOf(c)])tpool.appendChild(item(c))})}
+function trenderP(){var tok=++TTOK;tiersBox.innerHTML="";tpool.innerHTML="";tpool.appendChild(el("span","none","Loading players..."));
+ playtimeAll().then(function(a){if(tok!=TTOK)return;var seen={},list=a.filter(function(e){var k=String(e.name||"").toLowerCase();if(!k||seen[k]||BLOCK[k]||(e.total_minutes||0)<TIER_MIN_PLAY)return false;seen[k]=1;return true}).map(function(e){return e.name}).sort(function(x,y){return x.toLowerCase().localeCompare(y.toLowerCase())});
+  tzones(list,function(n){return n},function(n){var s=el("span","tag tit tph");s.setAttribute("data-id",n);s.title=n;s.tabIndex=0;var im=document.createElement("img");im.alt="";im.draggable=false;im.src=headURL(n,20);im.onerror=function(){im.onerror=null;im.src=headURL("",20)};s.appendChild(im);s.appendChild(el("span","",n));return s},TL.pt||{});
+  if(!list.length)tpool.appendChild(el("span","none","No players found."))}).catch(function(){if(tok!=TTOK)return;tpool.innerHTML="";tpool.appendChild(el("span","none","Couldn't load players. Try again later."))})}
+function trender(){tmodeSet();if(TL.mode=="p")return trenderP();TTOK++;var nm=tun.value.trim()||"Steve",byId={},list=tlist();if(town.checked&&tun.value.trim())list=owns(COLORS,tun.value.trim());list.forEach(function(c){byId[tid(c)]=c});
  tiersBox.innerHTML="";tpool.innerHTML="";var used={};
  var item=function(c){var s=el("span","tag tit");s.setAttribute("data-id",tid(c));s.title=c[0];var n=el("span","nt");paint(n,TL.cn?c[0]:nm,c.P);s.appendChild(n);s.tabIndex=0;return s};
  TIERS_L.forEach(function(t){var row=el("div","trow"),lab=el("div","tlab",t[0]);lab.style.background=t[1];row.appendChild(lab);var z=el("div","tzone");z.setAttribute("data-tier",t[0]);
@@ -509,7 +523,8 @@ document.getElementById("p-tier").addEventListener("keydown",function(e){var x=e
 var tcn=document.getElementById("tcn");function tcnSet(){tcn.setAttribute("aria-pressed",TL.cn?"true":"false");tcn.textContent=TL.cn?"Show username":"Show color names"}tcnSet();
 tcn.onclick=function(){TL.cn=!TL.cn;tcnSet();tsave();trender()};
 tun.oninput=function(){tsave();trender()};town.onchange=function(){tsave();trender()};
-document.getElementById("treset").onclick=function(){if(!confirm("Move every color back to Unranked?"))return;TL.t={};trender();tsave()};
+document.getElementById("treset").onclick=function(){if(!confirm("Move everything back to Unranked?"))return;TL[tkey()]={};trender();tsave()};
+document.getElementById("tmode").onclick=function(){tsave();TL.mode=TL.mode=="p"?"":"p";tpick(null);tiersBox.innerHTML="";tpool.innerHTML="";tstore();trender()};
 document.querySelector('.tb[data-t="tier"]').addEventListener("click",trender);
 q.oninput=render;u.oninput=preview;render();preview();board();rare();fillNames();weekly();prender();pboard();onlineCheck();setInterval(onlineCheck,60000);loadLive();setInterval(loadLive,300000);
 var th=document.getElementById("th");th.onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")?d.getAttribute("data-theme")=="dark":!matchMedia("(prefers-color-scheme: light)").matches;d.setAttribute("data-theme",dark?"light":"dark")};

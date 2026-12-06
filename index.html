@@ -193,7 +193,7 @@ function ownerView(box,n,list,what,open){box.className="box det on";box.innerHTM
 function showOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(det,n,COLORS,"color",show)}
 function showPOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(pdt,n,PARTS,"particle effect",pshow)}
 // rarity text colours shown when you click a colour
-var RCOL={legendary:"#FFAA00",epic:"#FF55FF",rare:"#55FFFF",uncommon:"#55FF55",common:"#FFFFFF",junk:"#AAAAAA"};
+var RCOL={legendary:"#F0A020",epic:"#B44CF0",rare:"#4A7EE8",uncommon:"#44E044",common:"#FFFFFF",junk:"#AAAAAA"};
 function show(c){det.className="box det on";det.innerHTML="";
  var h=el("h2");paint(h,c[0],c.P);det.appendChild(h);
  var sub=el("div","none");if(c.rarity){var rr=el("span","rar",c.rarity.charAt(0).toUpperCase()+c.rarity.slice(1));rr.style.color=RCOL[c.rarity]||"#fff";sub.appendChild(rr);sub.appendChild(document.createTextNode(" - "))}

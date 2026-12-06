@@ -208,12 +208,12 @@ function ents(o){if(Array.isArray(o))return o.length&&typeof o[0]=="object"&&o[0
 function pid(d){var ks=["player_id","playerId","id","pid","number","num","index"];for(var i=0;i<ks.length;i++){var v=d[ks[i]];if(typeof v=="number"||(typeof v=="string"&&/^\d+$/.test(v)))return "#"+v}return d.uuid||"Unknown"}
 // trophies: whoever owns the most colours / particle effects (ties all get it)
 function topOwners(list){var m={},b=0;list.forEach(function(c){c[5].forEach(function(p){var k=p.toLowerCase();m[k]=(m[k]||0)+1;if(m[k]>b)b=m[k]})});var t={};Object.keys(m).forEach(function(k){if(m[k]==b)t[k]=1});return t}
-function trophies(n){var k=String(n).toLowerCase(),t=[];if(COLORS.length&&topOwners(COLORS)[k])t.push("Most Name Colors");if(PLOADED&&topOwners(PARTS)[k])t.push("Most Particle Effects");var lc=COLORS.filter(function(c){return c.rarity=="legendary"});if(lc.length&&topOwners(lc)[k])t.push("Most Legendary Colors");return t}
+function trophies(n){var k=String(n).toLowerCase(),t=[];if(COLORS.length&&topOwners(COLORS)[k])t.push("Most Name Colors");if(PLOADED&&topOwners(PARTS)[k])t.push("Most Particle Effects");var lc=owns(COLORS,n).filter(function(c){return c.rarity=="legendary"}).length;if(lc)t.push({x:lc+" Legendary Color"+(lc==1?"":"s")});return t}
 function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
  getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";var hd=el("div","phd"),fc=document.createElement("img"),pn=d.name||nm;fc.className="face";fc.alt=pn+"'s head";fc.width=43;fc.height=43;
   fc.src=headURL(pn,64);fc.onerror=function(){fc.onerror=null;fc.src="https://mc-heads.net/avatar/MHF_Steve/64"};
   hd.appendChild(fc);hd.appendChild(el("h2","",pn));roleTag(hd,pn);pdet.appendChild(hd);
-  var tr=trophies(pn);if(tr.length){var tw=el("div","trw");tr.forEach(function(x){tw.appendChild(el("span","troph","\u{1F3C6} "+x))});pdet.appendChild(tw)}
+  var tr=trophies(pn);if(tr.length){var tw=el("div","trw");tr.forEach(function(x){tw.appendChild(el("span","troph",x.x||"\u{1F3C6} "+x))});pdet.appendChild(tw)}
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
   var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
   var prow=null,jrow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);

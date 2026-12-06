@@ -64,7 +64,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 .trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
 .rar{text-shadow:.125em .125em 0 #0008}
 .trw:empty{display:none}.troph.dia{background:#4AEDD9}
-.tlop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:14px}.tlop>div{flex:1 1 220px}.tchk{display:flex;align-items:center;gap:6px;margin:0 0 10px;cursor:pointer}.tchk input{width:auto;margin:0}#treset{margin:0 0 6px}
+.tlop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:14px}.tlop>div{flex:1 1 220px}.tchk{display:flex;align-items:center;gap:6px;margin:0 0 10px;cursor:pointer}.tchk input{width:auto;margin:0}#treset,#tcn{margin:0 0 6px}#tcn[aria-pressed=true]{border-color:#FFAA00}
 .trow{display:flex;border:2px solid #000;margin-bottom:-2px;background:var(--chat)}.tlab{flex:none;width:64px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#000;border-right:2px solid #000}
 .tzone{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:6px;min-height:54px}.tpool{background:var(--chat);border:2px solid #000}
 .tit{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:18px;padding:4px 8px;outline:2px solid transparent}.tit.sel{outline-color:#FFAA00}.tit.drag{opacity:.3}
@@ -106,7 +106,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <div class="tp" id="p-tier"><section class="box"><h2 class="gold">Name Color Tier List</h2>
 <p class="sub" style="margin-bottom:12px">Click and drag or click name then tier</p>
 <div class="tlop"><div><label for="tun">Username</label><input id="tun" list="pn" maxlength="16" autocomplete="off" placeholder="Steve"></div>
-<label class="tchk"><input type="checkbox" id="town"> Only colors this player owns</label><button class="pl" id="treset" type="button">Reset</button></div>
+<label class="tchk"><input type="checkbox" id="town"> Only colors this player owns</label><button class="pl" id="tcn" type="button" aria-pressed="false">Show color names</button><button class="pl" id="treset" type="button">Reset</button></div>
 <div id="tiers"></div><h2 style="margin:16px 0 6px;font-size:16px">Unranked</h2><div class="tzone tpool" id="tpool" data-tier=""></div></section></div>
 <div class="tp" id="p-ids"><section class="box"><h2 class="gold">Player IDs</h2><p class="sub" id="isub">Every player in the order they first joined.</p>
 <label for="iq">Search players</label><input id="iq" placeholder="Type a username or #ID" autocomplete="off">
@@ -475,7 +475,7 @@ var TIER_EXTRA=[["Spruce","#35604E"]];
 function tlist(){var have={};COLORS.forEach(function(c){have[c[0].toLowerCase()]=1});return COLORS.concat(TIER_EXTRA.filter(function(x){return !have[x[0].toLowerCase()]}).map(function(x){var r=[x[0],x[1],null,null,null,[],null];r.P=parse(x[1]);return r}))}
 function trender(){var nm=tun.value.trim()||"Steve",byId={},list=tlist();if(town.checked&&tun.value.trim())list=owns(COLORS,tun.value.trim());list.forEach(function(c){byId[tid(c)]=c});
  tiersBox.innerHTML="";tpool.innerHTML="";var used={};
- var item=function(c){var s=el("span","tag tit");s.setAttribute("data-id",tid(c));s.title=c[0];var n=el("span","nt");paint(n,nm,c.P);s.appendChild(n);s.tabIndex=0;return s};
+ var item=function(c){var s=el("span","tag tit");s.setAttribute("data-id",tid(c));s.title=c[0];var n=el("span","nt");paint(n,TL.cn?c[0]:nm,c.P);s.appendChild(n);s.tabIndex=0;return s};
  TIERS_L.forEach(function(t){var row=el("div","trow"),lab=el("div","tlab",t[0]);lab.style.background=t[1];row.appendChild(lab);var z=el("div","tzone");z.setAttribute("data-tier",t[0]);
   (TL.t[t[0]]||[]).forEach(function(id){if(byId[id]&&!used[id]){used[id]=1;z.appendChild(item(byId[id]))}});row.appendChild(z);tiersBox.appendChild(row)});
  list.forEach(function(c){if(!used[tid(c)])tpool.appendChild(item(c))});
@@ -506,6 +506,8 @@ document.getElementById("p-tier").addEventListener("click",function(e){if(!TSEL)
  var row=e.target.closest(".trow"),z=row?row.querySelector(".tzone"):e.target.closest(".tzone");if(z){tdrop(TSEL,z,null);tpick(null)}});
 document.getElementById("p-tier").addEventListener("keydown",function(e){var x=e.target.closest&&e.target.closest(".tit");if(!x)return;var k=e.key.toUpperCase(),i=TIERS_L.map(function(t){return t[0]}).indexOf(k);
  if(i>-1||k=="0"||k=="U"){tdrop(x,i>-1?tiersBox.querySelectorAll(".tzone")[i]:tpool,null);x.focus();e.preventDefault()}});
+var tcn=document.getElementById("tcn");function tcnSet(){tcn.setAttribute("aria-pressed",TL.cn?"true":"false");tcn.textContent=TL.cn?"Show username":"Show color names"}tcnSet();
+tcn.onclick=function(){TL.cn=!TL.cn;tcnSet();tsave();trender()};
 tun.oninput=function(){tsave();trender()};town.onchange=function(){tsave();trender()};
 document.getElementById("treset").onclick=function(){if(!confirm("Move every color back to Unranked?"))return;TL.t={};trender();tsave()};
 document.querySelector('.tb[data-t="tier"]').addEventListener("click",trender);

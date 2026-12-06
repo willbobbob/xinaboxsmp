@@ -470,7 +470,10 @@ function tsave(){TL.name=tun.value;TL.own=town.checked;var shown={},old=TL.t,nt=
  // colours hidden by "only colors this player owns" keep their old tier
  document.querySelectorAll("#tiers .tzone").forEach(function(z){var k=z.getAttribute("data-tier");nt[k]=[].map.call(z.children,function(x){return x.getAttribute("data-id")}).concat((old[k]||[]).filter(function(id){return !shown[id]}))});TL.t=nt;try{localStorage.setItem("tierlist",JSON.stringify(TL))}catch(e){}}
 function tid(c){return String(c[0])}
-function trender(){var nm=tun.value.trim()||"Steve",byId={},list=COLORS;if(town.checked&&tun.value.trim())list=owns(COLORS,tun.value.trim());list.forEach(function(c){byId[tid(c)]=c});
+// EDIT HERE: extra colors shown only in the tier list (not on the rest of the site yet): [name, color]
+var TIER_EXTRA=[["Spruce","#35604E"]];
+function tlist(){var have={};COLORS.forEach(function(c){have[c[0].toLowerCase()]=1});return COLORS.concat(TIER_EXTRA.filter(function(x){return !have[x[0].toLowerCase()]}).map(function(x){var r=[x[0],x[1],null,null,null,[],null];r.P=parse(x[1]);return r}))}
+function trender(){var nm=tun.value.trim()||"Steve",byId={},list=tlist();if(town.checked&&tun.value.trim())list=owns(COLORS,tun.value.trim());list.forEach(function(c){byId[tid(c)]=c});
  tiersBox.innerHTML="";tpool.innerHTML="";var used={};
  var item=function(c){var s=el("span","tag tit");s.setAttribute("data-id",tid(c));s.title=c[0];var n=el("span","nt");paint(n,nm,c.P);s.appendChild(n);s.tabIndex=0;return s};
  TIERS_L.forEach(function(t){var row=el("div","trow"),lab=el("div","tlab",t[0]);lab.style.background=t[1];row.appendChild(lab);var z=el("div","tzone");z.setAttribute("data-tier",t[0]);

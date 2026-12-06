@@ -256,7 +256,7 @@ function board(){var m={};COLORS.forEach(function(c){c[5].forEach(function(p){m[
 var OWNER=["Owner","#AA0000"],ADMIN=["Admin","#FF5555"],MOD=["Mod","#AA00AA"],BANNED=["Banned","#555555","#fff","ban"],ALT=["Alt","#555555","#fff","small"];
 var ROLES={xinabox:OWNER,willbobbob:ADMIN,dancingfire9:MOD,jonnyballgame:MOD,eli69:MOD,roboman00:MOD,alvii_:MOD,
  enferie:BANNED,obfuscations:BANNED,occasioned:BANNED,yzedeka:BANNED,joshewaa:BANNED,cienega:BANNED,
- crucifix:ALT,pvp_dojo:ALT,znzc:ALT,p_ug:ALT,disguisal:ALT,vniu:ALT,combosses:ALT,momz:ALT};
+ crucifix:ALT,pvp_dojo:ALT,znzc:ALT,p_ug:ALT,disguisal:ALT,vniu:ALT,combosses:ALT,momz:ALT,tuhh:ALT};
 // ==============================================================================
 function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(!r)return;if(typeof r=="string")r=[r,"#AA0000"];var t=el("span","role"+(r[3]?" "+r[3]:""),r[0]);t.style.background=r[1];if(r[2]){t.style.color=r[2];t.style.textShadow="none"}box.appendChild(t)}
 function headURL(n,size){return "https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(n||"")?n:"MHF_Steve")+"/"+(size||32)}
@@ -477,6 +477,8 @@ var TIER_EXTRA=[];
 function tlist(){var have={};COLORS.forEach(function(c){have[c[0].toLowerCase()]=1});return COLORS.concat(TIER_EXTRA.filter(function(x){return !have[x[0].toLowerCase()]}).map(function(x){var r=[x[0],x[1],null,null,null,[],null];r.P=parse(x[1]);return r}))}
 // EDIT HERE: player tier list only shows players with at least this many minutes of playtime
 var TIER_MIN_PLAY=300;
+// EDIT HERE: players left out of the player tier list (lowercase)
+var TIER_SKIP={"eli420":1,"combosses":1,"disguisal":1,"fungi":1,"graping":1,"megthomas":1,"lizzolover":1,"p_ug":1,"ruzgxr":1,"pvp_dojo":1,"spoopysilver":1,"znzc":1,"_q3_":1,".gamernick209":1,"aun88p5a8dnnidx3":1,"momz":1,"anthropomorphous":1,"cienega":1,"dihsharp":1,"debxg":1,"johnyboiisking":1,"trolllface":1,"tuhh":1,"vniu":1,"wiill":1};
 var TTOK=0;
 function tmodeSet(){var pm=TL.mode=="p";document.getElementById("p-tier").classList.toggle("pm",pm);document.getElementById("tmode").textContent=pm?"Color tier list":"Player tier list";document.getElementById("ttl").textContent=pm?"Player Tier List":"Name Color Tier List"}
 function tzones(list,idOf,item,tiers){tiersBox.innerHTML="";tpool.innerHTML="";var used={},byId={};list.forEach(function(c){byId[idOf(c)]=c});
@@ -484,7 +486,7 @@ function tzones(list,idOf,item,tiers){tiersBox.innerHTML="";tpool.innerHTML="";v
   (tiers[t[0]]||[]).forEach(function(id){if(byId[id]&&!used[id]){used[id]=1;z.appendChild(item(byId[id]))}});row.appendChild(z);tiersBox.appendChild(row)});
  list.forEach(function(c){if(!used[idOf(c)])tpool.appendChild(item(c))})}
 function trenderP(){var tok=++TTOK;tiersBox.innerHTML="";tpool.innerHTML="";tpool.appendChild(el("span","none","Loading players..."));
- playtimeAll().then(function(a){if(tok!=TTOK)return;var seen={},list=a.filter(function(e){var k=String(e.name||"").toLowerCase();if(!k||seen[k]||BLOCK[k]||(e.total_minutes||0)<TIER_MIN_PLAY)return false;seen[k]=1;return true}).map(function(e){return e.name}).sort(function(x,y){return x.toLowerCase().localeCompare(y.toLowerCase())});
+ playtimeAll().then(function(a){if(tok!=TTOK)return;var seen={},list=a.filter(function(e){var k=String(e.name||"").toLowerCase();if(!k||seen[k]||BLOCK[k]||TIER_SKIP[k]||(e.total_minutes||0)<TIER_MIN_PLAY)return false;seen[k]=1;return true}).map(function(e){return e.name}).sort(function(x,y){return x.toLowerCase().localeCompare(y.toLowerCase())});
   tzones(list,function(n){return n},function(n){var s=el("span","tag tit tph");s.setAttribute("data-id",n);s.title=n;s.tabIndex=0;var im=document.createElement("img");im.alt="";im.draggable=false;im.src=headURL(n,20);im.onerror=function(){im.onerror=null;im.src=headURL("",20)};s.appendChild(im);s.appendChild(el("span","",n));return s},TL.pt||{});
   if(!list.length)tpool.appendChild(el("span","none","No players found."))}).catch(function(){if(tok!=TTOK)return;tpool.innerHTML="";tpool.appendChild(el("span","none","Couldn't load players. Try again later."))})}
 function trender(){tmodeSet();if(TL.mode=="p")return trenderP();TTOK++;var nm=tun.value.trim()||"Steve",byId={},list=tlist();if(town.checked&&tun.value.trim())list=owns(COLORS,tun.value.trim());list.forEach(function(c){byId[tid(c)]=c});

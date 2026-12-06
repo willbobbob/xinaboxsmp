@@ -69,11 +69,15 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 .tzone{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:6px;min-height:54px}.tpool{background:var(--chat);border:2px solid #000}
 .tit{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:18px;padding:4px 8px;outline:2px solid transparent}.tit.sel{outline-color:#FFAA00}.tit.drag{opacity:.3}
 .tghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;transform:translate(-50%,-50%) scale(1.05);box-shadow:4px 4px 0 #0008}.tzone.over{background:#ffffff22}
+.wopt{display:flex;gap:6px;margin-bottom:10px}.wopt .pl{margin:0}.wopt .pl.on{border-color:#FFAA00}
+.wwrap{position:relative;width:min(520px,100%);margin:0 auto}#wheel{display:block;width:100%;height:auto;border-radius:50%;box-shadow:0 0 0 4px #000,6px 6px 0 4px #0006}
+.wptr{position:absolute;left:50%;top:-6px;z-index:2;width:0;height:0;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #fff;filter:drop-shadow(0 0 0 #000) drop-shadow(2px 2px 0 #000)}
+.wbot{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px}.wspin{font-size:20px;padding:8px 28px;margin:0}#wres{min-height:40px;font-size:22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}#wres img{width:32px;height:32px;image-rendering:pixelated}
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP <span class="onl hov" id="onl" tabindex="0"><span class="dot"></span><span id="onc">...</span><span class="tip" id="onp"></span></span></h1>
 
-<nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="lead" role="tab">Leaderboards</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button><button class="tb" type="button" data-t="ids" role="tab">Player IDs</button><button class="tb" type="button" data-t="tier" role="tab">Tier List</button></nav>
+<nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="lead" role="tab">Leaderboards</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button><button class="tb" type="button" data-t="ids" role="tab">Player IDs</button><button class="tb" type="button" data-t="tier" role="tab">Tier List</button><button class="tb" type="button" data-t="wheel" role="tab">Wheel</button></nav>
 <div class="tp on" id="p-colors">
 <div class="top"><section class="box"><h2>Username previewer</h2>
 <label for="u">Username</label><input id="u" value="Steve" maxlength="16" autocomplete="off">
@@ -108,6 +112,10 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 <div class="tlop"><div class="cmo"><label for="tun">Username</label><input id="tun" list="pn" maxlength="16" autocomplete="off" placeholder="Steve"></div>
 <label class="tchk cmo"><input type="checkbox" id="town"> Only colors this player owns</label><button class="pl cmo" id="tcn" type="button" aria-pressed="false">Show color names</button><button class="pl" id="treset" type="button">Reset</button></div>
 <div id="tiers"></div><h2 style="margin:16px 0 6px;font-size:16px">Unranked</h2><div class="tzone tpool" id="tpool" data-tier=""></div></section></div>
+<div class="tp" id="p-wheel"><section class="box"><h2 class="gold">Spin the Wheel</h2>
+<div class="wopt"><button class="pl on" id="wcol" type="button">Name colors</button><button class="pl" id="wply" type="button">Players</button></div>
+<div class="wwrap"><div class="wptr"></div><canvas id="wheel" width="520" height="520"></canvas></div>
+<div class="wbot"><button class="pl wspin" id="wspin" type="button">Spin</button><div id="wres" aria-live="polite"></div></div></section></div>
 <div class="tp" id="p-ids"><section class="box"><h2 class="gold">Player IDs</h2><p class="sub" id="isub">Every player in the order they first joined.</p>
 <label for="iq">Search players</label><input id="iq" placeholder="Type a username or #ID" autocomplete="off">
 <div id="ilist" class="ilist"></div></section></div>
@@ -485,8 +493,9 @@ function tzones(list,idOf,item,tiers){tiersBox.innerHTML="";tpool.innerHTML="";v
  TIERS_L.forEach(function(t){var row=el("div","trow"),lab=el("div","tlab",t[0]);lab.style.background=t[1];row.appendChild(lab);var z=el("div","tzone");z.setAttribute("data-tier",t[0]);
   (tiers[t[0]]||[]).forEach(function(id){if(byId[id]&&!used[id]){used[id]=1;z.appendChild(item(byId[id]))}});row.appendChild(z);tiersBox.appendChild(row)});
  list.forEach(function(c){if(!used[idOf(c)])tpool.appendChild(item(c))})}
+function playerPool(){return playtimeAll().then(function(a){var seen={};return a.filter(function(e){var k=String(e.name||"").toLowerCase();if(!k||seen[k]||BLOCK[k]||TIER_SKIP[k]||(e.total_minutes||0)<TIER_MIN_PLAY)return false;seen[k]=1;return true}).sort(function(x,y){return (y.total_minutes||0)-(x.total_minutes||0)}).map(function(e){return e.name})})}
 function trenderP(){var tok=++TTOK;tiersBox.innerHTML="";tpool.innerHTML="";tpool.appendChild(el("span","none","Loading players..."));
- playtimeAll().then(function(a){if(tok!=TTOK)return;var seen={},list=a.filter(function(e){var k=String(e.name||"").toLowerCase();if(!k||seen[k]||BLOCK[k]||TIER_SKIP[k]||(e.total_minutes||0)<TIER_MIN_PLAY)return false;seen[k]=1;return true}).sort(function(x,y){return (y.total_minutes||0)-(x.total_minutes||0)}).map(function(e){return e.name});
+ playerPool().then(function(list){if(tok!=TTOK)return;
   tzones(list,function(n){return n},function(n){var s=el("span","tag tit tph");s.setAttribute("data-id",n);s.title=n;s.tabIndex=0;var im=document.createElement("img");im.alt="";im.draggable=false;im.src=headURL(n,20);im.onerror=function(){im.onerror=null;im.src=headURL("",20)};s.appendChild(im);s.appendChild(el("span","",n));return s},TL.pt||{});
   if(!list.length)tpool.appendChild(el("span","none","No players found."))}).catch(function(){if(tok!=TTOK)return;tpool.innerHTML="";tpool.appendChild(el("span","none","Couldn't load players. Try again later."))})}
 function trender(){tmodeSet();if(TL.mode=="p")return trenderP();TTOK++;var nm=tun.value.trim()||"Steve",byId={},list=tlist();if(town.checked&&tun.value.trim())list=owns(COLORS,tun.value.trim());list.forEach(function(c){byId[tid(c)]=c});
@@ -528,6 +537,32 @@ tun.oninput=function(){tsave();trender()};town.onchange=function(){tsave();trend
 document.getElementById("treset").onclick=function(){if(!confirm("Move everything back to Unranked?"))return;TL[tkey()]={};trender();tsave()};
 document.getElementById("tmode").onclick=function(){tsave();TL.mode=TL.mode=="p"?"":"p";tpick(null);tiersBox.innerHTML="";tpool.innerHTML="";tstore();trender()};
 document.querySelector('.tb[data-t="tier"]').addEventListener("click",trender);
+// ===== Wheel: spin for a random name color or player =====
+var WH={mode:"c",items:[],rot:0,spinning:false},wcv=document.getElementById("wheel"),wres=document.getElementById("wres");
+function wItems(){if(WH.mode=="c")return Promise.resolve(tlist().map(function(c){return {name:c[0],fill:hex(colAt(c.P,0,2)),c:c}}));
+ return playerPool().then(function(a){return a.map(function(n,i){return {name:n,fill:"hsl("+Math.round(i*137.5%360)+",55%,45%)"}})})}
+function wDraw(){var a=WH.items,n=a.length,ctx=wcv.getContext("2d"),W=wcv.width,R=W/2;ctx.clearRect(0,0,W,W);
+ if(!n){ctx.fillStyle="#333";ctx.beginPath();ctx.arc(R,R,R,0,7);ctx.fill();return}
+ var step=2*Math.PI/n,fs=Math.max(9,Math.min(22,Math.floor(step*R*0.55)));
+ for(var i=0;i<n;i++){var a0=WH.rot+i*step-Math.PI/2;ctx.beginPath();ctx.moveTo(R,R);ctx.arc(R,R,R-2,a0,a0+step);ctx.closePath();ctx.fillStyle=a[i].fill;ctx.fill();ctx.strokeStyle="#000";ctx.lineWidth=1.5;ctx.stroke();
+  ctx.save();ctx.translate(R,R);ctx.rotate(a0+step/2);ctx.textAlign="right";ctx.textBaseline="middle";ctx.font=fs+'px "MC",monospace';
+  var t=a[i].name;if(t.length>16)t=t.slice(0,15)+".";ctx.fillStyle="#000";ctx.fillText(t,R-12+2,2);ctx.fillStyle="#fff";ctx.fillText(t,R-12,0);ctx.restore()}
+ ctx.beginPath();ctx.arc(R,R,R*0.09,0,7);ctx.fillStyle="#222";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#000";ctx.stroke()}
+function wLoad(){wres.innerHTML="";wres.appendChild(el("span","none","Loading..."));wItems().then(function(a){WH.items=a;wres.innerHTML="";if(!a.length)wres.appendChild(el("span","none","Nothing to spin."));wDraw()}).catch(function(){wres.innerHTML="";wres.appendChild(el("span","none","Couldn't load players. Try again later."))})}
+function wShow(it){wres.innerHTML="";if(WH.mode=="c"){var t=el("span","nt");paint(t,it.c[0],it.c.P);var b=el("button","pl");b.type="button";b.appendChild(t);b.onclick=function(){tab("colors");show(it.c);det.scrollIntoView({block:"nearest"})};wres.appendChild(b);return}
+ var im=document.createElement("img");im.alt="";im.src=headURL(it.name,32);im.onerror=function(){im.onerror=null;im.src=headURL("",32)};var b=el("button","pl");b.type="button";b.style.display="inline-flex";b.style.alignItems="center";b.style.gap="8px";b.appendChild(im);b.appendChild(el("span","",it.name));b.onclick=function(){showPlayer(it.name)};wres.appendChild(b)}
+document.getElementById("wspin").onclick=function(){var n=WH.items.length;if(WH.spinning||!n)return;WH.spinning=true;wres.innerHTML="";
+ var step=2*Math.PI/n,pick=Math.floor(Math.random()*n),jit=(Math.random()*0.7+0.15)*step,
+  // the pointer is at the top: slice "pick" is under it when rot = -(pick*step + jit)
+  target=-(pick*step+jit),
+  from=WH.rot,dur=4500+Math.random()*1500,t0=performance.now();
+ // spin forwards (clockwise), so go to the target plus extra turns
+ var to=from+(((target-from)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)+2*Math.PI*(5+Math.floor(Math.random()*3));
+ (function fr(now){var k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,4);WH.rot=from+(to-from)*e;wDraw();if(k<1)requestAnimationFrame(fr);else{WH.rot=to%(2*Math.PI);WH.spinning=false;wShow(WH.items[pick])}})(t0)};
+function wMode(m){if(WH.spinning)return;WH.mode=m;document.getElementById("wcol").className="pl"+(m=="c"?" on":"");document.getElementById("wply").className="pl"+(m=="p"?" on":"");wLoad()}
+document.getElementById("wcol").onclick=function(){wMode("c")};document.getElementById("wply").onclick=function(){wMode("p")};
+document.querySelector('.tb[data-t="wheel"]').addEventListener("click",function(){if(!WH.items.length||WH.mode=="c")wLoad()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(WH.items.length)wDraw()});
 q.oninput=render;u.oninput=preview;render();preview();board();rare();fillNames();weekly();prender();pboard();onlineCheck();setInterval(onlineCheck,60000);loadLive();setInterval(loadLive,300000);
 var th=document.getElementById("th");th.onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")?d.getAttribute("data-theme")=="dark":!matchMedia("(prefers-color-scheme: light)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
 </script></body></html>

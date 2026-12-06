@@ -31,7 +31,7 @@ My brother's read-only API: https://api.xinabox.net (CORS open, 120 requests/min
 - Hidden colors: any id/name containing "spruce", plus the ids in `HIDE`. "Underwater" is cadaver-only. Items without a date show "Oct 2026".
 - Enferie (my alt) is shown on the site, with the Banned tag. weekly.py and announce.py still hide Enferie.
 - Fade: one card; each copy's own pattern is drawn from its % (formula and color strip `FADEBAR` in index.html, matched to xinabox.farlow.fun).
-- Player Lookup: gold trophy tags for most name colors / most particle effects (ties all get it), plus a gold "N Legendary Colors" tag for anyone owning at least one (from each color's API `rarity`).
+- Player Lookup: gold trophy tags for most name colors / most particle effects (ties all get it), plus a gold "N Legendary Colors" tag for anyone owning at least one (from each color's API `rarity`), and a diamond-colored "#N Diamonds" tag for the top 10 of `/dia`.
 - Online count next to the title: mcstatus.io (backup mcsrvstat.us) for `SERVER` = xinabox.net.
 - Player heads come from mc-heads.net (Bedrock "." names get Steve).
 

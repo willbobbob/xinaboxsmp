@@ -489,6 +489,9 @@ function tid(c){return String(c[0])}
 // EDIT HERE: extra colors shown only in the tier list (not on the rest of the site yet): [name, color]
 var TIER_EXTRA=[];
 function tlist(){var have={};COLORS.forEach(function(c){have[c[0].toLowerCase()]=1});return COLORS.concat(TIER_EXTRA.filter(function(x){return !have[x[0].toLowerCase()]}).map(function(x){var r=[x[0],x[1],null,null,null,[],null];r.P=parse(x[1]);return r}))}
+// EDIT HERE: show the player tier list switch (true) or hide it (false)
+var SHOW_PLAYER_TIER=false;
+if(!SHOW_PLAYER_TIER){document.getElementById("tmode").style.display="none";if(TL.mode=="p")TL.mode=""}
 // EDIT HERE: player tier list only shows players with at least this many minutes of playtime
 var TIER_MIN_PLAY=300;
 // EDIT HERE: players left out of the player tier list (lowercase)

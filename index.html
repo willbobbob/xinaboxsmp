@@ -208,19 +208,17 @@ function ents(o){if(Array.isArray(o))return o.length&&typeof o[0]=="object"&&o[0
 function pid(d){var ks=["player_id","playerId","id","pid","number","num","index"];for(var i=0;i<ks.length;i++){var v=d[ks[i]];if(typeof v=="number"||(typeof v=="string"&&/^\d+$/.test(v)))return "#"+v}return d.uuid||"Unknown"}
 // trophies: whoever owns the most colours / particle effects (ties all get it)
 function topOwners(list){var m={},b=0;list.forEach(function(c){c[5].forEach(function(p){var k=p.toLowerCase();m[k]=(m[k]||0)+1;if(m[k]>b)b=m[k]})});var t={};Object.keys(m).forEach(function(k){if(m[k]==b)t[k]=1});return t}
-function trophies(n){var k=String(n).toLowerCase(),t=[];if(COLORS.length&&topOwners(COLORS)[k])t.push("Most Name Colors");if(PLOADED&&topOwners(PARTS)[k])t.push("Most Particle Effects");return t}
-function hasRarity(){return COLORS.some(function(c){return c.rarity})}
+function trophies(n){var k=String(n).toLowerCase(),t=[];if(COLORS.length&&topOwners(COLORS)[k])t.push("Most Name Colors");if(PLOADED&&topOwners(PARTS)[k])t.push("Most Particle Effects");var lc=COLORS.filter(function(c){return c.rarity=="legendary"});if(lc.length&&topOwners(lc)[k])t.push("Most Legendary Colors");return t}
 function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
  getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";var hd=el("div","phd"),fc=document.createElement("img"),pn=d.name||nm;fc.className="face";fc.alt=pn+"'s head";fc.width=43;fc.height=43;
   fc.src=headURL(pn,64);fc.onerror=function(){fc.onerror=null;fc.src="https://mc-heads.net/avatar/MHF_Steve/64"};
   hd.appendChild(fc);hd.appendChild(el("h2","",pn));roleTag(hd,pn);pdet.appendChild(hd);
   var tr=trophies(pn);if(tr.length){var tw=el("div","trw");tr.forEach(function(x){tw.appendChild(el("span","troph","\u{1F3C6} "+x))});pdet.appendChild(tw)}
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
-  var lg=owns(COLORS,d.name||nm).filter(function(c){return c.rarity=="legendary"});
-  var rows=(hasRarity()?[["Legendary name colors",String(lg.length)]]:[]).concat([["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]]);
+  var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
   var prow=null,jrow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);
-   var hl=r[0]=="Colors owned"?COLORS:(r[0]=="Particle effects owned"&&PLOADED?PARTS:null);var oc0=null;if(r[0]=="Legendary name colors"){hl=COLORS;oc0=lg}
-   if(hl){var oc=oc0||owns(hl,d.name||nm);if(oc.length){v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",r[1]));var tp=el("span","tip");oc.forEach(function(c){itemParts(c,d.name||nm).forEach(function(t){tp.appendChild(t)})});v.appendChild(tp)}}
+   var hl=r[0]=="Colors owned"?COLORS:(r[0]=="Particle effects owned"&&PLOADED?PARTS:null);
+   if(hl){var oc=owns(hl,d.name||nm);if(oc.length){v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",r[1]));var tp=el("span","tip");oc.forEach(function(c){itemParts(c,d.name||nm).forEach(function(t){tp.appendChild(t)})});v.appendChild(tp)}}
    x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v;if(r[0]=="First joined")jrow=v});
   // the join date in the Player IDs list is the correct one, so use it here too
   var setJ=function(e){if(e&&typeof e.first_joined=="number"&&jrow)jrow.textContent=fmtDate(e.first_joined)};

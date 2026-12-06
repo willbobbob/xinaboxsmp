@@ -13,6 +13,7 @@ Live at https://willbobbob.github.io/xinaboxsmp/ (GitHub Pages, branch `main`, r
 - `index.html`: the whole site in one file (HTML, CSS, JS, Minecraft font embedded as base64). No build step.
 - `scripts/weekly.py` + `.github/workflows/weekly.yml`: weekly report. Saves a stats snapshot of every player in `data/` daily (15:17 UTC) and on Sundays 04:05/05:05 UTC; writes `weekly.json` each Sunday 12am US Eastern. First report: Sunday Dec 13, 2026. Records ~20 categories; which ones show is chosen in index.html.
 - `scripts/announce.py` + `.github/workflows/announce.yml`: Discord announcer. Posts when someone finds (mining), catches (fishing), gets, or trades a name color / particle. Uses the `DISCORD_WEBHOOK` repo secret. State in `data/announce-state.json`. Has a manual "Send a test message" option. GitHub's 10-minute schedule is unreliable; a free timer (cron-job.org) could trigger it if needed.
+- `.github/workflows/spruce-watch.yml`: checks the API hourly for Spruce; when found, opens an issue "Spruce is in the API" (emails the owner) and disables itself.
 - Python scripts use the standard library only. Both workflows pull --rebase before pushing.
 
 ## Data source

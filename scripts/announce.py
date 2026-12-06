@@ -113,8 +113,6 @@ def read_all():
         cid = c["id"]
         if cid in HIDE or c.get("category") not in CATEGORIES or c.get("tracked") is False:
             continue
-        if re.search("spruce", cid + " " + str(c.get("name")), re.I):
-            continue
         t = get("/track/" + urllib.parse.quote(cid))
         if not isinstance(t, dict):
             continue

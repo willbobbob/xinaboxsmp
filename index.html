@@ -265,7 +265,7 @@ var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,candycanename:1,eqtn:1,
 var BLOCK={},ONLY={underwatername:["cadaver"]};
 var SPECIAL={stonename:"g:#8F8F8F:#8F8F8F:#7F7F7F:#747474:#7F7F7F:#7F7F7F",fadename:"g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2"};
 var NAMED={dark_aqua:"#00AAAA",black:"#000000",red:"#FF5555",light_purple:"#FF55FF",aqua:"#55FFFF",gray:"#AAAAAA",white:"#FFFFFF",gold:"#FFAA00",yellow:"#FFFF55",green:"#55FF55",blue:"#5555FF"};
-var DATES={"Stone":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
+var DATES={"Stone":"Dec 2026","Spruce":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
 var SERIES={"Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|fade:[0-9.]+|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
 function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replace(/<italic>/g,"");var m;
  if(v=="<rainbow>")return "rainbow"+it;
@@ -275,7 +275,7 @@ function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replac
  if((m=v.match(/^<([a-z_]+)>$/))&&NAMED[m[1]])return NAMED[m[1]]+it;
  return null}
 function fromData(d){var rows=[];ALL=d.players.filter(function(p){return p&&p.name&&!BLOCK[String(p.name).toLowerCase()]});
- d.cosmetics.forEach(function(c){if(!c||!c.id||HIDE[c.id]||/spruce/i.test(c.id+" "+c.name)||(c.category&&c.category!="name-color"))return;
+ d.cosmetics.forEach(function(c){if(!c||!c.id||HIDE[c.id]||(c.category&&c.category!="name-color"))return;
   var nm=String(c.name).replace(/ Name Color$/,"");var sp=SPECIAL[c.id]||mm(c.value);if(!sp||!OK.test(sp.replace(/@[0-9.]+/g,"")))return;
   var pl=ONLY[c.id]||ALL.filter(function(p){return (p.cosmetics||[]).indexOf(c.id)>-1}).map(function(p){return p.name}).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1});
   var row=[nm,sp,SERIES[nm]||c.series||null,c.released||DATES[nm]||null,c.issued||null,pl,c.id];row.rarity=c.rarity?String(c.rarity).toLowerCase():"";rows.push(row)});
@@ -471,7 +471,7 @@ function tsave(){TL.name=tun.value;TL.own=town.checked;var shown={},old=TL.t,nt=
  document.querySelectorAll("#tiers .tzone").forEach(function(z){var k=z.getAttribute("data-tier");nt[k]=[].map.call(z.children,function(x){return x.getAttribute("data-id")}).concat((old[k]||[]).filter(function(id){return !shown[id]}))});TL.t=nt;try{localStorage.setItem("tierlist",JSON.stringify(TL))}catch(e){}}
 function tid(c){return String(c[0])}
 // EDIT HERE: extra colors shown only in the tier list (not on the rest of the site yet): [name, color]
-var TIER_EXTRA=[["Spruce","#35604E"]];
+var TIER_EXTRA=[];
 function tlist(){var have={};COLORS.forEach(function(c){have[c[0].toLowerCase()]=1});return COLORS.concat(TIER_EXTRA.filter(function(x){return !have[x[0].toLowerCase()]}).map(function(x){var r=[x[0],x[1],null,null,null,[],null];r.P=parse(x[1]);return r}))}
 function trender(){var nm=tun.value.trim()||"Steve",byId={},list=tlist();if(town.checked&&tun.value.trim())list=owns(COLORS,tun.value.trim());list.forEach(function(c){byId[tid(c)]=c});
  tiersBox.innerHTML="";tpool.innerHTML="";var used={};

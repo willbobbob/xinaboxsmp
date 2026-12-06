@@ -13,7 +13,6 @@ Live at https://willbobbob.github.io/xinaboxsmp/ (GitHub Pages, branch `main`, r
 - `index.html`: the whole site in one file (HTML, CSS, JS, Minecraft font embedded as base64). No build step.
 - `scripts/weekly.py` + `.github/workflows/weekly.yml`: weekly report. Saves a stats snapshot of every player in `data/` daily (15:17 UTC) and on Sundays 04:05/05:05 UTC; writes `weekly.json` each Sunday 12am US Eastern. First report: Sunday Dec 13, 2026. Records ~20 categories; which ones show is chosen in index.html.
 - `scripts/announce.py` + `.github/workflows/announce.yml`: Discord announcer. Posts when someone finds (mining), catches (fishing), gets, or trades a name color / particle. Uses the `DISCORD_WEBHOOK` repo secret. State in `data/announce-state.json`. Has a manual "Send a test message" option. GitHub's 10-minute schedule is unreliable; a free timer (cron-job.org) could trigger it if needed.
-- `.github/workflows/spruce-watch.yml`: checks the API hourly for Spruce; when found, opens an issue "Spruce is in the API" (emails the owner) and disables itself.
 - Python scripts use the standard library only. Both workflows pull --rebase before pushing.
 
 ## Data source
@@ -29,11 +28,11 @@ My brother's read-only API: https://api.xinabox.net (CORS open, 120 requests/min
 - `ROLES`: name tags. OWNER dark red (xinabox), ADMIN &c red (willbobbob), MOD &5 purple (dancingfire9, jonnyballgame, eli69, roboman00, alvii_), BANNED small gray tag + gray name/head (enferie, obfuscations, occasioned, yzedeka, joshewaa, cienega), ALT small gray tag (crucifix, pvp_dojo, znzc, p_ug, disguisal, vniu, combosses, momz). Names lowercase.
 
 ## Site rules
-- Hidden colors: any id/name containing "spruce", plus the ids in `HIDE`. "Underwater" is cadaver-only. Items without a date show "Oct 2026".
+- Hidden colors: the ids in `HIDE`. "Underwater" is cadaver-only. Items without a date show "Oct 2026".
 - Enferie (my alt) is shown on the site, with the Banned tag. weekly.py and announce.py still hide Enferie.
 - Fade: one card; each copy's own pattern is drawn from its % (formula and color strip `FADEBAR` in index.html, matched to xinabox.farlow.fun).
 - Player Lookup: gold trophy tags for most name colors / most particle effects (ties all get it), plus a gold "N Legendary Colors" tag for anyone owning at least one (from each color's API `rarity`), and a diamond-colored "#N Diamonds" tag for the top 10 of `/dia`.
-- Tier List tab: type a name, drag colors into S/A/B/C/D/F (mouse drag; phone = hold ~250ms then drag; or tap color then tap tier; keys S-F / U; "Show color names" button swaps the username for each color's name). Saved per browser in localStorage `tierlist`, by color name. `TIER_EXTRA` adds colors to the tier list only (Spruce #35604E, until the API has it).
+- Tier List tab: type a name, drag colors into S/A/B/C/D/F (mouse drag; phone = hold ~250ms then drag; or tap color then tap tier; keys S-F / U; "Show color names" button swaps the username for each color's name). Saved per browser in localStorage `tierlist`, by color name. `TIER_EXTRA` adds colors to the tier list only (for colors not in the API yet; empty now).
 - Online count next to the title: mcstatus.io (backup mcsrvstat.us) for `SERVER` = xinabox.net.
 - Player heads come from mc-heads.net (Bedrock "." names get Steve).
 

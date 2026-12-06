@@ -62,6 +62,7 @@ select{font:inherit;width:100%;padding:10px;background:#000;color:#fff;border:3p
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
 .onl{display:inline-flex;align-items:center;vertical-align:middle;margin-left:12px;font-size:14px;text-shadow:2px 2px 0 #0006}.onl .dot{display:inline-block;width:10px;height:10px;margin-right:6px;background:#555}.onl.up .dot{background:#55FF55}.onl.dn .dot{background:#FF5555}.onl .tip{left:0;right:auto;font-weight:normal;flex-direction:column;gap:2px!important;font-size:16px}.onl .tip::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}.onl .tip:empty{display:none!important}#onp .pl{display:flex;align-items:center;gap:6px;margin:0;padding:3px 8px;text-shadow:none}#onp img{width:16px;height:16px;image-rendering:pixelated}
 .trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
+.rar{text-shadow:.125em .125em 0 #0008}
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP <span class="onl hov" id="onl" tabindex="0"><span class="dot"></span><span id="onc">...</span><span class="tip" id="onp"></span></span></h1>
@@ -191,9 +192,12 @@ function ownerView(box,n,list,what,open){box.className="box det on";box.innerHTM
  var v=el("button","pl","View profile");v.type="button";v.style.marginTop="8px";v.onclick=function(){showPlayer(n)};box.appendChild(v);box.scrollIntoView({block:"nearest"})}
 function showOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(det,n,COLORS,"color",show)}
 function showPOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(pdt,n,PARTS,"particle effect",pshow)}
+// rarity text colours shown when you click a colour
+var RCOL={legendary:"#FFAA00",epic:"#FF55FF",rare:"#55FFFF",uncommon:"#55FF55",common:"#FFFFFF",junk:"#AAAAAA"};
 function show(c){det.className="box det on";det.innerHTML="";
  var h=el("h2");paint(h,c[0],c.P);det.appendChild(h);
- det.appendChild(el("div","none",ser(c)+" - issued "+dt(c)+(c[4]?" - "+c[4]+" issued":"")));
+ var sub=el("div","none");if(c.rarity){var rr=el("span","rar",c.rarity.charAt(0).toUpperCase()+c.rarity.slice(1));rr.style.color=RCOL[c.rarity]||"#fff";sub.appendChild(rr);sub.appendChild(document.createTextNode(" - "))}
+ sub.appendChild(document.createTextNode(ser(c)+" - issued "+dt(c)+(c[4]?" - "+c[4]+" issued":"")));det.appendChild(sub);
  var p=el("div");if(!c[5].length)p.appendChild(el("span","none","No players have this color yet."));
  if(isFade(c)&&FADES&&FADES.length){FADES.slice().sort(function(x,y){return x.pct-y.pct||x.name.localeCompare(y.name)}).forEach(function(x){var b=el("button","pl");b.type="button";b.appendChild(el("span","pct",x.pct+"% "));var t=el("span");paint(t,x.name,parse("fade:"+x.pct));b.appendChild(t);b.onclick=function(){showOwner(x.name)};p.appendChild(b)});det.appendChild(p);return}
  c[5].forEach(function(n){var b=el("button","pl",n);b.type="button";b.onclick=function(){showOwner(n)};p.appendChild(b)});det.appendChild(p)}

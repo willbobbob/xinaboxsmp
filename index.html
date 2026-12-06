@@ -12,8 +12,8 @@
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 "MC",monospace;-webkit-font-smoothing:none}
-main{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:28px;margin:8px 0 4px;text-shadow:3px 3px 0 #0006}
+main{max-width:1120px;margin:0 auto;padding:10px 16px 48px}
+h1{font-size:28px;margin:0 0 4px;text-shadow:3px 3px 0 #0006}
 h2{font-size:20px;margin:0 0 8px}
 .sub{color:var(--mute);margin:0 0 20px}
 .box{background:var(--panel);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:14px;margin-bottom:20px}
@@ -75,6 +75,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 .wbot{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px}.wspin{font-size:20px;padding:8px 28px;margin:0}#wres{min-height:40px;font-size:22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}#wres img{width:32px;height:32px;image-rendering:pixelated}
 .wpick{margin:0 0 10px}.wpick summary{cursor:pointer;color:var(--mute);margin-bottom:6px}.wpb{display:flex;gap:6px;flex-wrap:wrap}.wpb .pl{margin:0}#wchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-height:260px;overflow:auto}#wchips .pl{margin:0;padding:2px 8px}#wchips .pl.off{opacity:.35;text-decoration:line-through}
 .wtime{margin:0 0 6px;max-width:360px}.wtime input{width:100%;padding:0;accent-color:#FFAA00}#wtxt{width:100%;font:inherit;background:#000;color:#fff;border:2px solid #555;padding:6px;margin-bottom:10px;box-sizing:border-box;resize:vertical}
+@media(max-width:520px){h1{font-size:20px}.t{font-size:13px;padding:2px 8px}.onl{margin-left:8px;font-size:13px}}
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP <span class="onl hov" id="onl" tabindex="0"><span class="dot"></span><span id="onc">...</span><span class="tip" id="onp"></span></span></h1>

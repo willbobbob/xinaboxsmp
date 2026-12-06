@@ -61,6 +61,7 @@ select{font:inherit;width:100%;padding:10px;background:#000;color:#fff;border:3p
 .phd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.phd h2{margin:0}.face{width:43px;height:43px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
 .onl{display:inline-flex;align-items:center;vertical-align:middle;margin-left:12px;font-size:14px;text-shadow:2px 2px 0 #0006}.onl .dot{display:inline-block;width:10px;height:10px;margin-right:6px;background:#555}.onl.up .dot{background:#55FF55}.onl.dn .dot{background:#FF5555}.onl .tip{left:0;right:auto;font-weight:normal;flex-direction:column;gap:2px!important;font-size:16px}.onl .tip::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}.onl .tip:empty{display:none!important}#onp .pl{display:flex;align-items:center;gap:6px;margin:0;padding:3px 8px;text-shadow:none}#onp img{width:16px;height:16px;image-rendering:pixelated}
+.trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP <span class="onl hov" id="onl" tabindex="0"><span class="dot"></span><span id="onc">...</span><span class="tip" id="onp"></span></span></h1>
@@ -205,15 +206,21 @@ function hm(m){m=Math.round(m);return Math.floor(m/60)+" h "+(m%60)+" min"}
 function fmtPlay(p){if(!p||typeof p.total_minutes!="number")return "Unknown";return hm(p.total_minutes)+" total ("+(typeof p.active_minutes=="number"?hm(p.active_minutes)+" active":"")+(typeof p.afk_minutes=="number"?", "+hm(p.afk_minutes)+" AFK":"")+")"}
 function ents(o){if(Array.isArray(o))return o.length&&typeof o[0]=="object"&&o[0]&&"name" in o[0]?o:[];if(o&&typeof o=="object"){var ks=["entries","players","leaderboard","results","items","data"];for(var i=0;i<ks.length;i++)if(o[ks[i]]){var r=ents(o[ks[i]]);if(r.length)return r}}return[]}
 function pid(d){var ks=["player_id","playerId","id","pid","number","num","index"];for(var i=0;i<ks.length;i++){var v=d[ks[i]];if(typeof v=="number"||(typeof v=="string"&&/^\d+$/.test(v)))return "#"+v}return d.uuid||"Unknown"}
+// trophies: whoever owns the most colours / particle effects (ties all get it)
+function topOwners(list){var m={},b=0;list.forEach(function(c){c[5].forEach(function(p){var k=p.toLowerCase();m[k]=(m[k]||0)+1;if(m[k]>b)b=m[k]})});var t={};Object.keys(m).forEach(function(k){if(m[k]==b)t[k]=1});return t}
+function trophies(n){var k=String(n).toLowerCase(),t=[];if(COLORS.length&&topOwners(COLORS)[k])t.push("Most Name Colors");if(PLOADED&&topOwners(PARTS)[k])t.push("Most Particle Effects");return t}
+function hasRarity(){return COLORS.some(function(c){return c.rarity})}
 function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
  getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";var hd=el("div","phd"),fc=document.createElement("img"),pn=d.name||nm;fc.className="face";fc.alt=pn+"'s head";fc.width=43;fc.height=43;
   fc.src=headURL(pn,64);fc.onerror=function(){fc.onerror=null;fc.src="https://mc-heads.net/avatar/MHF_Steve/64"};
   hd.appendChild(fc);hd.appendChild(el("h2","",pn));roleTag(hd,pn);pdet.appendChild(hd);
+  var tr=trophies(pn);if(tr.length){var tw=el("div","trw");tr.forEach(function(x){tw.appendChild(el("span","troph","\u{1F3C6} "+x))});pdet.appendChild(tw)}
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
-  var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
+  var lg=owns(COLORS,d.name||nm).filter(function(c){return c.rarity=="legendary"});
+  var rows=(hasRarity()?[["Legendary name colors",String(lg.length)]]:[]).concat([["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]]);
   var prow=null,jrow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);
-   var hl=r[0]=="Colors owned"?COLORS:(r[0]=="Particle effects owned"&&PLOADED?PARTS:null);
-   if(hl){var oc=owns(hl,d.name||nm);if(oc.length){v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",r[1]));var tp=el("span","tip");oc.forEach(function(c){itemParts(c,d.name||nm).forEach(function(t){tp.appendChild(t)})});v.appendChild(tp)}}
+   var hl=r[0]=="Colors owned"?COLORS:(r[0]=="Particle effects owned"&&PLOADED?PARTS:null);var oc0=null;if(r[0]=="Legendary name colors"){hl=COLORS;oc0=lg}
+   if(hl){var oc=oc0||owns(hl,d.name||nm);if(oc.length){v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",r[1]));var tp=el("span","tip");oc.forEach(function(c){itemParts(c,d.name||nm).forEach(function(t){tp.appendChild(t)})});v.appendChild(tp)}}
    x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v;if(r[0]=="First joined")jrow=v});
   // the join date in the Player IDs list is the correct one, so use it here too
   var setJ=function(e){if(e&&typeof e.first_joined=="number"&&jrow)jrow.textContent=fmtDate(e.first_joined)};
@@ -255,7 +262,7 @@ function fromData(d){var rows=[];ALL=d.players.filter(function(p){return p&&p.na
  d.cosmetics.forEach(function(c){if(!c||!c.id||HIDE[c.id]||/spruce/i.test(c.id+" "+c.name)||(c.category&&c.category!="name-color"))return;
   var nm=String(c.name).replace(/ Name Color$/,"");var sp=SPECIAL[c.id]||mm(c.value);if(!sp||!OK.test(sp.replace(/@[0-9.]+/g,"")))return;
   var pl=ONLY[c.id]||ALL.filter(function(p){return (p.cosmetics||[]).indexOf(c.id)>-1}).map(function(p){return p.name}).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1});
-  rows.push([nm,sp,SERIES[nm]||c.series||null,c.released||DATES[nm]||null,c.issued||null,pl,c.id])});
+  var row=[nm,sp,SERIES[nm]||c.series||null,c.released||DATES[nm]||null,c.issued||null,pl,c.id];row.rarity=c.rarity?String(c.rarity).toLowerCase():"";rows.push(row)});
  return rows}
 var pdet=document.getElementById("pdet"),plk=document.getElementById("pl"),pnl=document.getElementById("pn"),upd={};
 function fillNames(){var s={};ALL.forEach(function(p){s[p.name]=1});COLORS.forEach(function(c){c[5].forEach(function(n){s[n]=1})});

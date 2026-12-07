@@ -363,8 +363,10 @@ function tab(n){document.querySelectorAll(".tb").forEach(function(b){b.className
 document.querySelectorAll(".tb").forEach(function(b){b.onclick=function(){tab(b.getAttribute("data-t"))}});
 function getJ(path){return fetch(API+path,{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
 var PARTS=[],PLOADED=false;
+// EDIT HERE: particle effects hidden until at least one player owns one
+var HIDE_UNTIL_OWNED={snowfallparticle:1};
 function partRows(cl,ow){var own={};ow.forEach(function(e){((e.owned&&e.owned.particle)||[]).forEach(function(id){(own[id]=own[id]||[]).push(e.name)})});
- return cl.filter(function(c){return c&&c.id&&c.category=="particle"&&!HIDE[c.id]}).map(function(c){var raw=String(c.name||c.id),m=raw.match(/^<([^>]+)>/),col=m?mm("<"+m[1]+">"):null;
+ return cl.filter(function(c){return c&&c.id&&c.category=="particle"&&!HIDE[c.id]&&!(HIDE_UNTIL_OWNED[c.id]&&!(own[c.id]||[]).length)}).map(function(c){var raw=String(c.name||c.id),m=raw.match(/^<([^>]+)>/),col=m?mm("<"+m[1]+">"):null;
   var nm=raw.replace(/<[^>]+>/g,"").replace(/ Particle Effect$/,"").replace(/ Particle$/,"");
   var r=[nm,col||"#AAAAAA",null,c.released||null,c.issued||null,(own[c.id]||[]).filter(function(n){return !BLOCK[n.toLowerCase()]}).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1}),c.id];
   r.note=c.note||"";r.rarity=c.rarity?String(c.rarity).replace(/^./,function(x){return x.toUpperCase()}).toLowerCase().replace(/^./,function(x){return x.toUpperCase()}):"";r.P=parse(r[1]);return r})}

@@ -160,11 +160,11 @@ var COLORS=[
 ["Autumn Spectrum","g:#A3A85A:#8A8F4A:#E3B04B:#D9822B:#C4632F:#B5452F:#7A4A2E","Fall 2026","Oct 2026",null,["antipasto","architect05","bleefy","captaingzman","clicktab","dancingfire9","freaking","heziali","jonnyballgame","louis_coolsorta","meechydark0","roboman00","spoonovevo","the_golden_goose","ughelise","willbobbob","winxyz","xinabox"]],
 ["Timber","#5C4033","Fall 2026","Oct 2026",null,["bleefy","cadaver","dancingfire9","jonnyballgame","sirgappo","willbobbob","xinabox"]],
 ["Changing Leaves","split:#A80808:#E06112:#E0AD12","Fall 2026","Oct 2026",null,["bleefy","cadaver","captaingzman","dancingfire9","eli69","eqtn","freaking","johnislucki","jonnyballgame","kinglink","louis_coolsorta","sirgappo","spoonovevo","willbobbob","wllybilly"]],
-["Underwater","g:#22AB70:#2751A1:#102852","Fishing 2026","Nov 2026",null,["cadaver"]],
-["Coral","alt:#F6C9C9:#F2ABF6:#D291DF:#96CBDF:#5527EA","Fishing 2026","Nov 2026",null,["cadaver","cites","dancingfire9","freaking","jonnyballgame","microlight","spoonovevo","willbobbob"]],
-["Seaweed","alt:#485E27:#415222:#5A662E:#485E27:#54602B:#5F712B:#617D26:#485E27:#485E27:#415222:#5F712B","Fishing 2026","Nov 2026",null,["8ees","alvii_","aniu","bleefy","cadaver","captaingzman","cites","clicktab","creatorr_","dancingfire9","freaking","jonnyballgame","l5l","l9l","lavau","louis_coolsorta","microlight","occasioned","pigax","saltsell","sekkso","shr0omsie_","sirgappo","spoonovevo","squidswag","ssrx","vniu","willbobbob","xkinny"]],
-["Clownfish","alt:#E56D05:#E56D05:#FFFFFF","Fishing 2026","Nov 2026",null,["bleefy","dancingfire9","freaking","jonnyballgame","louis_coolsorta","shr0omsie_","spoonovevo","squidswag","ssrx","willbobbob"]],
-["Ink Sac","alt:#223B4D:#385265:#122737:#223B4D:#122737:#223B4D:#385265:#122737","Fishing 2026","Nov 2026",null,["ssrx"]],
+["Underwater","g:#22AB70:#2751A1:#102852","Fishing","Nov 2026",null,["cadaver"]],
+["Coral","alt:#F6C9C9:#F2ABF6:#D291DF:#96CBDF:#5527EA","Fishing","Nov 2026",null,["cadaver","cites","dancingfire9","freaking","jonnyballgame","microlight","spoonovevo","willbobbob"]],
+["Seaweed","alt:#485E27:#415222:#5A662E:#485E27:#54602B:#5F712B:#617D26:#485E27:#485E27:#415222:#5F712B","Fishing","Nov 2026",null,["8ees","alvii_","aniu","bleefy","cadaver","captaingzman","cites","clicktab","creatorr_","dancingfire9","freaking","jonnyballgame","l5l","l9l","lavau","louis_coolsorta","microlight","occasioned","pigax","saltsell","sekkso","shr0omsie_","sirgappo","spoonovevo","squidswag","ssrx","vniu","willbobbob","xkinny"]],
+["Clownfish","alt:#E56D05:#E56D05:#FFFFFF","Fishing","Nov 2026",null,["bleefy","dancingfire9","freaking","jonnyballgame","louis_coolsorta","shr0omsie_","spoonovevo","squidswag","ssrx","willbobbob"]],
+["Ink Sac","alt:#223B4D:#385265:#122737:#223B4D:#122737:#223B4D:#385265:#122737","Fishing","Nov 2026",null,["ssrx"]],
 ["Fade","g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2","Thanksgiving 2026","Nov 2026",null,["alvii_","bleefy","cadaver","captaingzman","cites","coal_god","dark_blox_gaming","eli69","eqtn","fire_xd_","lavau","louis_coolsorta","roboman00","sirgappo","spoonovevo","ssrx","willbobbob","znzc"]],
 ["Denim","#00618B","Community Series 4","Nov 2026",null,["eli69"]],
 ["Ultraviolet","#C800FF","Community Series 4","Nov 2026",null,["louis_coolsorta"]],
@@ -294,7 +294,7 @@ var BLOCK={},ONLY={underwatername:["cadaver"]};
 var SPECIAL={stonename:"pat:stonename:100",orename:"pat:orename:100",fadename:"g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2"};
 var NAMED={dark_aqua:"#00AAAA",black:"#000000",red:"#FF5555",light_purple:"#FF55FF",aqua:"#55FFFF",gray:"#AAAAAA",white:"#FFFFFF",gold:"#FFAA00",yellow:"#FFFF55",green:"#55FF55",blue:"#5555FF"};
 var DATES={"Stone":"Dec 2026","Ore":"Dec 2026","Spruce":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
-var SERIES={"Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|pat:[a-z]+:[0-9]+|fade:[0-9.]+|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
+var SERIES_RENAME={"Fishing 2026":"Fishing"},SERIES={"Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|pat:[a-z]+:[0-9]+|fade:[0-9.]+|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
 function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replace(/<italic>/g,"");var m;
  if(v=="<rainbow>")return "rainbow"+it;
  if((m=v.match(/^<gradient:([^>]+)>$/)))return "g:"+m[1]+it;
@@ -306,7 +306,7 @@ function fromData(d){var rows=[];ALL=d.players.filter(function(p){return p&&p.na
  d.cosmetics.forEach(function(c){if(!c||!c.id||HIDE[c.id]||(c.category&&c.category!="name-color"))return;
   var nm=String(c.name).replace(/ Name Color$/,"");var sp=SPECIAL[c.id]||mm(c.value);if(!sp||!OK.test(sp.replace(/@[0-9.]+/g,"")))return;
   var pl=ONLY[c.id]||ALL.filter(function(p){return (p.cosmetics||[]).indexOf(c.id)>-1}).map(function(p){return p.name}).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1});
-  var row=[nm,sp,SERIES[nm]||c.series||null,c.released||DATES[nm]||null,c.issued||null,pl,c.id];row.rarity=c.rarity?String(c.rarity).toLowerCase():"";rows.push(row)});
+  var row=[nm,sp,SERIES[nm]||SERIES_RENAME[c.series]||c.series||(/mining/i.test(c.note||"")?"Mining":null),c.released||DATES[nm]||null,c.issued||null,pl,c.id];row.rarity=c.rarity?String(c.rarity).toLowerCase():"";rows.push(row)});
  return rows}
 var pdet=document.getElementById("pdet"),plk=document.getElementById("pl"),pnl=document.getElementById("pn"),upd={};
 function fillNames(){var s={};ALL.forEach(function(p){s[p.name]=1});COLORS.forEach(function(c){c[5].forEach(function(n){s[n]=1})});

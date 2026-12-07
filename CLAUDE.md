@@ -36,6 +36,7 @@ My brother's read-only API: https://api.xinabox.net (CORS open, 120 requests/min
 - Wheel tab (HIDDEN for now: `SHOW_WHEEL = false`; set true to bring it back): canvas spin wheel. Modes: name colors, players (same pool as the Player Tier List: `playerPool()`), custom entries (one per line). "Choose entries" toggles what's on the wheel; "Remove from wheel" button after a spin, or auto-remove checkbox; "Put everything back"; spin time slider 1-20 s. Saved per browser in localStorage `wheel`.
 - Online count next to the title: mcstatus.io (backup mcsrvstat.us) for `SERVER` = xinabox.net.
 - Pattern colors (Ore `orename`, Stone `stonename`): each copy has `detail: "Pattern: #48"`; letter i uses `PAL_RAW[id][(pattern-1+i) % length]` (Ore 256 colors, Stone 1000; copied from xinabox.farlow.fun). Cards show pattern #100 (same as the API's display). Clicking the color shows a pattern picker (any #; per color in `PAT_PICKER`, Ore is off for now and just says "256 patterns") and each owner's own pattern; Player Lookup shows each copy's pattern.
+- The Username previewer remembers its name per browser (localStorage `previewName`).
 - Player heads come from mc-heads.net (Bedrock "." names get Steve).
 
 ## Ideas not done yet

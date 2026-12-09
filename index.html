@@ -63,7 +63,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 .onl{display:inline-flex;align-items:center;vertical-align:middle;margin-left:12px;font-size:14px;text-shadow:2px 2px 0 #0006}.onl .dot{display:inline-block;width:10px;height:10px;margin-right:6px;background:#555}.onl.up .dot{background:#55FF55}.onl.dn .dot{background:#FF5555}.onl .tip{left:0;right:auto;font-weight:normal;flex-direction:column;gap:2px!important;font-size:16px}.onl .tip::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}.onl .tip:empty{display:none!important}#onp .pl{display:flex;align-items:center;gap:6px;margin:0;padding:3px 8px;text-shadow:none}#onp img{width:16px;height:16px;image-rendering:pixelated}
 .trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
 .rar{text-shadow:.125em .125em 0 #0008}
-.trw:empty{display:none}.troph.dia{background:#4AEDD9}
+.trw:empty{display:none}.troph.dia{background:#4AEDD9}.troph.pt{background:#7CE07C}
 .tlop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:14px}.tlop>div{flex:1 1 220px}.tchk{display:flex;align-items:center;gap:6px;margin:0 0 10px;cursor:pointer}.tchk input{width:auto;margin:0}#treset,#tcn{margin:0 0 6px}.tbox{position:relative}.tmode{position:absolute;top:6px;right:8px;margin:0;font-size:9px;line-height:1.2;padding:1px 4px;background:transparent;border:0;color:var(--mute);opacity:.45}.tmode:hover,.tmode:focus{opacity:1}.pm .cmo{display:none!important}.pm .tlop{justify-content:flex-end}.tph{display:inline-flex;align-items:center;gap:6px;font-size:16px}.tph img{width:20px;height:20px;image-rendering:pixelated}#tcn[aria-pressed=true]{border-color:#FFAA00}
 .trow{display:flex;border:2px solid #000;margin-bottom:-2px;background:var(--chat)}.tlab{flex:none;width:64px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#000;border-right:2px solid #000}
 .tzone{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:6px;min-height:54px}.tpool{background:var(--chat);border:2px solid #000}
@@ -263,6 +263,8 @@ function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.
   hd.appendChild(fc);hd.appendChild(el("h2","",pn));roleTag(hd,pn);pdet.appendChild(hd);
   var tr=trophies(pn),tw=el("div","trw");tr.forEach(function(x){tw.appendChild(el("span","troph",x.x||"\u{1F3C6} "+x))});pdet.appendChild(tw);
   diaTop().then(function(a){var k=String(pn).toLowerCase();a.forEach(function(e,i){if(String(e.name).toLowerCase()==k)tw.appendChild(el("span","troph dia","\u{1F48E} #"+(e.rank||i+1)+" Diamonds"))})}).catch(function(){});
+  // playtime tag: top 10 of the same list as the "Total playtime (Rank #N)" row
+  playtimeAll().then(function(a){var k=String(pn).toLowerCase();a.slice(0,10).forEach(function(e,i){if(String(e.name).toLowerCase()==k)tw.appendChild(el("span","troph pt","\u23F1 #"+(i+1)+" Playtime"))})}).catch(function(){});
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
   var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
   var prow=null,jrow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);

@@ -76,6 +76,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 .wpick{margin:0 0 10px}.wpick summary{cursor:pointer;color:var(--mute);margin-bottom:6px}.wpb{display:flex;gap:6px;flex-wrap:wrap}.wpb .pl{margin:0}#wchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-height:260px;overflow:auto}#wchips .pl{margin:0;padding:2px 8px}#wchips .pl.off{opacity:.35;text-decoration:line-through}
 .wtime{margin:0 0 6px;max-width:360px}.wtime input{width:100%;padding:0;accent-color:#FFAA00}#wtxt{width:100%;font:inherit;background:#000;color:#fff;border:2px solid #555;padding:6px;margin-bottom:10px;box-sizing:border-box;resize:vertical}
 .pex{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0 12px}.pex input[type=number]{width:90px}.pex input[type=range]{flex:1 1 100%;accent-color:#FFAA00;padding:0}.pex .nt{font-size:20px}.pex label{margin:0}
+.tip.tlong{max-height:320px;overflow:auto;flex-direction:column;gap:2px!important}
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP <span class="onl hov" id="onl" tabindex="0"><span class="dot"></span><span id="onc">...</span><span class="tip" id="onp"></span></span></h1>
@@ -266,15 +267,18 @@ function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.
   // playtime tag: top 10 of the same list as the "Total playtime (Rank #N)" row
   playtimeAll().then(function(a){var k=String(pn).toLowerCase();a.slice(0,10).forEach(function(e,i){if(String(e.name).toLowerCase()==k)tw.appendChild(el("span","troph pt","\u23F1 #"+(i+1)+" Playtime"))})}).catch(function(){});
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
-  var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
-  var prow=null,jrow=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);
+  var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"],["#1 spots","..."]];
+  var prow=null,jrow=null,lrow1=null;rows.forEach(function(r){var x=el("div","prow");x.appendChild(el("span","none",r[0]));var v=el("span","",r[1]);
    var hl=r[0]=="Colors owned"?COLORS:(r[0]=="Particle effects owned"&&PLOADED?PARTS:null);
    if(hl){var oc=owns(hl,d.name||nm);if(oc.length){v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",r[1]));var tp=el("span","tip");oc.forEach(function(c){itemParts(c,d.name||nm).forEach(function(t){tp.appendChild(t)})});v.appendChild(tp)}}
-   x.appendChild(v);pdet.appendChild(x);if(r[0]=="Total playtime")prow=v;if(r[0]=="First joined")jrow=v});
+   x.appendChild(v);pdet.appendChild(x);if(r[0]=="#1 spots")lrow1=v;if(r[0]=="Total playtime")prow=v;if(r[0]=="First joined")jrow=v});
   // the join date in the Player IDs list is the correct one, so use it here too
   var setJ=function(e){if(e&&typeof e.first_joined=="number"&&jrow)jrow.textContent=fmtDate(e.first_joined)};
   var ik=String(d.name||nm).toLowerCase(),hit=IDS&&IDS.filter(function(e){return String(e.name).toLowerCase()==ik})[0];
   if(hit)setJ(hit);else if(d.id!=null)getJ("/ids/"+encodeURIComponent(d.id)).then(function(e){setJ(e&&e.first_joined!=null?e:ents(e)[0])}).catch(function(){});
+  leadersJ().then(function(L){if(!lrow1)return;var k=String(d.name||nm).toLowerCase(),me=null,rk=0;L.leaders.forEach(function(e,i){if(String(e.name).toLowerCase()==k){me=e;rk=i+1}});
+   var box=lrow1.parentNode;if(!me){lrow1.textContent="0";return}var v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",fNum(me.count)+" (Rank #"+rk+")"));
+   var tp=el("span","tip tlong");me.stats.forEach(function(s){var t=el("span","tc",statName(s[0],s[1])+" ");t.appendChild(el("span","pct",fNum(s[2])+(s[3]?" (tied)":"")));tp.appendChild(t)});v.appendChild(tp);box.replaceChild(v,lrow1);lrow1=v}).catch(function(){if(lrow1)lrow1.textContent="Unknown"});
   playtimeAll().then(function(a){var k=String(d.name||nm).toLowerCase();for(var i=0;i<a.length;i++){if(String(a[i].name).toLowerCase()==k){if(prow)prow.textContent=hm(tm!=null?tm:a[i].total_minutes)+" (Rank #"+(i+1)+")";break}}}).catch(function(){})
  }).catch(function(){none(nm)})}
 function rare(){var a=COLORS.slice().sort(function(x,y){return x[5].length-y[5].length||x[0].localeCompare(y[0])}).slice(0,3);
@@ -445,7 +449,7 @@ function cName(k){return CNAMES[k]||cap(k.replace(/^interact_with_/,"used ").rep
 function cFmt(k){return /_one_cm$/.test(k)?fCm:(/^(play_time|total_world_time|time_since_|sneak_time)/.test(k)?fTicks:(/^damage_/.test(k)?fHearts:fNum))}
 var TIERS=["total","legendary","epic","rare","uncommon","common","junk"];
 var LCATS=[
- ["server","Server",function(){return [["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"]]
+ ["server","Server",function(){return [["most1","Most #1 Spots"],["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"]]
    .concat(TIERS.map(function(t){return ["fishing:"+t,"Fishing Finds ("+cap(t)+")"]})).concat(TIERS.map(function(t){return ["mining:"+t,"Mining Finds ("+cap(t)+")"]}))}],
  ["custom","General Stats",function(){return CUSTOM.map(function(k){return [k,cName(k)]}).sort(function(a,b){return a[1].localeCompare(b[1])})}],
  ["mined","Blocks Mined"],["killed","Mobs Killed"],["killed_by","Killed By"],["crafted","Items Crafted"],["used","Items Used"],["picked_up","Items Picked Up"],["dropped","Items Dropped"],["broken","Items Broken (Worn Out)"]];
@@ -484,6 +488,7 @@ function loadBoard(reset){var cat=lcat.value,st=lstat.value,tok=++LTOK;if(reset)
    return r[0].map(function(e){return {name:e.name,total_minutes:Math.floor((e.value||0)/1200)}}).filter(function(e){return e.total_minutes>=1200}).map(function(e){return [e.name,dm[String(e.name).toLowerCase()]||0,e.total_minutes]})
     .sort(function(x,y){return x[1]-y[1]||y[2]-x[2]})}).catch(function(e){LST.fd=null;throw e});
   return LST.fd.then(function(a){show(a.slice(from-1,to).map(function(r,i){return [from+i,r[0],fNum(r[1])+" death"+(r[1]==1?"":"s")+" in "+Math.floor(r[2]/60)+" h"]}),a.length)}).catch(fail)}
+ if(cat=="server"&&st=="most1")return leadersJ().then(function(d){var a=d.leaders;show(a.slice(from-1,to).map(function(e,i){return [from+i,e.name,fNum(e.count)+" #1"+(e.count==1?"":"s")]}),a.length)}).catch(fail);
  if(cat=="server"&&st=="colors")return local(COLORS);
  if(cat=="server"&&st=="particles")return local(PARTS);
  var path,val;
@@ -525,6 +530,10 @@ function tzones(list,idOf,item,tiers){tiersBox.innerHTML="";tpool.innerHTML="";v
  TIERS_L.forEach(function(t){var row=el("div","trow"),lab=el("div","tlab",t[0]);lab.style.background=t[1];row.appendChild(lab);var z=el("div","tzone");z.setAttribute("data-tier",t[0]);
   (tiers[t[0]]||[]).forEach(function(id){if(byId[id]&&!used[id]){used[id]=1;z.appendChild(item(byId[id]))}});row.appendChild(z);tiersBox.appendChild(row)});
  list.forEach(function(c){if(!used[idOf(c)])tpool.appendChild(item(c))})}
+// Most #1s: leaders.json is made once a day by scripts/leaders.py (every vanilla stat leaderboard)
+var LDJ=null;function leadersJ(){if(!LDJ)LDJ=fetch("leaders.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).catch(function(e){LDJ=null;throw e});return LDJ}
+var LCAT={mined:"Mined",used:"Used",crafted:"Crafted",broken:"Broken",picked_up:"Picked up",dropped:"Dropped",killed:"Killed",killed_by:"Killed by",custom:""};
+function statName(c,st){var t=String(st).replace(/_/g," ").replace(/\b\w/g,function(x){return x.toUpperCase()});var l=LCAT[c]!=null?LCAT[c]:c;return l?l+": "+t:t}
 function playerPool(){return playtimeAll().then(function(a){var seen={};return a.filter(function(e){var k=String(e.name||"").toLowerCase();if(!k||seen[k]||BLOCK[k]||TIER_SKIP[k]||(e.total_minutes||0)<TIER_MIN_PLAY)return false;seen[k]=1;return true}).sort(function(x,y){return (y.total_minutes||0)-(x.total_minutes||0)}).map(function(e){return e.name})})}
 function trenderP(){var tok=++TTOK;tiersBox.innerHTML="";tpool.innerHTML="";tpool.appendChild(el("span","none","Loading players..."));
  playerPool().then(function(list){if(tok!=TTOK)return;

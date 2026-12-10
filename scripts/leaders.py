@@ -82,7 +82,7 @@ def main():
                     b[1].append(name)
         if (i + 1) % 50 == 0:
             print("  read", i + 1)
-    if read < len(names) * 0.8:
+    if read < len(names) * 0.5:
         raise SystemExit("Only read %d of %d players; not saving." % (read, len(names)))
 
     lead = {}

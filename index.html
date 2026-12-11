@@ -450,7 +450,7 @@ function cName(k){return CNAMES[k]||cap(k.replace(/^interact_with_/,"used ").rep
 function cFmt(k){return /_one_cm$/.test(k)?fCm:(/^(play_time|total_world_time|time_since_|sneak_time)/.test(k)?fTicks:(/^damage_/.test(k)?fHearts:fNum))}
 var TIERS=["total","legendary","epic","rare","uncommon","common","junk"];
 var LCATS=[
- ["server","Server",function(){return [["most1","Most #1 Spots"],["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"]]
+ ["server","Server",function(){return [["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"],["most1","Most #1 Spots"]]
    .concat(TIERS.map(function(t){return ["fishing:"+t,"Fishing Finds ("+cap(t)+")"]})).concat(TIERS.map(function(t){return ["mining:"+t,"Mining Finds ("+cap(t)+")"]}))}],
  ["custom","General Stats",function(){return CUSTOM.map(function(k){return [k,cName(k)]}).sort(function(a,b){return a[1].localeCompare(b[1])})}],
  ["mined","Blocks Mined"],["killed","Mobs Killed"],["killed_by","Killed By"],["crafted","Items Crafted"],["used","Items Used"],["picked_up","Items Picked Up"],["dropped","Items Dropped"],["broken","Items Broken (Worn Out)"]];

@@ -77,6 +77,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 .wtime{margin:0 0 6px;max-width:360px}.wtime input{width:100%;padding:0;accent-color:#FFAA00}#wtxt{width:100%;font:inherit;background:#000;color:#fff;border:2px solid #555;padding:6px;margin-bottom:10px;box-sizing:border-box;resize:vertical}
 .pex{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0 12px}.pex input[type=number]{width:90px}.pex input[type=range]{flex:1 1 100%;accent-color:#FFAA00;padding:0}.pex .nt{font-size:20px}.pex label{margin:0}
 .hov:hover .tip.tlong,.hov:focus .tip.tlong{display:block}.tip.tlong{max-height:320px;overflow:auto;background:#000;color:#fff;font-size:14px;min-width:260px}.tip.tlong .tc{display:block;white-space:normal;text-align:left}.tip.tlong .pct{color:#FFAA00}
+.lvc{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}.lvc::after{content:" \25BE";font-size:.8em}.lvc.open::after{content:" \25B4"}.l1l{max-height:360px;overflow:auto;background:#000;color:#fff;border:2px solid #555;padding:6px 10px;margin:4px 0 8px;font-size:14px}.l1r{display:flex;justify-content:space-between;gap:12px;padding:2px 0;border-bottom:1px solid #222}.l1v{color:#FFAA00;white-space:nowrap}
 </style></head><body><main>
 <button class="t" id="th" type="button">Theme</button>
 <h1>xinabox SMP <span class="onl hov" id="onl" tabindex="0"><span class="dot"></span><span id="onc">...</span><span class="tip" id="onp"></span></span></h1>
@@ -277,8 +278,8 @@ function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.
   var ik=String(d.name||nm).toLowerCase(),hit=IDS&&IDS.filter(function(e){return String(e.name).toLowerCase()==ik})[0];
   if(hit)setJ(hit);else if(d.id!=null)getJ("/ids/"+encodeURIComponent(d.id)).then(function(e){setJ(e&&e.first_joined!=null?e:ents(e)[0])}).catch(function(){});
   leadersJ().then(function(L){if(!lrow1)return;var k=String(d.name||nm).toLowerCase(),me=null,rk=0;L.leaders.forEach(function(e,i){if(String(e.name).toLowerCase()==k){me=e;rk=i+1}});
-   var box=lrow1.parentNode;if(!me){lrow1.textContent="0";return}var v=el("span","hov");v.tabIndex=0;v.appendChild(el("span","hovn",fNum(me.count)+" (Rank #"+rk+")"));
-   var tp=el("span","tip tlong");me.stats.forEach(function(s){var t=el("span","tc",statName(s[0],s[1])+" ");t.appendChild(el("span","pct",fNum(s[2])+(s[3]?" (tied)":"")));tp.appendChild(t)});v.appendChild(tp);box.replaceChild(v,lrow1);lrow1=v}).catch(function(){if(lrow1)lrow1.textContent="Unknown"});
+   if(!me){lrow1.textContent="0";return}lrow1.textContent=fNum(me.count)+" (Rank #"+rk+")";lrow1.tabIndex=0;lrow1.setAttribute("role","button");l1Toggle(lrow1,lrow1.parentNode,me);
+   lrow1.onkeydown=function(ev){if(ev.key=="Enter"||ev.key==" "){ev.preventDefault();lrow1.click()}}}).catch(function(){if(lrow1)lrow1.textContent="Unknown"});
   playtimeAll().then(function(a){var k=String(d.name||nm).toLowerCase();for(var i=0;i<a.length;i++){if(String(a[i].name).toLowerCase()==k){if(prow)prow.textContent=hm(tm!=null?tm:a[i].total_minutes)+" (Rank #"+(i+1)+")";break}}}).catch(function(){})
  }).catch(function(){none(nm)})}
 function rare(){var a=COLORS.slice().sort(function(x,y){return x[5].length-y[5].length||x[0].localeCompare(y[0])}).slice(0,3);
@@ -477,7 +478,7 @@ function lrow(rank,name,val){var b=el("button","ir");b.type="button";b.appendChi
  var nm=el("span","inm");nm.appendChild(el("span","",name));roleTag(nm,name);b.appendChild(nm);b.appendChild(el("span","lv",val));b.onclick=function(){showPlayer(name)};return b}
 function loadBoard(reset){var cat=lcat.value,st=lstat.value,tok=++LTOK;if(reset){LST.from=1;llist.innerHTML=""}lmore.style.display="none";if(!st){lsub.textContent="";return}
  var label=lstat.options[lstat.selectedIndex].textContent,from=LST.from,to=from+99;lsub.textContent="Loading...";
- var show=function(rows,total){if(tok!=LTOK)return;rows.forEach(function(r){llist.appendChild(lrow(r[0],r[1],r[2]))});
+ var show=function(rows,total){if(tok!=LTOK)return;rows.forEach(function(r){var b=lrow(r[0],r[1],r[2]);if(r[3])r[3](b);llist.appendChild(b)});
   var shown=llist.children.length;lsub.textContent=label+": "+(total?total.toLocaleString()+" players":shown+" players")+".";if(!shown)llist.appendChild(el("p","none","No one has this stat yet."));
   if(total&&shown<total){LST.from=to+1;lmore.style.display=""}};
  var local=function(list,what){var m={};list.forEach(function(c){c[5].forEach(function(p){m[p]=(m[p]||0)+1})});var a=Object.keys(m).map(function(p){return [p,m[p]]}).sort(function(x,y){return y[1]-x[1]||x[0].localeCompare(y[0])});
@@ -488,7 +489,7 @@ function loadBoard(reset){var cat=lcat.value,st=lstat.value,tok=++LTOK;if(reset)
    return r[0].map(function(e){return {name:e.name,total_minutes:Math.floor((e.value||0)/1200)}}).filter(function(e){return e.total_minutes>=1200}).map(function(e){return [e.name,dm[String(e.name).toLowerCase()]||0,e.total_minutes]})
     .sort(function(x,y){return x[1]-y[1]||y[2]-x[2]})}).catch(function(e){LST.fd=null;throw e});
   return LST.fd.then(function(a){show(a.slice(from-1,to).map(function(r,i){return [from+i,r[0],fNum(r[1])+" death"+(r[1]==1?"":"s")+" in "+Math.floor(r[2]/60)+" h"]}),a.length)}).catch(fail)}
- if(cat=="server"&&st=="most1")return leadersJ().then(function(d){var a=d.leaders;show(a.slice(from-1,to).map(function(e,i){return [from+i,e.name,fNum(e.count)+" #1"+(e.count==1?"":"s")]}),a.length)}).catch(fail);
+ if(cat=="server"&&st=="most1")return leadersJ().then(function(d){var a=d.leaders;show(a.slice(from-1,to).map(function(e,i){return [from+i,e.name,fNum(e.count)+" #1"+(e.count==1?"":"s"),function(b){l1Toggle(b.querySelector(".lv"),b,e)}]}),a.length)}).catch(fail);
  if(cat=="server"&&st=="colors")return local(COLORS);
  if(cat=="server"&&st=="particles")return local(PARTS);
  var path,val;
@@ -534,6 +535,11 @@ function tzones(list,idOf,item,tiers){tiersBox.innerHTML="";tpool.innerHTML="";v
 var LDJ=null;function leadersJ(){if(!LDJ)LDJ=fetch("leaders.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).catch(function(e){LDJ=null;throw e});return LDJ}
 var LCAT={mined:"Mined",used:"Used",crafted:"Crafted",broken:"Broken",picked_up:"Picked up",dropped:"Dropped",killed:"Killed",killed_by:"Killed by",custom:""};
 function statName(c,st){var t=String(st).replace(/_/g," ").replace(/\b\w/g,function(x){return x.toUpperCase()});var l=LCAT[c]!=null?LCAT[c]:c;return l?l+": "+t:t}
+// click a #1 count to list the stats under it (after the element "after")
+function l1Toggle(btn,after,e){btn.classList.add("lvc");btn.title="Show the stats";btn.onclick=function(ev){ev.stopPropagation();ev.preventDefault();
+ var nx=after.nextSibling;if(nx&&nx.classList&&nx.classList.contains("l1l")){nx.remove();btn.classList.remove("open");return}
+ var box=el("div","l1l");e.stats.forEach(function(s){var row=el("div","l1r");row.appendChild(el("span","",statName(s[0],s[1])));row.appendChild(el("span","l1v",fNum(s[2])+(s[3]?" (tied)":"")));box.appendChild(row)});
+ after.parentNode.insertBefore(box,after.nextSibling);btn.classList.add("open")}}
 function playerPool(){return playtimeAll().then(function(a){var seen={};return a.filter(function(e){var k=String(e.name||"").toLowerCase();if(!k||seen[k]||BLOCK[k]||TIER_SKIP[k]||(e.total_minutes||0)<TIER_MIN_PLAY)return false;seen[k]=1;return true}).sort(function(x,y){return (y.total_minutes||0)-(x.total_minutes||0)}).map(function(e){return e.name})})}
 function trenderP(){var tok=++TTOK;tiersBox.innerHTML="";tpool.innerHTML="";tpool.appendChild(el("span","none","Loading players..."));
  playerPool().then(function(list){if(tok!=TTOK)return;

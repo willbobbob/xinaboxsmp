@@ -13,7 +13,7 @@ Live at https://willbobbob.github.io/xinaboxsmp/ (GitHub Pages, branch `main`, r
 - `index.html`: the whole site in one file (HTML, CSS, JS, Minecraft font embedded as base64). No build step.
 - `scripts/weekly.py` + `.github/workflows/weekly.yml`: weekly report. Saves a stats snapshot of every player in `data/` daily (15:17 UTC) and on Sundays 04:05/05:05 UTC; writes `weekly.json` each Sunday 12am US Eastern. First report: Sunday Dec 13, 2026. Records ~20 categories; which ones show is chosen in index.html.
 - `scripts/announce.py` + `.github/workflows/announce.yml`: Discord announcer. Posts when someone finds (mining), catches (fishing), gets, or trades a name color / particle. Uses the `DISCORD_WEBHOOK` repo secret. State in `data/announce-state.json`. Has a manual "Send a test message" option. GitHub's 10-minute schedule is unreliable; a free timer (cron-job.org) could trigger it if needed.
-- `scripts/leaders.py` + `.github/workflows/leaders.yml`: "Most #1 Spots". Daily 09:41 UTC reads every player's `/stats/<name>` (~7 min), counts how many vanilla stat leaderboards each player is #1 on (ties all count), writes `leaders.json`. Shown as Leaderboards > Server > Most #1 Spots and a "#1 spots" row in Player Lookup (hover lists them).
+- `scripts/leaders.py` + `.github/workflows/leaders.yml`: "Most #1 Spots". Daily 09:41 UTC reads every player's `/stats/<name>` (~7 min), counts how many vanilla stat leaderboards each player is #1 on (ties all count), writes `leaders.json`. Shown as Leaderboards > Server > Most #1 Spots and a "#1 spots" row in Player Lookup; click the count (in either place) to list the stats with values.
 - Python scripts use the standard library only. Both workflows pull --rebase before pushing.
 
 ## Data source

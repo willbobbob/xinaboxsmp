@@ -25,7 +25,7 @@ My brother's read-only API: https://api.xinabox.net (CORS open, 120 requests/min
 
 ## Things to edit in index.html (search for "EDIT HERE")
 - `COLORS`: backup color list.
-- `TRACK_ADD`: colors that are in the API's `/track/<id>` but not in `/cosmetics` yet (Candy Cane, Christmas 2026). The site builds them from /track; once the API lists them, the entry is skipped and can be removed.
+- `TRACK_ADD`: colors that are in the API's `/track/<id>` but not in `/cosmetics` yet (Candy Cane, Christmas). The site builds them from /track; once the API lists them, the entry is skipped and can be removed.
 - `WEEKLY`: which weekly report boxes show (true/false) and their order.
 - `ROLES`: name tags. OWNER dark red (xinabox), ADMIN &c red (willbobbob), MOD &5 purple (dancingfire9, jonnyballgame, eli69, roboman00, alvii_), BANNED small gray tag + gray name/head (enferie, obfuscations, occasioned, yzedeka, joshewaa, cienega), ALT small gray tag (crucifix, pvp_dojo, znzc, p_ug, disguisal, vniu, combosses, momz, tuhh). Names lowercase.
 

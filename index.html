@@ -299,12 +299,19 @@ var ROLES={xinabox:OWNER,willbobbob:ADMIN,dancingfire9:MOD,jonnyballgame:MOD,eli
 function roleTag(box,n){var r=ROLES[String(n).toLowerCase()];if(!r)return;if(typeof r=="string")r=[r,"#AA0000"];var t=el("span","role"+(r[3]?" "+r[3]:""),r[0]);t.style.background=r[1];if(r[2]){t.style.color=r[2];t.style.textShadow="none"}box.appendChild(t)}
 function headURL(n,size){return "https://mc-heads.net/avatar/"+encodeURIComponent(/^[A-Za-z0-9_]{3,16}$/.test(n||"")?n:"MHF_Steve")+"/"+(size||32)}
 var API="https://api.xinabox.net";
-var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,candycanename:1,eqtn:1,winter1:1,falltricolor:1,coraltest:1,mosstest:1,oceantest:1};
+var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,eqtn:1,winter1:1,falltricolor:1,coraltest:1,mosstest:1,oceantest:1};
+// EDIT HERE: colors that are in the API's /track list but not in /cosmetics yet (added from /track until the API lists them)
+var TRACK_ADD={candycanename:{name:"Candy Cane",value:"{alternate:#FFFFFF:#FF0000}",released:"Dec 2026",note:"Christmas 2026"}};
+function trackAdd(cl,ow){var ids=Object.keys(TRACK_ADD).filter(function(id){return !cl.some(function(c){return c&&c.id==id})});
+ return Promise.all(ids.map(function(id){return getJ("/track/"+id).then(function(t){var x=TRACK_ADD[id];
+  cl.push({id:id,category:"name-color",name:x.name,value:x.value,released:x.released,note:x.note,rarity:t.rarity});
+  (t.copies||[]).forEach(function(cp){if(!cp.owner)return;var k=cp.owner.toLowerCase(),e=ow.filter(function(o){return String(o.name).toLowerCase()==k})[0];
+   if(!e){e={name:cp.owner,owned:{}};ow.push(e)}e.owned=e.owned||{};var a=e.owned["name-color"]=e.owned["name-color"]||[];if(a.indexOf(id)<0)a.push(id)})}).catch(function(){})}))}
 var BLOCK={},ONLY={underwatername:["cadaver"]};
 var SPECIAL={stonename:"pat:stonename:100",orename:"pat:orename:100",fadename:"g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2"};
 var NAMED={dark_aqua:"#00AAAA",black:"#000000",red:"#FF5555",light_purple:"#FF55FF",aqua:"#55FFFF",gray:"#AAAAAA",white:"#FFFFFF",gold:"#FFAA00",yellow:"#FFFF55",green:"#55FF55",blue:"#5555FF"};
 var DATES={"Stone":"Dec 2026","Ore":"Dec 2026","Spruce":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
-var SERIES_RENAME={"Fishing 2026":"Fishing","Community Series 4":"4"},SERIES={"Festival of Lights":"Hanukkah 2026","Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|pat:[a-z]+:[0-9]+|fade:[0-9.]+|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
+var SERIES_RENAME={"Fishing 2026":"Fishing","Community Series 4":"4"},SERIES={"Festival of Lights":"Hanukkah 2026","Candy Cane":"Christmas 2026","Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|pat:[a-z]+:[0-9]+|fade:[0-9.]+|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
 function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replace(/<italic>/g,"");var m;
  if(v=="<rainbow>")return "rainbow"+it;
  if((m=v.match(/^<gradient:([^>]+)>$/)))return "g:"+m[1]+it;
@@ -411,11 +418,12 @@ function onlineCheck(){var o=document.getElementById("onl"),c=document.getElemen
  }).catch(function(){o.className="onl hov";c.textContent="?";o.title="Couldn't check who is online"})}
 function loadLive(){loadFades();Promise.all([getJ("/cosmetics?from=1&to=500"),getJ("/cosmetics/owners?from=1&to=500")]).then(function(a){
   var cl=Array.isArray(a[0])?a[0]:(a[0].entries||a[0].cosmetics||[]),ow=a[1].entries||[];
+  return trackAdd(cl,ow).then(function(){
   var d={cosmetics:cl,players:ow.map(function(e){return{name:e.name,cosmetics:(e.owned&&e.owned["name-color"])||[]}})};
   var pr=partRows(cl,ow);if(pr.length){PARTS=pr;PLOADED=true;prender();pboard()}
   var rows=fromData(d);if(rows.length<10)return;
   COLORS.length=0;rows.forEach(function(r){r.P=parse(r[1]);COLORS.push(r)});
-  render();preview();board();rare();fillNames()}).catch(function(){})}
+  render();preview();board();rare();fillNames()})}).catch(function(){})}
 var IDS=null,iq=document.getElementById("iq"),ilist=document.getElementById("ilist");
 function loadIds(){if(IDS)return;IDS=[];ilist.innerHTML="";ilist.appendChild(el("p","none","Loading..."));
  var page=function(f){return getJ("/ids?from="+f+"&to="+(f+499)).then(function(d){var a=ents(d);IDS=IDS.concat(a);if(a.length==500&&(!d.total||IDS.length<d.total))return page(f+500)})};

@@ -223,11 +223,17 @@ def compute(cur, base_snap, base_date):
     base = base_snap["players"]
     base_ms = int(dt.datetime(base_date.year, base_date.month, base_date.day, tzinfo=dt.timezone.utc).timestamp() * 1000)
     res = {cat: [] for cat, _ in CATS}
+    # a stat the starting snapshot doesn't have yet (newly added) only shows from the week after
+    have = set()
+    for b in base.values():
+        have.update(b.keys())
     for key, c in cur.items():
         if key in BLOCK:
             continue
         b = base.get(key)
         for cat, field in CATS:
+            if field not in have:
+                continue
             cv = c.get(field)
             if cv is None:
                 continue

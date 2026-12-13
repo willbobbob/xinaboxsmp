@@ -42,6 +42,7 @@ CATS = [
     ("best_catches", "frare"),     # rare + epic fishing loot
     ("epic_catches", "fepic"),     # epic fishing loot
     ("mining", "mined"),           # blocks mined
+    ("placed", "placed"),          # blocks placed (minecraft:used of block items, see blocks.txt)
     ("mine_loot", "mloot"),        # mining loot rolls (all rarities)
     ("lucky_miner", "mrare"),      # rare + epic mining loot
     ("epic_finds", "mepic"),       # epic mining loot
@@ -130,6 +131,28 @@ def num(x):
     return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
 
 
+def _load_blocks():
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "blocks.txt")) as fh:
+            return {l.strip() for l in fh if l.strip() and not l.startswith("#")}
+    except OSError:
+        return set()
+
+
+BLOCKS = _load_blocks()
+
+
+def placed(name):
+    """Blocks placed: Minecraft has no single stat for it, so add up the 'used' stat of every block item."""
+    if not BLOCKS:
+        return None
+    d = get("/stats/" + urllib.parse.quote(name))
+    used = ((d or {}).get("stats") or {}).get("minecraft:used") if isinstance(d, dict) else None
+    if not isinstance(used, dict):
+        return None
+    return sum(int(v) for k, v in used.items() if k.split(":")[-1] in BLOCKS and num(v) is not None)
+
+
 def profile(name):
     d = get("/players/" + urllib.parse.quote(name))
     if not isinstance(d, dict):
@@ -166,6 +189,7 @@ def profile(name):
         "walk": num(st.get("walked_km")),
         "jumps": num(st.get("jumps")),
     }
+    p["placed"] = placed(d.get("name") or name)
     # also record any other number stats (e.g. new ones added to the API later), so they can be used later
     extra = {k: v for k, v in st.items() if k not in KNOWN_STATS and num(v) is not None}
     if extra:

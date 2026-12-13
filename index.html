@@ -426,7 +426,7 @@ function todayRender(){var t=document.getElementById("ostp");if(!t)return;var da
  t.appendChild(el("div","sh2","Played today ("+names.length+")"));
  if(!names.length)t.appendChild(el("div","sm","No one yet"));
  names.forEach(function(k){var n=pl[k].n,b=el("button","pl");b.type="button";var i=el("img");i.alt="";i.src=headURL(n,16);i.onerror=function(){i.onerror=null;i.src="https://mc-heads.net/avatar/MHF_Steve/16"};b.appendChild(i);var sp=el("span","",n);roleTag(sp,n);b.appendChild(sp);if(on[k]){var d=el("span","od");d.title="Online now";b.appendChild(d)}b.onclick=function(){showPlayer(n)};t.appendChild(b)});
- t.appendChild(el("div","sm","Days start at 12am US Eastern. Green square = online now."))}
+ t.appendChild(el("div","sm","Day resets 12:00am ET"))}
 function onlineCheck(){var o=document.getElementById("onl"),c=document.getElementById("onc"),p=document.getElementById("onp");
  var a=fetch("https://api.mcstatus.io/v2/status/java/"+SERVER,{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){if(!d||d.online==null)throw 0;return {up:d.online,n:d.players&&d.players.online,max:d.players&&d.players.max,list:((d.players&&d.players.list)||[]).map(function(x){return x.name_clean||x.name_raw})}});
  a.catch(function(){return fetch("https://api.mcsrvstat.us/3/"+SERVER,{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){return {up:!!d.online,n:d.players&&d.players.online,max:d.players&&d.players.max,list:((d.players&&d.players.list)||[]).map(function(x){return x.name||x})}})}).then(function(s){

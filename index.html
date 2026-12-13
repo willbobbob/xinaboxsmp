@@ -373,7 +373,7 @@ function weekly(){var sub=document.getElementById("wsub"),g=document.getElementB
 fetch(WURL+"?t="+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){g.innerHTML="";
 if(d.status!="ok"){sub.textContent=d.message||"Collecting the first numbers. Check back soon.";return}
 sub.textContent="Week of "+fmtD(d.from)+" to "+fmtD(d.to)+".";
-if(WEEKLY.some(function(c){return c[0]=="mvp"&&c[2]}))sub.appendChild(el("span","mvpk","Player of the Week: 1st: 5 pts, 2nd: 4, 3rd: 3, 4th: 2, 5th: 1"));
+if(WEEKLY.some(function(c){return c[0]=="mvp"&&c[2]}))sub.appendChild(el("span","mvpk","1st: 5 pts, 2nd: 4, 3rd: 3, 4th: 2, 5th: 1"));
 // Player of the Week: points only from the boxes shown above (1st = 5 ... 5th = 1); deaths don't give points
 if(d.categories){var pts={};WEEKLY.forEach(function(c){if(!c[2]||MVP_SKIP[c[0]])return;(d.categories[c[0]]||[]).slice(0,5).forEach(function(r,i){pts[r.name]=(pts[r.name]||0)+5-i})});
  d.categories.mvp=Object.keys(pts).map(function(n){return{name:n,value:pts[n]}}).sort(function(x,y){return y.value-x.value||x.name.toLowerCase().localeCompare(y.name.toLowerCase())}).slice(0,5)}

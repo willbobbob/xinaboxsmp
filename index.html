@@ -342,18 +342,18 @@ var WURL="https://raw.githubusercontent.com/willbobbob/xinaboxsmp/main/weekly.js
 function fmtMin(m){var h=Math.floor(m/60);return h>=24?Math.floor(h/24)+"d "+(h%24)+"h":h+"h "+(m%60)+"m"}
 // ===== EDIT HERE: weekly report boxes. Set the last value to true to show a box, false to hide it. Change the order by moving lines. =====
 var WEEKLY=[
-["mvp","Player of the Week",false],
+["mvp","Player of the Week",true],
 ["playtime","Playtime",true],
 ["diamonds","Diamonds Gained (Net)",true],
-["fishing","Most Fished",true],
 ["mining","Blocks Mined",true],
+["fishing","Most Fished",true],
 ["deaths","Deaths",true],
 ["mob_kills","Mob Kills",true],
-["player_kills","Player Kills",true],
 ["crafted","Items Crafted",true],
 ["walked","Distance Walked",true],
-["best_catches","Best Catches",true],
-["new_players","New Players",true],
+["player_kills","Player Kills",false],
+["best_catches","Best Catches",false],
+["new_players","New Players",false],
 ["total_playtime","Total Playtime (with AFK)",false],
 ["afk","Most AFK",false],
 ["fish_loot","Fishing Loot",false],

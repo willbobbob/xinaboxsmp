@@ -53,9 +53,9 @@ CATS = [
     ("walked", "walk"),            # km walked
     ("jumps", "jumps"),
 ]
-# Player of the Week: points for placing in these categories (1st = 5 points ... 5th = 1 point)
-MVP_CATS = ["playtime", "diamonds", "fishing", "best_catches", "mining", "lucky_miner",
-            "mob_kills", "player_kills", "crafted", "walked"]
+# Player of the Week: points for placing in these categories (1st = 5 points ... 5th = 1 point), deaths not counted
+# (the website works this out again from only the boxes it shows; keep these the same)
+MVP_CATS = ["playtime", "diamonds", "mining", "placed", "fishing", "mob_kills", "crafted", "walked"]
 NEW_TOP = 10  # how many new players to list
 # stats already saved under their own short names above
 KNOWN_STATS = {"play_time_minutes", "deaths", "mob_kills", "player_kills", "fish_caught",

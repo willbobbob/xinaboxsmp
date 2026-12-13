@@ -63,6 +63,7 @@ button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);borde
 .onl{display:inline-flex;align-items:center;vertical-align:middle;margin-left:12px;font-size:14px;text-shadow:2px 2px 0 #0006}.onl .dot{display:inline-block;width:10px;height:10px;margin-right:6px;background:#555}.onl.up .dot{background:#55FF55}.onl.dn .dot{background:#FF5555}.onl .tip{left:0;right:auto;font-weight:normal;flex-direction:column;gap:2px!important;font-size:16px}.onl .tip::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}.onl .tip:empty{display:none!important}#onp .pl{display:flex;align-items:center;gap:6px;margin:0;padding:3px 8px;text-shadow:none}#onp img{width:16px;height:16px;image-rendering:pixelated}
 .ost{display:inline-block;vertical-align:middle;margin-left:10px;padding:1px 5px;font-size:10px;font-weight:normal;color:#ddd;border:1px solid #fff6;text-shadow:none}.ost:hover,.ost:focus{color:#fff;border-color:#fff}.ost .tip{left:auto;right:0;flex-direction:column;gap:2px!important;font-size:16px;color:#fff;max-height:70vh;overflow:auto}.ost .tip::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
 h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .ost .tip,h1:has(.onl:focus) .ost .tip{display:none!important}
+.mvpk{margin-left:16px;font-size:12px;opacity:.8}
 .ost .sh{padding:2px 8px;color:#FFAA00}.ost .sh2{padding:6px 8px 2px;color:#FFAA00}.ost .sm{padding:2px 8px;color:#aaa;font-size:13px}#ostp .pl{display:flex;align-items:center;gap:6px;margin:0;padding:3px 8px;text-shadow:none}#ostp img{width:16px;height:16px;image-rendering:pixelated}#ostp .od{display:inline-block;width:7px;height:7px;background:#55FF55;margin-left:4px}
 .trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
 .rar{text-shadow:.125em .125em 0 #0008}
@@ -372,12 +373,12 @@ function weekly(){var sub=document.getElementById("wsub"),g=document.getElementB
 fetch(WURL+"?t="+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){g.innerHTML="";
 if(d.status!="ok"){sub.textContent=d.message||"Collecting the first numbers. Check back soon.";return}
 sub.textContent="Week of "+fmtD(d.from)+" to "+fmtD(d.to)+".";
+if(WEEKLY.some(function(c){return c[0]=="mvp"&&c[2]}))sub.appendChild(el("span","mvpk","Player of the Week: 1st: 5 pts, 2nd: 4, 3rd: 3, 4th: 2, 5th: 1"));
 // Player of the Week: points only from the boxes shown above (1st = 5 ... 5th = 1); deaths don't give points
 if(d.categories){var pts={};WEEKLY.forEach(function(c){if(!c[2]||MVP_SKIP[c[0]])return;(d.categories[c[0]]||[]).slice(0,5).forEach(function(r,i){pts[r.name]=(pts[r.name]||0)+5-i})});
  d.categories.mvp=Object.keys(pts).map(function(n){return{name:n,value:pts[n]}}).sort(function(x,y){return y.value-x.value||x.name.toLowerCase().localeCompare(y.name.toLowerCase())}).slice(0,5)}
 WEEKLY.forEach(function(c){if(!c[2])return;var a=(d.categories&&d.categories[c[0]]);if(!Array.isArray(a)||!a.length)return;var f=WFMT[c[0]]||function(v){return Number(v).toLocaleString()};
 var box=el("div","wc lb");box.appendChild(el("h3","",c[1]));
-if(c[0]=="mvp")box.appendChild(el("div","none mvpk","1st: 5 pts, 2nd: 4, 3rd: 3, 4th: 2, 5th: 1"));
 if(c[0]=="new_players"&&d.categories.new_players_count>a.length)box.appendChild(el("div","none",d.categories.new_players_count+" new players, first "+a.length+" shown"));
 if(!a.length)box.appendChild(el("div","none",c[0]=="new_players"?"No new players this week":"No data yet"));
 a.forEach(function(r,i){var b=el("button","lbr");b.type="button";var nl=el("span","wn");if(c[0]!="new_players")nl.appendChild(el("span","wr",(i+1)+"."));var hi=document.createElement("img");hi.className="wh";hi.alt="";hi.width=16;hi.height=16;hi.loading="lazy";hi.src=headURL(r.name,16);hi.onerror=function(){hi.onerror=null;hi.src=headURL("",16)};nl.appendChild(hi);nl.appendChild(el("span","wnm",r.name));b.title=r.name;b.appendChild(nl);b.appendChild(el("b","",f(r.value)));b.onclick=function(){showPlayer(r.name)};box.appendChild(b)});g.appendChild(box)})

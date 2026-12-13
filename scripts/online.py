@@ -65,11 +65,28 @@ def push(data):
     return False
 
 
-def save(days):
+def save(days, weekly_sent=None):
     for k in sorted(days)[:-KEEP_DAYS]:
         del days[k]
     return push({"updated": int(time.time() * 1000), "today": dt.datetime.now(TZ).date().isoformat(),
-                 "tz": "America/New_York", "days": days})
+                 "tz": "America/New_York", "weekly_sent": weekly_sent, "days": days})
+
+
+def start_weekly():
+    """Start the weekly report right after 12am US Eastern on Sunday (GitHub's own schedule can be hours late)."""
+    tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not tok or not repo:
+        return False
+    req = urllib.request.Request("https://api.github.com/repos/%s/actions/workflows/weekly.yml/dispatches" % repo,
+                                 data=json.dumps({"ref": "main"}).encode(), method="POST",
+                                 headers={"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json",
+                                          "User-Agent": "xinaboxsmp-site"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status == 204
+    except Exception as e:
+        print("couldn't start the weekly report:", e)
+        return False
 
 
 def get_server():
@@ -81,6 +98,7 @@ def get_server():
 def main():
     old = setup()
     days = old.get("days", {}) if isinstance(old, dict) else {}
+    weekly_sent = old.get("weekly_sent") if isinstance(old, dict) else None
     start = time.time()
     last_push = 0
     dirty = False
@@ -88,7 +106,13 @@ def main():
         now = time.time()
         if now - start > RUN_FOR:
             break
-        today = dt.datetime.now(TZ).date().isoformat()
+        et = dt.datetime.now(TZ)
+        today = et.date().isoformat()
+        if et.weekday() == 6 and (et.hour, et.minute) >= (0, 5) and weekly_sent != today:
+            if start_weekly():
+                weekly_sent = today
+                print("started the weekly report for", today)
+                save(days, weekly_sent)
         try:
             s = get_server()
             names = [str(n) for n in (s.get("players") or []) if n]
@@ -114,11 +138,11 @@ def main():
             if names:
                 dirty = True               # last-seen times moved
             if dirty and (now - last_push >= SAVE or new_max or last_push == 0):
-                if save(days):
+                if save(days, weekly_sent):
                     last_push, dirty = now, False
         time.sleep(max(1, POLL - (time.time() - now)))
     if dirty:
-        save(days)
+        save(days, weekly_sent)
 
 if __name__ == "__main__":
     main()

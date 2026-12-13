@@ -40,7 +40,7 @@ My brother's read-only API: https://api.xinabox.net (CORS open, 120 requests/min
 - Online count next to the title: mcstatus.io (backup mcsrvstat.us) for `SERVER` = xinabox.net.
 - Pattern colors (Ore `orename`, Stone `stonename`): each copy has `detail: "Pattern: #48"`; letter i uses `PAL_RAW[id][(pattern-1+i) % length]` (Ore 256 colors, Stone 1000; copied from xinabox.farlow.fun). Cards show pattern #100 (same as the API's display). Clicking the color shows a pattern picker (any #; can be turned off per color in `PAT_PICKER`, which then just says "N patterns") and each owner's own pattern; Player Lookup shows each copy's pattern.
 - The Username previewer remembers its name per browser (localStorage `previewName`).
-- Rarity (API `rarity`) shows in `RCOL` colors on particle cards and when you click a particle (and when you click a name color).
+- Rarity (API `rarity`) shows in `RCOL` colors only when you click a particle or a name color (not on the cards).
 - Player heads come from mc-heads.net (Bedrock "." names get Steve).
 
 ## Ideas not done yet

@@ -346,6 +346,7 @@ var WEEKLY=[
 ["playtime","Playtime",true],
 ["diamonds","Diamonds Gained (Net)",true],
 ["mining","Blocks Mined",true],
+["placed","Blocks Placed",true],
 ["fishing","Most Fished",true],
 ["deaths","Deaths",true],
 ["mob_kills","Mob Kills",true],
@@ -370,7 +371,7 @@ function weekly(){var sub=document.getElementById("wsub"),g=document.getElementB
 fetch(WURL+"?t="+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){g.innerHTML="";
 if(d.status!="ok"){sub.textContent=d.message||"Collecting the first numbers. Check back soon.";return}
 sub.textContent="Week of "+fmtD(d.from)+" to "+fmtD(d.to)+".";
-WEEKLY.forEach(function(c){if(!c[2])return;var a=(d.categories&&d.categories[c[0]]);if(!Array.isArray(a))return;var f=WFMT[c[0]]||function(v){return Number(v).toLocaleString()};
+WEEKLY.forEach(function(c){if(!c[2])return;var a=(d.categories&&d.categories[c[0]]);if(!Array.isArray(a)||!a.length)return;var f=WFMT[c[0]]||function(v){return Number(v).toLocaleString()};
 var box=el("div","wc lb");box.appendChild(el("h3","",c[1]));
 if(c[0]=="new_players"&&d.categories.new_players_count>a.length)box.appendChild(el("div","none",d.categories.new_players_count+" new players, first "+a.length+" shown"));
 if(!a.length)box.appendChild(el("div","none",c[0]=="new_players"?"No new players this week":"No data yet"));

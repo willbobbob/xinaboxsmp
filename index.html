@@ -62,6 +62,7 @@ select{font:inherit;width:100%;padding:10px;background:#000;color:#fff;border:3p
 button.t{font:inherit;float:right;background:var(--panel);color:var(--txt);border:3px solid var(--edge);border-top-color:var(--hi);border-left-color:var(--hi);padding:4px 10px;cursor:pointer}
 .onl{display:inline-flex;align-items:center;vertical-align:middle;margin-left:12px;font-size:14px;text-shadow:2px 2px 0 #0006}.onl .dot{display:inline-block;width:10px;height:10px;margin-right:6px;background:#555}.onl.up .dot{background:#55FF55}.onl.dn .dot{background:#FF5555}.onl .tip{left:0;right:auto;font-weight:normal;flex-direction:column;gap:2px!important;font-size:16px}.onl .tip::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}.onl .tip:empty{display:none!important}#onp .pl{display:flex;align-items:center;gap:6px;margin:0;padding:3px 8px;text-shadow:none}#onp img{width:16px;height:16px;image-rendering:pixelated}
 .ost{display:inline-block;vertical-align:middle;margin-left:10px;padding:1px 5px;font-size:10px;font-weight:normal;color:#ddd;border:1px solid #fff6;text-shadow:none}.ost:hover,.ost:focus{color:#fff;border-color:#fff}.ost .tip{left:auto;right:0;flex-direction:column;gap:2px!important;font-size:16px;color:#fff;max-height:70vh;overflow:auto}.ost .tip::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .ost .tip,h1:has(.onl:focus) .ost .tip{display:none!important}
 .ost .sh{padding:2px 8px;color:#FFAA00}.ost .sh2{padding:6px 8px 2px;color:#FFAA00}.ost .sm{padding:2px 8px;color:#aaa;font-size:13px}#ostp .pl{display:flex;align-items:center;gap:6px;margin:0;padding:3px 8px;text-shadow:none}#ostp img{width:16px;height:16px;image-rendering:pixelated}#ostp .od{display:inline-block;width:7px;height:7px;background:#55FF55;margin-left:4px}
 .trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
 .rar{text-shadow:.125em .125em 0 #0008}
@@ -415,6 +416,11 @@ var SERVER="xinabox.net";
 // Recorded by scripts/online.py (GitHub Actions, checks every 30 s) into today.json on the online-log branch. Days are 12am-12am US Eastern.
 var TODAY_URL="https://raw.githubusercontent.com/willbobbob/xinaboxsmp/online-log/today.json",TODAY=null,NOW={n:0,list:[]};
 function etDate(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){return ""}}
+// keep the online / stats popups inside the screen (phones)
+function fitTip(h){var t=h.querySelector(".tip");if(!t)return;t.style.left="0px";t.style.right="auto";var r=t.getBoundingClientRect();if(!r.width)return;var vw=document.documentElement.clientWidth,x=0;
+ if(r.right>vw-8)x=vw-8-r.right;if(r.left+x<8)x=8-r.left;t.style.left=x+"px"}
+["onl","ost"].forEach(function(id){var h=document.getElementById(id);["mouseenter","focusin","touchstart"].forEach(function(ev){h.addEventListener(ev,function(){requestAnimationFrame(function(){fitTip(h)})},{passive:true})})});
+function fitOpen(){["onl","ost"].forEach(function(id){var h=document.getElementById(id);if(h.matches(":hover")||h.contains(document.activeElement))fitTip(h)})}
 function todayLoad(){fetch(TODAY_URL+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){TODAY=d;todayRender()}).catch(function(){todayRender()})}
 function todayRender(){var t=document.getElementById("ostp");if(!t)return;var day=(TODAY&&TODAY.days&&TODAY.days[etDate()])||null,pl={},mx=day?day.max||0:0,at=day&&day.max_at;
  if(day)Object.keys(day.players||{}).forEach(function(n){pl[n.toLowerCase()]={n:n,f:day.players[n][0]}});
@@ -426,7 +432,7 @@ function todayRender(){var t=document.getElementById("ostp");if(!t)return;var da
  t.appendChild(el("div","sh2","Played today ("+names.length+")"));
  if(!names.length)t.appendChild(el("div","sm","No one yet"));
  names.forEach(function(k){var n=pl[k].n,b=el("button","pl");b.type="button";var i=el("img");i.alt="";i.src=headURL(n,16);i.onerror=function(){i.onerror=null;i.src="https://mc-heads.net/avatar/MHF_Steve/16"};b.appendChild(i);var sp=el("span","",n);roleTag(sp,n);b.appendChild(sp);if(on[k]){var d=el("span","od");d.title="Online now";b.appendChild(d)}b.onclick=function(){showPlayer(n)};t.appendChild(b)});
- t.appendChild(el("div","sm","Day resets 12:00am ET"))}
+ t.appendChild(el("div","sm","Day resets 12:00am ET"));fitOpen()}
 function onlineCheck(){var o=document.getElementById("onl"),c=document.getElementById("onc"),p=document.getElementById("onp");
  var a=fetch("https://api.mcstatus.io/v2/status/java/"+SERVER,{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){if(!d||d.online==null)throw 0;return {up:d.online,n:d.players&&d.players.online,max:d.players&&d.players.max,list:((d.players&&d.players.list)||[]).map(function(x){return x.name_clean||x.name_raw})}});
  a.catch(function(){return fetch("https://api.mcsrvstat.us/3/"+SERVER,{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){return {up:!!d.online,n:d.players&&d.players.online,max:d.players&&d.players.max,list:((d.players&&d.players.list)||[]).map(function(x){return x.name||x})}})}).then(function(s){

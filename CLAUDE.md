@@ -26,7 +26,8 @@ My brother's read-only API: https://api.xinabox.net (CORS open, 120 requests/min
 
 ## Things to edit in index.html (search for "EDIT HERE")
 - `COLORS`: backup color list.
-- `TRACK_ADD`: colors that are in the API's `/track/<id>` but not in `/cosmetics` yet (Candy Cane, Christmas). The site builds them from /track; once the API lists them, the entry is skipped and can be removed.
+- `TRACK_ADD`: colors that are in the API's `/track/<id>` but not in `/cosmetics` yet (empty now; Candy Cane is in /cosmetics since Dec 17). The site builds them from /track; once the API lists them, the entry is skipped and can be removed.
+- Colors whose API `value` the site can't read (e.g. Sky `skyname`, value `{fade}`, Voting Reward) are drawn as a gradient of the letter colors in the API's `display` (`fromDisplay`).
 - `PNOTE`: particle labels instead of the API note (Soul "Halloween", Crown of Lights "Hanukkah"); mining/fishing finds show "Mining"/"Fishing".
 - `BANS`: every banned player by UUID (from the server's `banned-players.json`, last copied Dec 16 2026), value = temp-ban end time (UTC) or "" for forever. `applyBans()` reads `/ids` at load and gives them the BANNED role (overrides ALT, never staff); temp bans drop off by themselves. Once the API has a ban list (my brother is adding one; the site tries `/bans`, `/banned`, `/banlist` = `BAN_ENDPOINTS`, any list of {uuid or name, expires}), the site uses that instead and `BANS` is only a backup. Until then, to update: download `banned-players.json` with FileZilla (server main folder) and send it to Claude. Names aren't stored, so slur usernames never end up in the code.
 - `WEEKLY`: which weekly report boxes show (true/false) and their order.

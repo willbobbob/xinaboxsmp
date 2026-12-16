@@ -322,7 +322,7 @@ function headURL(n,size){return "https://mc-heads.net/avatar/"+encodeURIComponen
 var API="https://api.xinabox.net";
 var HIDE={zorroranchname:1,blackname:1,lightpurplename:1,eqtn:1,winter1:1,falltricolor:1,coraltest:1,mosstest:1,oceantest:1};
 // EDIT HERE: colors that are in the API's /track list but not in /cosmetics yet (added from /track until the API lists them)
-var TRACK_ADD={candycanename:{name:"Candy Cane",value:"{alternate:#FFFFFF:#FF0000}",released:"Dec 2026",note:"Christmas 2026"}};
+var TRACK_ADD={};
 function trackAdd(cl,ow){var ids=Object.keys(TRACK_ADD).filter(function(id){return !cl.some(function(c){return c&&c.id==id})});
  return Promise.all(ids.map(function(id){return getJ("/track/"+id).then(function(t){var x=TRACK_ADD[id];
   cl.push({id:id,category:"name-color",name:x.name,value:x.value,released:x.released,note:x.note,rarity:t.rarity});
@@ -331,8 +331,10 @@ function trackAdd(cl,ow){var ids=Object.keys(TRACK_ADD).filter(function(id){retu
 var BLOCK={},ONLY={underwatername:["cadaver"]};
 var SPECIAL={stonename:"pat:stonename:100",orename:"pat:orename:100",fadename:"g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2"};
 var NAMED={dark_aqua:"#00AAAA",black:"#000000",red:"#FF5555",light_purple:"#FF55FF",aqua:"#55FFFF",gray:"#AAAAAA",white:"#FFFFFF",gold:"#FFAA00",yellow:"#FFFF55",green:"#55FF55",blue:"#5555FF"};
-var DATES={"Stone":"Dec 2026","Ore":"Dec 2026","Spruce":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
-var SERIES_RENAME={"Fishing 2026":"Fishing","Fall 2026":"Fall","Halloween 2026":"Halloween","Thanksgiving 2026":"Thanksgiving","Community Series 4":"4"},SERIES={"Festival of Lights":"Hanukkah","Candy Cane":"Christmas","Spruce":"Winter","Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|pat:[a-z]+:[0-9]+|fade:[0-9.]+|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
+var DATES={"Sky":"Dec 2026","Candy Cane":"Dec 2026","Stone":"Dec 2026","Ore":"Dec 2026","Spruce":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};
+var SERIES_RENAME={"Fishing 2026":"Fishing","Fall 2026":"Fall","Halloween 2026":"Halloween","Thanksgiving 2026":"Thanksgiving","Community Series 4":"4"},SERIES={"Festival of Lights":"Hanukkah","Candy Cane":"Christmas","Sky":"Voting Reward","Spruce":"Winter","Neon Bloom":"2","Valentine Pink":"Valentine Event","Argentina":"World Cup","England":"World Cup","France":"World Cup","Spain":"World Cup","Rainbow":"Birthday"},OK=/^(rainbow|pat:[a-z]+:[0-9]+|fade:[0-9.]+|#[0-9A-Fa-f]{6}|(g|gp|alt|split):(#[0-9A-Fa-f]{6}:?)+)( italic)?$/,ALL=[];
+// colours the site can't read from "value" (e.g. Sky's {fade}): use the letter colours of the API's "display" as a gradient
+function fromDisplay(d){var a=[];String(d||"").replace(/<(#[0-9A-Fa-f]{6})>/g,function(_,h){h=h.toUpperCase();if(a[a.length-1]!=h)a.push(h)});return a.length>1?"g:"+a.join(":"):a.length?a[0]:null}
 function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replace(/<italic>/g,"");var m;
  if(v=="<rainbow>")return "rainbow"+it;
  if((m=v.match(/^<gradient:([^>]+)>$/)))return "g:"+m[1]+it;
@@ -342,7 +344,7 @@ function mm(v){v=String(v||"");var it=/<italic>/.test(v)?" italic":"";v=v.replac
  return null}
 function fromData(d){var rows=[];ALL=d.players.filter(function(p){return p&&p.name&&!BLOCK[String(p.name).toLowerCase()]});
  d.cosmetics.forEach(function(c){if(!c||!c.id||HIDE[c.id]||(c.category&&c.category!="name-color"))return;
-  var nm=String(c.name).replace(/ Name Color$/,"");var sp=SPECIAL[c.id]||mm(c.value);if(!sp||!OK.test(sp.replace(/@[0-9.]+/g,"")))return;
+  var nm=String(c.name).replace(/ Name Color$/i,"");var sp=SPECIAL[c.id]||mm(c.value);if(!sp||!OK.test(sp.replace(/@[0-9.]+/g,"")))sp=fromDisplay(c.display);if(!sp||!OK.test(sp.replace(/@[0-9.]+/g,"")))return;
   var pl=ONLY[c.id]||ALL.filter(function(p){return (p.cosmetics||[]).indexOf(c.id)>-1}).map(function(p){return p.name}).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1});
   var row=[nm,sp,SERIES[nm]||SERIES_RENAME[c.series]||c.series||(/mining/i.test(c.note||"")?"Mining":null),c.released||DATES[nm]||null,c.issued||null,pl,c.id];row.rarity=c.rarity?String(c.rarity).toLowerCase():"";rows.push(row)});
  return rows}

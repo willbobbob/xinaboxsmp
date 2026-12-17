@@ -5,7 +5,13 @@ Actions run), then the next run takes over (online.yml starts it). Days run 12am
 US Eastern, like the weekly report. Results go to today.json on the `online-log` branch
 (one commit, replaced each time, so the branch never grows), which the site reads from
 raw.githubusercontent.com. Keeps the last 7 days.
+
+Also writes dia.json there: everyone's diamond total (/dia) at 12am US Eastern each day, so the site
+can show Daily / Weekly / Monthly Diamonds (Net) = live total minus the total at the start of the day,
+week (Sunday) or month. Older days come from the weekly report's snapshots in data/ until there are
+real midnight ones ("t" is null for those).
 """
+import glob
 import datetime as dt
 import json
 import os
@@ -19,6 +25,8 @@ TZ = ZoneInfo("America/New_York")
 BRANCH = "online-log"
 DIR = "log"                      # worktree for the online-log branch
 FILE = "today.json"
+DIA_FILE = "dia.json"
+DIA = {}                         # "YYYY-MM-DD" -> {"t": ms or None, "full": bool, "v": {name: total}}
 POLL = 30                        # seconds between checks
 SAVE = 300                       # push at most every 5 minutes (sooner for a new max)
 RUN_FOR = int(os.environ.get("RUN_FOR", 5 * 3600 + 45 * 60))
@@ -40,6 +48,11 @@ def setup():
         git("checkout", "-q", "--orphan", BRANCH)
         git("rm", "-rfq", ".", check=False)
     try:
+        with open(os.path.join(DIR, DIA_FILE)) as f:
+            DIA.update(json.load(f).get("days", {}))
+    except Exception:
+        pass
+    try:
         with open(os.path.join(DIR, FILE)) as f:
             return json.load(f)
     except Exception:
@@ -49,10 +62,13 @@ def setup():
 def push(data):
     with open(os.path.join(DIR, FILE), "w") as f:
         json.dump(data, f, separators=(",", ":"))
+    prune_dia()
+    with open(os.path.join(DIR, DIA_FILE), "w") as f:
+        json.dump({"updated": int(time.time() * 1000), "tz": "America/New_York", "days": DIA}, f, separators=(",", ":"))
     for name in os.listdir(DIR):
-        if name not in (FILE, ".git"):
+        if name not in (FILE, DIA_FILE, ".git"):
             git("rm", "-rfq", name, check=False)
-    git("add", FILE)
+    git("add", FILE, DIA_FILE)
     # one commit only, made fresh each time, so the branch never grows
     tree = git("write-tree").stdout.strip()
     commit = git("commit-tree", tree, "-m", "Online log").stdout.strip()
@@ -89,6 +105,49 @@ def start_weekly():
         return False
 
 
+def get_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "xinaboxsmp-site"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def get_dia():
+    """Everyone's diamond total right now (all pages of /dia)."""
+    out, f = {}, 1
+    while True:
+        d = get_json("https://api.xinabox.net/dia?from=%d&to=%d" % (f, f + 499))
+        rows = d.get("entries", []) if isinstance(d, dict) else d
+        for r in rows:
+            if r.get("name") and isinstance(r.get("total"), (int, float)):
+                out[r["name"]] = r["total"]
+        if len(rows) < 500:
+            return out
+        f += 500
+
+
+def seed_dia(today):
+    """Fill earlier days from the weekly report's snapshots (data/snap-*.json) when there's no midnight one."""
+    for path in glob.glob(os.path.join("data", "snap-*.json")):
+        day = os.path.basename(path)[5:15]
+        if day >= today or day in DIA:
+            continue
+        try:
+            with open(path) as f:
+                pl = json.load(f)["players"]
+            DIA[day] = {"t": None, "full": False, "v": {p["name"]: p["dia"] for p in pl.values() if p.get("dia") is not None}}
+        except Exception as e:
+            print("couldn't read", path, e)
+
+
+def prune_dia():
+    """Keep what this month and this week need (plus a few days for safety)."""
+    t = dt.datetime.now(TZ).date()
+    week = t - dt.timedelta(days=(t.weekday() + 1) % 7)
+    keep = (min(week, t.replace(day=1)) - dt.timedelta(days=3)).isoformat()
+    for k in [k for k in DIA if k < keep]:
+        del DIA[k]
+
+
 def get_server():
     req = urllib.request.Request(API, headers={"User-Agent": "xinaboxsmp-site"})
     with urllib.request.urlopen(req, timeout=20) as r:
@@ -99,6 +158,7 @@ def main():
     old = setup()
     days = old.get("days", {}) if isinstance(old, dict) else {}
     weekly_sent = old.get("weekly_sent") if isinstance(old, dict) else None
+    seed_dia(dt.datetime.now(TZ).date().isoformat())
     start = time.time()
     last_push = 0
     dirty = False
@@ -113,6 +173,13 @@ def main():
                 weekly_sent = today
                 print("started the weekly report for", today)
                 save(days, weekly_sent)
+        if today not in DIA:
+            try:
+                DIA[today] = {"t": int(time.time() * 1000), "full": True, "v": get_dia()}
+                print("saved the diamond totals for", today, len(DIA[today]["v"]))
+                save(days, weekly_sent)
+            except Exception as e:
+                print("diamond totals failed:", e)
         try:
             s = get_server()
             names = [str(n) for n in (s.get("players") or []) if n]

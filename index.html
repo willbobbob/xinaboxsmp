@@ -512,7 +512,7 @@ function cName(k){return CNAMES[k]||cap(k.replace(/^interact_with_/,"used ").rep
 function cFmt(k){return /_one_cm$/.test(k)?fCm:(/^(play_time|total_world_time|time_since_|sneak_time)/.test(k)?fTicks:(/^damage_/.test(k)?fHearts:fNum))}
 var TIERS=["total","legendary","epic","rare","uncommon","common","junk"];
 var LCATS=[
- ["server","Server",function(){return [["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"],["most1","Most #1 Spots"]]
+ ["server","Server",function(){return [["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["dia_day","Daily Diamonds (Net)"],["dia_week","Weekly Diamonds (Net)"],["dia_month","Monthly Diamonds (Net)"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"],["most1","Most #1 Spots"]]
    .concat(TIERS.map(function(t){return ["fishing:"+t,"Fishing Finds ("+cap(t)+")"]})).concat(TIERS.map(function(t){return ["mining:"+t,"Mining Finds ("+cap(t)+")"]}))}],
  ["custom","General Stats",function(){return CUSTOM.map(function(k){return [k,cName(k)]}).sort(function(a,b){return a[1].localeCompare(b[1])})}],
  ["mined","Blocks Mined"],["killed","Mobs Killed"],["killed_by","Killed By"],["crafted","Items Crafted"],["used","Items Used"],["picked_up","Items Picked Up"],["dropped","Items Dropped"],["broken","Items Broken (Worn Out)"]];
@@ -529,6 +529,18 @@ function filterStats(load){var t=lfil.value.trim().toLowerCase(),keep=lstat.valu
  if(!n){var o=document.createElement("option");o.textContent="No stats match";o.value="";lstat.appendChild(o)}
  if(keep&&[].some.call(lstat.options,function(o){return o.value==keep}))lstat.value=keep;
  if(load||lstat.value!=keep)loadBoard(true)}
+// Daily / Weekly / Monthly Diamonds (Net): live /dia minus everyone's total at 12am ET on the day, Sunday or 1st of the month
+// (dia.json on the online-log branch, written by scripts/online.py). Only players whose total changed are listed.
+var DIA_URL="https://raw.githubusercontent.com/willbobbob/xinaboxsmp/online-log/dia.json";
+function diaNet(per){var t=etDate(),d=new Date(t+"T12:00:00Z"),want=per=="day"?t:per=="week"?new Date(d-d.getUTCDay()*864e5).toISOString().slice(0,10):t.slice(0,8)+"01";
+ return Promise.all([fetch(DIA_URL+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}),getAll("/dia")]).then(function(a){
+  var days=a[0].days||{},key=Object.keys(days).sort().filter(function(k){return k>=want&&k<=t})[0];if(!key)throw "no start";var b=days[key],base={};
+  Object.keys(b.v).forEach(function(n){base[n.toLowerCase()]=b.v[n]});
+  var rows=[];a[1].forEach(function(e){if(!e||!e.name||BLOCK[String(e.name).toLowerCase()])return;var o=base[String(e.name).toLowerCase()];if(o===undefined){if(!b.full)return;o=0}var x=(e.total||0)-o;if(x)rows.push([e.name,x])});
+  rows.sort(function(x,y){return y[1]-x[1]||x[0].toLowerCase().localeCompare(y[0].toLowerCase())});
+  var et=function(o){return new Date(b.t).toLocaleTimeString("en-US",Object.assign({timeZone:"America/New_York"},o))},late=b.t&&(+et({hour:"numeric",hour12:false})%24>0||+et({minute:"numeric"})>15);
+  var when=!b.t?"since "+fmtD(key):late?"since "+fmtD(key)+", "+et({hour:"numeric",minute:"2-digit"})+" ET":"since 12am ET "+fmtD(key);
+  return {rows:rows,since:"Counting "+when+"."}})}
 function getAll(path){var out=[];var page=function(f){return getJ(path+"?from="+f+"&to="+(f+499)).then(function(d){var a=ents(d);out=out.concat(a);if(a.length==500&&(!d.total||out.length<d.total))return page(f+500);return out})};return page(1)}
 // Playtime list: the server's playtime list, plus anyone it skips using Minecraft's own play time stat (/stats play_one_minute)
 var PTALL=null;function playtimeAll(){if(PTALL)return PTALL;PTALL=Promise.all([getAll("/playtime"),getAll("/stats/top/custom/play_time").catch(function(){return []})]).then(function(r){
@@ -552,6 +564,7 @@ function loadBoard(reset){var cat=lcat.value,st=lstat.value,tok=++LTOK;if(reset)
     .sort(function(x,y){return x[1]-y[1]||y[2]-x[2]})}).catch(function(e){LST.fd=null;throw e});
   return LST.fd.then(function(a){show(a.slice(from-1,to).map(function(r,i){return [from+i,r[0],fNum(r[1])+" death"+(r[1]==1?"":"s")+" in "+Math.floor(r[2]/60)+" h"]}),a.length)}).catch(fail)}
  if(cat=="server"&&st=="most1")return leadersJ().then(function(d){var a=d.leaders;show(a.slice(from-1,to).map(function(e,i){return [from+i,e.name,fNum(e.count)+" #1"+(e.count==1?"":"s"),function(b){l1Toggle(b.querySelector(".lv"),b,e)}]}),a.length)}).catch(fail);
+ if(cat=="server"&&/^dia_/.test(st))return diaNet(st.slice(4)).then(function(r){show(r.rows.slice(from-1,to).map(function(e,i){return [from+i,e[0],(e[1]>0?"+":"")+fNum(e[1])]}),r.rows.length);if(tok==LTOK)lsub.textContent+=" "+r.since}).catch(fail);
  if(cat=="server"&&st=="colors")return local(COLORS);
  if(cat=="server"&&st=="particles")return local(PARTS);
  var path,val;

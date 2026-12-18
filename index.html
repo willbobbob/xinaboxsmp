@@ -406,10 +406,8 @@ a.forEach(function(r,i){var b=el("button","lbr");b.type="button";var nl=el("span
 }).catch(function(){sub.textContent="The weekly report isn't available yet. Check back soon."})}
 // EDIT HERE: news posts, newest first. date, title, text.
 var NEWS=[
-{date:"Dec 18, 2026",title:"Diamonds (Net) leaderboards",text:"New Daily, Weekly and Monthly Diamonds (Net) stats in Leaderboards > Server. Gains show green, losses red."},
-{date:"Dec 17, 2026",title:"Candy Cane and Sky name colors",text:"Candy Cane (Christmas) and Sky (Voting Reward) are now on the site."},
-{date:"Dec 16, 2026",title:"Ore pattern tier list",text:"Rank all 256 Ore patterns: open the Tier List and click \"Ore pattern tier list\" in the top right."},
-{date:"Dec 13, 2026",title:"First weekly report",text:"The first Weekly Report is out, with Player of the Week. A new report comes every Sunday at 12am ET."}
+{date:"Dec 17, 2026",title:"Trading Up is here!",text:"Trade 10 Epics -> 1 Legendary. Best new way to get Ore, Underwater, Sky Colors!"},
+{date:"Dec 13, 2026",title:"Pigax wins Player of the Week!",text:"He won with 18 pts."}
 ];
 function newsRender(){var l=document.getElementById("nwl");l.innerHTML="";NEWS.forEach(function(n){var d=el("div","nwi");d.appendChild(el("div","nwd",n.date));d.appendChild(el("div","nwt",n.title));d.appendChild(el("p","nwx",n.text));l.appendChild(d)})}
 var lastTab="colors";

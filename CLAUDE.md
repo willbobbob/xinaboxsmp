@@ -36,7 +36,7 @@ My brother's read-only API: https://api.xinabox.net (CORS open, 120 requests/min
 - `ROLES`: name tags. OWNER dark red (xinabox), ADMIN &c red (willbobbob), MOD &5 purple (dancingfire9, jonnyballgame, eli69, roboman00, alvii_), BANNED small gray tag + gray name/head (enferie, obfuscations, occasioned, yzedeka, joshewaa, cienega), ALT small gray tag (crucifix, pvp_dojo, znzc, p_ug, disguisal, vniu, combosses, momz, tuhh). Names lowercase.
 
 ## Site rules
-- Hidden colors: the ids in `HIDE`. Particles in `HIDE_UNTIL_OWNED` (snowfallparticle) stay hidden until someone owns one. "Underwater" is cadaver-only. Items without a date show "Oct 2026".
+- Hidden colors: the ids in `HIDE`. Particles in `HIDE_UNTIL_OWNED` (snowfallparticle) stay hidden until someone owns one. Items without a date show "Oct 2026".
 - Enferie (my alt) is shown on the site, with the Banned tag. weekly.py and announce.py still hide Enferie.
 - Fade: one card; each copy's own pattern is drawn from its % (formula and color strip `FADEBAR` in index.html, matched to xinabox.farlow.fun).
 - Copies: `loadCopies()` reads `/track/<id>` for every tracked name color; owners holding 2+ copies get a small gray "(×N)" after their name (color owner list, owner view, Player Lookup hover), plus "N copies held by M players" under the color. `MULTI_STYLE` = "text" (also "badge"/"stack"). Pattern/Fade colors already list each copy.

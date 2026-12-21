@@ -237,9 +237,9 @@ function ownerView(box,n,list,what,open){box.className="box det on";box.innerHTM
  a.forEach(function(c){itemParts(c,n).forEach(function(t){var b=el("button","pl");b.type="button";b.appendChild(t);b.onclick=function(){open(c)};p.appendChild(b)})});box.appendChild(p);
  var v=el("button","pl","View profile");v.type="button";v.style.marginTop="8px";v.onclick=function(){showPlayer(n)};box.appendChild(v);box.scrollIntoView({block:"nearest"})}
 // how many copies of each tracked color a player holds (from /track/<id>)
-var COPIES={},MULTI_STYLE="badge";
+var COPIES={},MULTI_STYLE="text";
 function nCopies(c,n){var m=c&&COPIES[c[6]];return m?(m[String(n).toLowerCase()]||0):0}
-function multiTag(k){if(k<2)return null;var t=el("span","mx mx-"+MULTI_STYLE,MULTI_STYLE=="text"?"("+k+")":(MULTI_STYLE=="stack"?String(k):"\u00d7"+k));t.title=k+" copies";return t}
+function multiTag(k){if(k<2)return null;var t=el("span","mx mx-"+MULTI_STYLE,MULTI_STYLE=="text"?"\u00d7"+k:(MULTI_STYLE=="stack"?String(k):"\u00d7"+k));t.title=k+" copies";return t}
 function loadCopies(){getJ("/track").then(function(L){var ids=(Array.isArray(L)?L:ents(L)).map(function(t){return t.id});
  return Promise.all(COLORS.filter(function(c){return c[6]&&ids.indexOf(c[6])>-1}).map(function(c){return getJ("/track/"+c[6]+"?from=1&to=500").then(function(t){var m={};((t&&t.copies)||[]).forEach(function(x){if(!x.destroyed&&x.owner){var k=String(x.owner).toLowerCase();m[k]=(m[k]||0)+1}});COPIES[c[6]]=m}).catch(function(){})}))}).catch(function(){})}
 function showOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(det,n,COLORS,"color",show)}

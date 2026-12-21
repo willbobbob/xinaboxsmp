@@ -342,7 +342,7 @@ function trackAdd(cl,ow){var ids=Object.keys(TRACK_ADD).filter(function(id){retu
   cl.push({id:id,category:"name-color",name:x.name,value:x.value,released:x.released,note:x.note,rarity:t.rarity});
   (t.copies||[]).forEach(function(cp){if(!cp.owner)return;var k=cp.owner.toLowerCase(),e=ow.filter(function(o){return String(o.name).toLowerCase()==k})[0];
    if(!e){e={name:cp.owner,owned:{}};ow.push(e)}e.owned=e.owned||{};var a=e.owned["name-color"]=e.owned["name-color"]||[];if(a.indexOf(id)<0)a.push(id)})}).catch(function(){})}))}
-var BLOCK={},ONLY={underwatername:["cadaver"]};
+var BLOCK={},ONLY={};
 var SPECIAL={skyname:"pat:skyname:100",stonename:"pat:stonename:100",orename:"pat:orename:100",fadename:"g:#D99F4E:#D9984F:#D99250:#D78652:#D17157:#CC5C5C:#C35264:#B7526E:#AC5279:#9A5584:#86598F:#715D9A:#685F9E:#6261A0:#5B62A2"};
 var NAMED={dark_aqua:"#00AAAA",black:"#000000",red:"#FF5555",light_purple:"#FF55FF",aqua:"#55FFFF",gray:"#AAAAAA",white:"#FFFFFF",gold:"#FFAA00",yellow:"#FFFF55",green:"#55FF55",blue:"#5555FF"};
 var DATES={"Sky":"Dec 2026","Candy Cane":"Dec 2026","Stone":"Dec 2026","Ore":"Dec 2026","Spruce":"Dec 2026","Underwater":"Nov 2026","Coral":"Nov 2026","Seaweed":"Nov 2026","Clownfish":"Nov 2026","Ink Sac":"Nov 2026","Fade":"Nov 2026","Denim":"Nov 2026","Ultraviolet":"Nov 2026","Midnight":"Nov 2026"};

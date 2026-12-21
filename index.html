@@ -370,10 +370,14 @@ var WEEKLY=[
 ["mining","Blocks Mined",true],
 ["placed","Blocks Placed",true],
 ["fishing","Most Fished",true],
-["deaths","Deaths",true],
+["deaths","Deaths",true,"until:2026-12-20"],
 ["mob_kills","Mob Kills",true],
-["crafted","Items Crafted",true],
+["crafted","Items Crafted",true,"until:2026-12-20"],
 ["walked","Distance Walked",true],
+["elytra","Elytra Flown",true,"from:2026-12-20"],
+["bred","Animals Bred",true,"from:2026-12-20"],
+["enchanted","Items Enchanted",true,"from:2026-12-20"],
+["chests","Chests Opened",true,"from:2026-12-20"],
 ["player_kills","Player Kills",false],
 ["best_catches","Best Catches",false],
 ["new_players","New Players",false],
@@ -387,18 +391,20 @@ var WEEKLY=[
 ["jumps","Jumps",false],
 ];
 // ==============================================================================
+// 4th value (optional): "until:DATE" = only weeks starting before DATE, "from:DATE" = only weeks starting on/after DATE
+function wOn(c,d){if(!c[2])return false;var m=/^(until|from):(.+)$/.exec(c[3]||"");if(!m)return true;var f=String(d.from||"");return m[1]=="until"?f<m[2]:f>=m[2]}
 var MVP_SKIP={mvp:1,new_players:1,deaths:1};
-var WFMT={playtime:fmtMin,total_playtime:fmtMin,afk:fmtMin,diamonds:function(v){return "+"+v.toLocaleString()},walked:function(v){return v.toLocaleString(undefined,{maximumFractionDigits:1})+" km"},mvp:function(v){return v+" pts"},new_players:function(v){return "joined "+new Date(v).toLocaleDateString(undefined,{month:"short",day:"numeric"})}};
+var WFMT={playtime:fmtMin,total_playtime:fmtMin,afk:fmtMin,diamonds:function(v){return "+"+v.toLocaleString()},walked:function(v){return v.toLocaleString(undefined,{maximumFractionDigits:1})+" km"},elytra:function(v){return v.toLocaleString(undefined,{maximumFractionDigits:1})+" km"},mvp:function(v){return v+" pts"},new_players:function(v){return "joined "+new Date(v).toLocaleDateString(undefined,{month:"short",day:"numeric"})}};
 function fmtD(d){var p=String(d).split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:"UTC"})}
 function weekly(){var sub=document.getElementById("wsub"),g=document.getElementById("wgrid");
 fetch(WURL+"?t="+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){g.innerHTML="";
 if(d.status!="ok"){sub.textContent=d.message||"Collecting the first numbers. Check back soon.";return}
 sub.textContent="Week of "+fmtD(d.from)+" to "+fmtD(d.to)+".";
-if(WEEKLY.some(function(c){return c[0]=="mvp"&&c[2]}))sub.appendChild(el("span","mvpk","1st: 5 pts, 2nd: 4, 3rd: 3, 4th: 2, 5th: 1"));
+if(WEEKLY.some(function(c){return c[0]=="mvp"&&wOn(c,d)}))sub.appendChild(el("span","mvpk","1st: 5 pts, 2nd: 4, 3rd: 3, 4th: 2, 5th: 1"));
 // Player of the Week: points only from the boxes shown above (1st = 5 ... 5th = 1); deaths don't give points
-if(d.categories){var pts={};WEEKLY.forEach(function(c){if(!c[2]||MVP_SKIP[c[0]])return;(d.categories[c[0]]||[]).slice(0,5).forEach(function(r,i){pts[r.name]=(pts[r.name]||0)+5-i})});
+if(d.categories){var pts={};WEEKLY.forEach(function(c){if(!wOn(c,d)||MVP_SKIP[c[0]])return;(d.categories[c[0]]||[]).slice(0,5).forEach(function(r,i){pts[r.name]=(pts[r.name]||0)+5-i})});
  d.categories.mvp=Object.keys(pts).map(function(n){return{name:n,value:pts[n]}}).sort(function(x,y){return y.value-x.value||x.name.toLowerCase().localeCompare(y.name.toLowerCase())}).slice(0,5)}
-WEEKLY.forEach(function(c){if(!c[2])return;var a=(d.categories&&d.categories[c[0]]);if(!Array.isArray(a)||!a.length)return;var f=WFMT[c[0]]||function(v){return Number(v).toLocaleString()};
+WEEKLY.forEach(function(c){if(!wOn(c,d))return;var a=(d.categories&&d.categories[c[0]]);if(!Array.isArray(a)||!a.length)return;var f=WFMT[c[0]]||function(v){return Number(v).toLocaleString()};
 var box=el("div","wc lb");box.appendChild(el("h3","",c[1]));
 if(c[0]=="new_players"&&d.categories.new_players_count>a.length)box.appendChild(el("div","none",d.categories.new_players_count+" new players, first "+a.length+" shown"));
 if(!a.length)box.appendChild(el("div","none",c[0]=="new_players"?"No new players this week":"No data yet"));

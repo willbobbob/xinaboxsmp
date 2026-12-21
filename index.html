@@ -238,10 +238,12 @@ function ownerView(box,n,list,what,open){box.className="box det on";box.innerHTM
  var v=el("button","pl","View profile");v.type="button";v.style.marginTop="8px";v.onclick=function(){showPlayer(n)};box.appendChild(v);box.scrollIntoView({block:"nearest"})}
 // how many copies of each tracked color a player holds (from /track/<id>)
 var COPIES={},MULTI_STYLE="text";
+// EDIT HERE: copies the API still lists but that are gone (deleted vouchers): color id -> copy numbers. Willbobbob deleted these Dec 21.
+var COPY_SKIP={sprucename:[53],candycanename:[27],midnightname:[13],festivaloflightsname:[34]};
 function nCopies(c,n){var m=c&&COPIES[c[6]];return m?(m[String(n).toLowerCase()]||0):0}
 function multiTag(k){if(k<2)return null;var t=el("span","mx mx-"+MULTI_STYLE,MULTI_STYLE=="text"?"(\u00d7"+k+")":(MULTI_STYLE=="stack"?String(k):"\u00d7"+k));t.title=k+" copies";return t}
 function loadCopies(){getJ("/track").then(function(L){var ids=(Array.isArray(L)?L:ents(L)).map(function(t){return t.id});
- return Promise.all(COLORS.filter(function(c){return c[6]&&ids.indexOf(c[6])>-1}).map(function(c){return getJ("/track/"+c[6]+"?from=1&to=500").then(function(t){var m={};((t&&t.copies)||[]).forEach(function(x){if(!x.destroyed&&x.owner){var k=String(x.owner).toLowerCase();m[k]=(m[k]||0)+1}});COPIES[c[6]]=m}).catch(function(){})}))}).catch(function(){})}
+ return Promise.all(COLORS.filter(function(c){return c[6]&&ids.indexOf(c[6])>-1}).map(function(c){return getJ("/track/"+c[6]+"?from=1&to=500").then(function(t){var m={};((t&&t.copies)||[]).forEach(function(x){if(!x.destroyed&&x.owner&&(COPY_SKIP[c[6]]||[]).indexOf(x.number)<0){var k=String(x.owner).toLowerCase();m[k]=(m[k]||0)+1}});COPIES[c[6]]=m}).catch(function(){})}))}).catch(function(){})}
 function showOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(det,n,COLORS,"color",show)}
 function showPOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(pdt,n,PARTS,"particle effect",pshow)}
 // rarity text colours shown when you click a colour

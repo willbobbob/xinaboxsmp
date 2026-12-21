@@ -52,10 +52,14 @@ CATS = [
     ("crafted", "craft"),          # items crafted
     ("walked", "walk"),            # km walked
     ("jumps", "jumps"),
+    ("elytra", "fly"),             # km flown with elytra (/stats aviate_one_cm), added Dec 20
+    ("bred", "bred"),              # animals bred (/stats), added Dec 20
+    ("enchanted", "ench"),         # items enchanted (/stats), added Dec 20
+    ("chests", "chest"),           # chests opened (/stats open_chest), added Dec 20
 ]
 # Player of the Week: points for placing in these categories (1st = 5 points ... 5th = 1 point), deaths not counted
 # (the website works this out again from only the boxes it shows; keep these the same)
-MVP_CATS = ["playtime", "diamonds", "mining", "placed", "fishing", "mob_kills", "crafted", "walked"]
+MVP_CATS = ["playtime", "diamonds", "mining", "placed", "fishing", "mob_kills", "walked", "elytra", "bred", "enchanted", "chests"]
 NEW_TOP = 10  # how many new players to list
 # stats already saved under their own short names above
 KNOWN_STATS = {"play_time_minutes", "deaths", "mob_kills", "player_kills", "fish_caught",
@@ -142,15 +146,26 @@ def _load_blocks():
 BLOCKS = _load_blocks()
 
 
-def placed(name):
-    """Blocks placed: Minecraft has no single stat for it, so add up the 'used' stat of every block item."""
-    if not BLOCKS:
-        return None
+def mc_stats(name):
+    """Numbers from Minecraft's own /stats: blocks placed (Minecraft has no single stat for it, so add up the
+    'used' stat of every block item), elytra km, animals bred, items enchanted, chests opened."""
     d = get("/stats/" + urllib.parse.quote(name))
-    used = ((d or {}).get("stats") or {}).get("minecraft:used") if isinstance(d, dict) else None
-    if not isinstance(used, dict):
-        return None
-    return sum(int(v) for k, v in used.items() if k.split(":")[-1] in BLOCKS and num(v) is not None)
+    st = (d or {}).get("stats") if isinstance(d, dict) else None
+    if not isinstance(st, dict):
+        return {}
+    out = {}
+    used = st.get("minecraft:used")
+    if BLOCKS and isinstance(used, dict):
+        out["placed"] = sum(int(v) for k, v in used.items() if k.split(":")[-1] in BLOCKS and num(v) is not None)
+    cu = st.get("minecraft:custom")
+    if isinstance(cu, dict):
+        def c(k):
+            return num(cu.get("minecraft:" + k)) or 0
+        out["fly"] = round(c("aviate_one_cm") / 100000, 2)
+        out["bred"] = c("animals_bred")
+        out["ench"] = c("enchant_item")
+        out["chest"] = c("open_chest")
+    return out
 
 
 def profile(name):
@@ -189,7 +204,7 @@ def profile(name):
         "walk": num(st.get("walked_km")),
         "jumps": num(st.get("jumps")),
     }
-    p["placed"] = placed(d.get("name") or name)
+    p.update(mc_stats(d.get("name") or name))
     # also record any other number stats (e.g. new ones added to the API later), so they can be used later
     extra = {k: v for k, v in st.items() if k not in KNOWN_STATS and num(v) is not None}
     if extra:

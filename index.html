@@ -317,7 +317,10 @@ function apiBans(){var i=0,next=function(){if(i>=BAN_ENDPOINTS.length)return Pro
    var out={uuid:{},name:{}};a.forEach(function(b){if(!b||typeof b!="object")return;var ex=banTime(b.expires!=null?b.expires:b.until!=null?b.until:b.expires_at);if(b.uuid)out.uuid[b.uuid]=ex;if(b.name)out.name[String(b.name).toLowerCase()]=ex});return out}).catch(next)};
  return next()}
 function applyBans(){var all=[],src=null,page=function(f){return getJ("/ids?from="+f+"&to="+(f+499)).then(function(d){var a=ents(d);all=all.concat(a);if(a.length==500)return page(f+500)})};
- apiBans().then(function(b){src=b;return page(1)}).then(function(){var get=function(p){if(!src)return BANS[p.uuid];var e=src.uuid[p.uuid];return e!==undefined?e:src.name[String(p.name).toLowerCase()]};
+ apiBans().then(function(b){src=b;return page(1)}).then(function(){
+  // the API's /ids now says who is banned (banned, banned_until in ms); use that instead of the BANS backup list
+  if(!src&&all.some(function(p){return p&&typeof p.banned=="boolean"})){src={uuid:{},name:{}};all.forEach(function(p){if(p&&p.banned){var v=p.banned_until?new Date(p.banned_until).toISOString():"";if(p.uuid)src.uuid[p.uuid]=v;if(p.name)src.name[String(p.name).toLowerCase()]=v}})}
+  var get=function(p){if(!src)return BANS[p.uuid];var e=src.uuid[p.uuid];return e!==undefined?e:src.name[String(p.name).toLowerCase()]};
   if(src)Object.keys(ROLES).forEach(function(k){if(ROLES[k]==BANNED)delete ROLES[k]});var now=Date.now(),ch=!!src;all.forEach(function(p){var e=p&&p.name?get(p):undefined;if(e===undefined)return;var k=String(p.name).toLowerCase(),r=ROLES[k];
   if(r&&r!=ALT&&r!=BANNED)return;var on=!e||now<Date.parse(e);if(on&&r!=BANNED){ROLES[k]=BANNED;ch=true}else if(!on&&r==BANNED){delete ROLES[k];ch=true}});
   if(ch){try{todayRender()}catch(e){}if(IDS)irender()}}).catch(function(){})}

@@ -552,7 +552,7 @@ function cName(k){return CNAMES[k]||cap(k.replace(/^interact_with_/,"used ").rep
 function cFmt(k){return /_one_cm$/.test(k)?fCm:(/^(play_time|total_world_time|time_since_|sneak_time)/.test(k)?fTicks:(/^damage_/.test(k)?fHearts:fNum))}
 var TIERS=["total","legendary","epic","rare","uncommon","common","junk"];
 var LCATS=[
- ["server","Server",function(){return [["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["dia_day","Daily Diamonds (Net)"],["dia_week","Weekly Diamonds (Net)"],["dia_month","Monthly Diamonds (Net)"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"],["most1","Most #1 Spots"]]
+ ["server","Server",function(){return [["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["dia_day","Daily Diamonds (Net)"],["dia_week","Weekly Diamonds (Net)"],["dia_month","Monthly Diamonds (Net)"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"],["most1","Most #1 Spots"],["banned","Banned Players"]]
    .concat(TIERS.map(function(t){return ["fishing:"+t,"Fishing Finds ("+cap(t)+")"]})).concat(TIERS.map(function(t){return ["mining:"+t,"Mining Finds ("+cap(t)+")"]}))}],
  ["custom","General Stats",function(){return CUSTOM.map(function(k){return [k,cName(k)]}).sort(function(a,b){return a[1].localeCompare(b[1])})}],
  ["mined","Blocks Mined"],["killed","Mobs Killed"],["killed_by","Killed By"],["crafted","Items Crafted"],["used","Items Used"],["picked_up","Items Picked Up"],["dropped","Items Dropped"],["broken","Items Broken (Worn Out)"]];
@@ -605,6 +605,10 @@ function loadBoard(reset){var cat=lcat.value,st=lstat.value,tok=++LTOK;if(reset)
   return LST.fd.then(function(a){show(a.slice(from-1,to).map(function(r,i){return [from+i,r[0],fNum(r[1])+" death"+(r[1]==1?"":"s")+" in "+Math.floor(r[2]/60)+" h"]}),a.length)}).catch(fail)}
  if(cat=="server"&&st=="most1")return leadersJ().then(function(d){var a=d.leaders;show(a.slice(from-1,to).map(function(e,i){return [from+i,e.name,fNum(e.count)+" #1"+(e.count==1?"":"s"),function(b){l1Toggle(b.querySelector(".lv"),b,e)}]}),a.length)}).catch(fail);
  if(cat=="server"&&/^dia_/.test(st))return diaNet(st.slice(4)).then(function(r){show(r.rows.slice(from-1,to).map(function(e,i){return [from+i,e[0],(e[1]>0?"+":"")+fNum(e[1]),function(b){var v=b.querySelector(".lv");if(v)v.classList.add(e[1]>0?"pos":"neg")}]}),r.rows.length);if(tok==LTOK)lsub.textContent+=" "+r.since}).catch(fail);
+ // Banned Players: from /ids (banned, banned_until ms; null = forever). Forever bans first, then temp bans by time left; same order as player IDs inside each group.
+ if(cat=="server"&&st=="banned")return getAll("/ids").then(function(a){var now=Date.now();a=a.filter(function(e){return e&&e.banned&&e.name&&!BLOCK[String(e.name).toLowerCase()]&&!(e.banned_until&&e.banned_until<=now)})
+  .sort(function(x,y){var bx=x.banned_until||Infinity,by=y.banned_until||Infinity;return by-bx||(x.id||0)-(y.id||0)});
+  show(a.slice(from-1,to).map(function(e,i){var v;if(!e.banned_until)v="Forever";else{var m=Math.ceil((e.banned_until-now)/6e4),d=Math.floor(m/1440);v=(d?d+"d "+Math.floor(m%1440/60)+"h":Math.floor(m/60)+"h "+(m%60)+"m")+" left"}return [from+i,e.name,v]}),a.length)}).catch(fail);
  if(cat=="server"&&st=="colors")return local(COLORS);
  if(cat=="server"&&st=="particles")return local(PARTS);
  var path,val;

@@ -85,7 +85,7 @@ h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .os
 .hov:hover .tip.tlong,.hov:focus .tip.tlong{display:block}.tip.tlong{max-height:320px;overflow:auto;background:#000;color:#fff;font-size:14px;min-width:260px}.tip.tlong .tc{display:block;white-space:normal;text-align:left}.tip.tlong .pct{color:#FFAA00}
 .lvc{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}.lvc::after{content:" \25BE";font-size:.8em}.lvc.open::after{content:" \25B4"}.l1l{max-height:360px;overflow:auto;background:#000;color:#fff;border:2px solid #555;padding:6px 10px;margin:4px 0 8px;font-size:14px}.l1r{display:flex;justify-content:space-between;gap:12px;padding:2px 0;border-bottom:1px solid #222}.l1v{color:#FFAA00;white-space:nowrap}
 </style></head><body><main>
-<div class="tbtns"><button class="t" id="news" type="button">News</button><button class="t" id="th" type="button">Theme</button></div>
+<div class="tbtns"><button class="t" type="button" id="lnk" title="Copy a link to this page">Link</button><button class="t" id="news" type="button">News</button><button class="t" id="th" type="button">Theme</button></div>
 <h1>xinabox SMP <span class="onl hov" id="onl" tabindex="0"><span class="dot"></span><span id="onc">...</span><span class="tip" id="onp"></span></span><span class="ost hov" id="ost" tabindex="0">stats<span class="tip" id="ostp"></span></span></h1>
 
 <nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="lead" role="tab">Leaderboards</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button><button class="tb" type="button" data-t="ids" role="tab">Player IDs</button><button class="tb" type="button" data-t="tier" role="tab">Tier List</button><button class="tb" type="button" data-t="wheel" role="tab">Wheel</button></nav>
@@ -137,6 +137,7 @@ h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .os
 <div id="ilist" class="ilist"></div></section></div>
 </main>
 <script>
+var HASH0=location.hash;
 // ===== EDIT HERE: [name, color, series, date issued, number issued, players] =====
 // color: "#HEX" | "g:#A:#B:#C" gradient | "split:#A:#B" | "alt:#A:#B" | "rainbow"; add " italic" at the end for italic
 var COLORS=[
@@ -249,14 +250,25 @@ function showOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(det,n,C
 function showPOwner(n){if(BLOCK[String(n).toLowerCase()])return;ownerView(pdt,n,PARTS,"particle effect",pshow)}
 // rarity text colours shown when you click a colour
 var RCOL={legendary:"#F0A020",epic:"#B44CF0",rare:"#4A7EE8",uncommon:"#44E044",common:"#FFFFFF",junk:"#AAAAAA"};
-// Shareable links: #c=<color id>&p=<pattern #> opens that color (and pattern) when the page loads. "Copy link" copies the current one.
-function linkSet(id,pn){var h=id?"#c="+encodeURIComponent(id)+(pn?"&p="+pn:""):"";try{history.replaceState(null,"",location.pathname+location.search+h)}catch(e){}}
+// Shareable links. The address always shows where you are, so it can be sent to someone:
+// #c=<color id>&p=<pattern> (name color), #parts&c=<particle id>, #lead&cat=<type>&s=<stat>, #lookup&p=<player>, #weekly, #ids, #tier, #news.
+// openLink() opens it when the page loads; "Copy link" buttons copy it.
+function hashSet(h){try{history.replaceState(null,"",location.pathname+location.search+(h?"#"+h:""))}catch(e){}}
+function linkSet(id,pn){hashSet(id?"c="+encodeURIComponent(id)+(pn?"&p="+pn:""):"")}
+function hashGet(h){var o={};String(h||"").replace(/^#/,"").split("&").forEach(function(kv,i){if(!kv)return;var j=kv.indexOf("=");if(j<0){if(!i)o.t=kv;return}try{o[kv.slice(0,j)]=decodeURIComponent(kv.slice(j+1))}catch(e){}});return o}
 function copyBtn(){var b=el("button","pl cpl","Copy link");b.type="button";b.onclick=function(){var url=location.href,ok=function(){b.textContent="Link copied!";setTimeout(function(){b.textContent="Copy link"},1500)};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(ok,function(){prompt("Copy this link:",url)});else prompt("Copy this link:",url)};return b}
-var LINKED=false;
-function openLink(){if(LINKED)return;var m=location.hash.match(/[#&]c=([^&]+)(?:&p=(\d+))?/);if(!m)return;var id=decodeURIComponent(m[1]),c=COLORS.filter(function(r){return r[6]==id})[0];if(!c)return;LINKED=true;
- var t0=Date.now(),go=function(){if((isPat(c)&&!PATC[id]||isFade(c)&&!FADES)&&Date.now()-t0<5000)return setTimeout(go,200);
-  tab("colors");show(c);if(m[2]&&isPat(c)){var i=document.getElementById("pexn");if(i){i.value=m[2];i.oninput()}}setTimeout(function(){det.scrollIntoView({block:"start"})},50)};go()}
+var LINKED=false,LPEND=null;
+function waitFor(f,go){var t0=Date.now(),k=function(){if(!f()&&Date.now()-t0<8000)return setTimeout(k,200);go()};k()}
+function openLink(){if(LINKED)return;var o=hashGet(HASH0),t=o.t||(o.c?"colors":"");if(!t)return;
+ if(t=="colors"){if(!o.c){LINKED=true;return}var c=COLORS.filter(function(r){return r[6]==o.c})[0];if(!c)return;LINKED=true;
+  waitFor(function(){return !(isPat(c)&&!PATC[o.c]||isFade(c)&&!FADES)},function(){tab("colors");show(c);if(o.p&&isPat(c)){var i=document.getElementById("pexn");if(i){i.value=o.p;i.oninput()}}setTimeout(function(){det.scrollIntoView({block:"start"})},50)});return}
+ LINKED=true;
+ if(t=="parts"){var tb=document.querySelector('.tb[data-t="parts"]');if(tb)tb.click();if(o.c)waitFor(function(){return PLOADED},function(){var c=PARTS.filter(function(r){return r[6]==o.c})[0];if(c){pshow(c);setTimeout(function(){pdt.scrollIntoView({block:"start"})},50)}});return}
+ if(t=="lead"){LINIT=true;if(o.cat&&[].some.call(lcat.options,function(x){return x.value==o.cat}))lcat.value=o.cat;LPEND=o.s||null;tab("lead");fillStats();return}
+ if(t=="lookup"&&o.p)return showPlayer(o.p);
+ if(t=="news"){var nb=document.getElementById("news");if(nb)nb.click();return}
+ var b=document.querySelector('.tb[data-t="'+t+'"]');if(b&&b.style.display!="none")b.click()}
 function show(c){det.className="box det on";det.innerHTML="";linkSet(c[6]);
  var h=el("h2");paint(h,c[0],c.P);det.appendChild(h);
  var sub=el("div","none");if(c.rarity){var rr=el("span","rar",c.rarity.charAt(0).toUpperCase()+c.rarity.slice(1));rr.style.color=RCOL[c.rarity]||"#fff";sub.appendChild(rr);sub.appendChild(document.createTextNode(" - "))}
@@ -285,7 +297,7 @@ function topOwners(list){var m={},b=0;list.forEach(function(c){c[5].forEach(func
 function trophies(n){var k=String(n).toLowerCase(),t=[];if(COLORS.length&&topOwners(COLORS)[k])t.push("Most Name Colors");if(PLOADED&&topOwners(PARTS)[k])t.push("Most Particle Effects");var lc=owns(COLORS,n).filter(function(c){return c.rarity=="legendary"}).length;if(lc)t.push({x:lc+" Legendary Color"+(lc==1?"":"s")});return t}
 // diamond tag: top 10 of /dia (refetched at most every 5 minutes)
 var DIAT=null,DIAW=0;function diaTop(){if(!DIAT||Date.now()-DIAW>300000){DIAW=Date.now();DIAT=getJ("/dia?from=1&to=10").then(function(d){return ents(d).slice(0,10)}).catch(function(e){DIAT=null;throw e})}return DIAT}
-function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");
+function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");hashSet("lookup&p="+encodeURIComponent(nm));
  getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";var hd=el("div","phd"),fc=document.createElement("img"),pn=d.name||nm;fc.className="face";fc.alt=pn+"'s head";fc.width=43;fc.height=43;
   fc.src=headURL(pn,64);fc.onerror=function(){fc.onerror=null;fc.src="https://mc-heads.net/avatar/MHF_Steve/64"};
   hd.appendChild(fc);hd.appendChild(el("h2","",pn));roleTag(hd,pn);pdet.appendChild(hd);
@@ -451,7 +463,7 @@ var NEWS=[
 function nwHead(n){var w=el("span","nwh"),i=el("img");i.alt="";i.width=16;i.height=16;i.src=headURL(n,16);i.onerror=function(){i.onerror=null;i.src=headURL("",16)};w.appendChild(i);w.appendChild(document.createTextNode(n));return w}
 function newsRender(){var l=document.getElementById("nwl");l.innerHTML="";NEWS.forEach(function(n){var d=el("div","nwi");d.appendChild(el("div","nwd",n.date));var tt=el("div","nwt");if(n.tag){tt.appendChild(el("span","nwb",n.tag));tt.appendChild(document.createTextNode(" "))}tt.appendChild(document.createTextNode(n.title));d.appendChild(tt);if(n.lines)n.lines.forEach(function(ln){var q=el("p","nwx");ln.forEach(function(pt){if(typeof pt=="string")q.appendChild(document.createTextNode(pt));else if(pt.h)q.appendChild(nwHead(pt.h));else{var sp=el("span","nwn");paint(sp,pt.n,parse(pt.c));q.appendChild(sp)}});d.appendChild(q)});if(n.text==null)return l.appendChild(d);var x=el("p","nwx");if(n.head)x.appendChild(nwHead(n.head));x.appendChild(document.createTextNode(n.text));if(n.link){var a=el("a","nwk",n.link[0]);a.href="#";a.onclick=function(e){e.preventDefault();tab(n.link[1]);scrollTo(0,0)};x.appendChild(document.createTextNode(" "));x.appendChild(a)}d.appendChild(x);l.appendChild(d)})}
 var lastTab="colors";
-function tab(n){if(n!="news")lastTab=n;if(n!="colors"&&/[#&]c=/.test(location.hash))linkSet("");var nb=document.getElementById("news");if(nb)nb.className="t"+(n=="news"?" on":"");document.querySelectorAll(".tb").forEach(function(b){b.className="tb"+(b.getAttribute("data-t")==n?" on":"")});document.querySelectorAll(".tp").forEach(function(x){x.className="tp"+(x.id=="p-"+n?" on":"")})}
+function tab(n){if(n!="news")lastTab=n;hashSet(n=="colors"?"":n);var nb=document.getElementById("news");if(nb)nb.className="t"+(n=="news"?" on":"");document.querySelectorAll(".tb").forEach(function(b){b.className="tb"+(b.getAttribute("data-t")==n?" on":"")});document.querySelectorAll(".tp").forEach(function(x){x.className="tp"+(x.id=="p-"+n?" on":"")})}
 document.querySelectorAll(".tb").forEach(function(b){b.onclick=function(){tab(b.getAttribute("data-t"))}});
 function getJ(path){return fetch(API+path,{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
 var PARTS=[],PLOADED=false;
@@ -469,7 +481,7 @@ function pcard(c){var b=el("button","card");b.type="button";var f=colAt(c.P,0,2)
  b.appendChild(el("div","h",c.note||"Particle effect"));b.appendChild(el("div","h",dt(c)));
  b.appendChild(el("div","h",c[5].length+" player"+(c[5].length==1?"":"s")));
  b.onclick=function(){pshow(c);pdt.scrollIntoView({block:"nearest"})};return b}
-function pshow(c){pdt.className="box det on";pdt.innerHTML="";
+function pshow(c){pdt.className="box det on";pdt.innerHTML="";if(c[6])hashSet("parts&c="+encodeURIComponent(c[6]));
  var h=el("h2");paint(h,c[0],c.P);pdt.appendChild(h);
  var sub=el("div","none");if(c.rarity){var rr=el("span","rar",c.rarity);rr.style.color=RCOL[c.rarity.toLowerCase()]||"#fff";sub.appendChild(rr);sub.appendChild(document.createTextNode(" - "))}
  sub.appendChild(document.createTextNode([c.note,dt(c)].filter(Boolean).join(" - ")));pdt.appendChild(sub);
@@ -576,7 +588,7 @@ function fillStats(){var c=LCATS.filter(function(x){return x[0]==lcat.value})[0]
 function filterStats(load){var t=lfil.value.trim().toLowerCase(),keep=lstat.value;lstat.innerHTML="";var n=0;
  (LST.all||[]).forEach(function(s){if(t&&s[1].toLowerCase().indexOf(t)<0)return;var o=document.createElement("option");o.value=s[0];o.textContent=s[1];lstat.appendChild(o);n++});
  if(!n){var o=document.createElement("option");o.textContent="No stats match";o.value="";lstat.appendChild(o)}
- if(keep&&[].some.call(lstat.options,function(o){return o.value==keep}))lstat.value=keep;
+ if(LPEND&&[].some.call(lstat.options,function(o){return o.value==LPEND})){lstat.value=LPEND;LPEND=null;load=true}else if(keep&&[].some.call(lstat.options,function(o){return o.value==keep}))lstat.value=keep;
  if(load||lstat.value!=keep)loadBoard(true)}
 // Daily / Weekly / Monthly Diamonds (Net): live /dia minus everyone's total at 12am ET on the day, Sunday or 1st of the month
 // (dia.json on the online-log branch, written by scripts/online.py). Only players whose total changed are listed.
@@ -599,7 +611,7 @@ var PTALL=null;function playtimeAll(){if(PTALL)return PTALL;PTALL=Promise.all([g
 function lrow(rank,name,val){var b=el("button","ir");b.type="button";b.appendChild(el("span","gold","#"+rank));
  var im=document.createElement("img");im.loading="lazy";im.alt="";im.width=32;im.height=32;im.src=headURL(name,32);im.onerror=function(){im.onerror=null;im.src=headURL("",32)};b.appendChild(im);
  var nm=el("span","inm");nm.appendChild(el("span","",name));roleTag(nm,name);b.appendChild(nm);b.appendChild(el("span","lv",val));b.onclick=function(){showPlayer(name)};return b}
-function loadBoard(reset){var cat=lcat.value,st=lstat.value,tok=++LTOK;if(reset){LST.from=1;llist.innerHTML=""}lmore.style.display="none";if(!st){lsub.textContent="";return}
+function loadBoard(reset){var cat=lcat.value,st=lstat.value,tok=++LTOK;if(st&&document.getElementById("p-lead").className.indexOf("on")>=0)hashSet("lead&cat="+encodeURIComponent(cat)+"&s="+encodeURIComponent(st));if(reset){LST.from=1;llist.innerHTML=""}lmore.style.display="none";if(!st){lsub.textContent="";return}
  var label=lstat.options[lstat.selectedIndex].textContent,from=LST.from,to=from+99;lsub.textContent="Loading...";
  var show=function(rows,total){if(tok!=LTOK)return;rows.forEach(function(r){var b=lrow(r[0],r[1],r[2]);if(r[3])r[3](b);llist.appendChild(b)});
   var shown=llist.children.length;lsub.textContent=label+": "+(total?total.toLocaleString()+" players":shown+" players")+".";if(!shown)llist.appendChild(el("p","none","No one has this stat yet."));
@@ -765,5 +777,8 @@ document.querySelector('.tb[data-t="wheel"]').addEventListener("click",function(
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(WH.items.length)wDraw()});
 q.oninput=render;try{var su=localStorage.getItem("previewName");if(su!=null)u.value=su}catch(e){}
 u.oninput=function(){try{localStorage.setItem("previewName",u.value)}catch(e){}preview()};render();preview();board();rare();fillNames();weekly();prender();pboard();onlineCheck();setInterval(onlineCheck,60000);todayLoad();setInterval(todayLoad,120000);applyBans();loadLive();setInterval(loadLive,300000);
+document.getElementById("lnk").onclick=function(){var b=this,url=location.href,ok=function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Link"},1500)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(ok,function(){prompt("Copy this link:",url)});else prompt("Copy this link:",url)};
 document.getElementById("news").onclick=function(){if(this.className.indexOf("on")>=0)return tab(lastTab);newsRender();tab("news")};var th=document.getElementById("th");th.onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")?d.getAttribute("data-theme")=="dark":!matchMedia("(prefers-color-scheme: light)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
+// open a shared link (name colors wait for live data in loadLive)
+if(HASH0&&hashGet(HASH0).t&&hashGet(HASH0).t!="colors")setTimeout(openLink,0);
 </script></body></html>

@@ -105,7 +105,7 @@ h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .os
 .trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph.myth{background:#B266FF}
 .troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
 .rar{text-shadow:.125em .125em 0 #0008}
-.trw:empty{display:none}.troph.dia{background:#4AEDD9}.troph.pt{background:#7CE07C}
+.trw:empty{display:none}.troph.dia{background:#4AEDD9}.troph.ls{background:#FF8A3D}.troph.pt{background:#7CE07C}
 .tlop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:14px}.tlop>div{flex:1 1 220px}.tchk{display:flex;align-items:center;gap:6px;margin:0 0 10px;cursor:pointer}.tchk input{width:auto;margin:0}#treset,#tcn{margin:0 0 6px}.tbox{position:relative}.tmodes{position:absolute;top:6px;right:8px;display:flex;gap:10px}.tmode{margin:0;font-size:9px;line-height:1.2;padding:1px 4px;background:transparent;border:0;color:var(--mute);opacity:.45}.tmode:hover,.tmode:focus{opacity:1}.pm .cmo{display:none!important}.om .tchk{display:none!important}.tit .opn{font-size:.7em;color:var(--mute);margin-left:4px}.pm .tlop{justify-content:flex-end}.tph{display:inline-flex;align-items:center;gap:6px;font-size:16px}.tph img{width:20px;height:20px;image-rendering:pixelated}#tcn[aria-pressed=true]{border-color:#FFAA00}
 .trow{display:flex;border:2px solid #000;margin-bottom:-2px;background:var(--chat)}.tlab{flex:none;width:64px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#000;border-right:2px solid #000}
 .tzone{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:6px;min-height:54px}.tpool{background:var(--chat);border:2px solid #000}
@@ -351,6 +351,7 @@ function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.
   var tr=trophies(pn),tw=el("div","trw");tr.forEach(function(x){tw.appendChild(el("span","troph"+(x.c?" "+x.c:""),x.x||"\u{1F3C6} "+x))});pdet.appendChild(tw);
   diaTop().then(function(a){var k=String(pn).toLowerCase();a.forEach(function(e,i){if(String(e.name).toLowerCase()==k)tw.appendChild(el("span","troph dia","\u{1F48E} #"+(e.rank||i+1)+" Diamonds"))})}).catch(function(){});
   // playtime tag: top 10 of the same list as the "Total playtime (Rank #N)" row
+  streaksJ().then(function(a){var k=String(pn).toLowerCase();a.forEach(function(e){if(e.name.toLowerCase()==k&&e.now>=2){var s=el("span","troph ls","\u{1F525} "+e.now+" Day Login Streak");s.title="Best: "+e.best+" days";tw.appendChild(s)}})}).catch(function(){});
   playtimeAll().then(function(a){var k=String(pn).toLowerCase();a.slice(0,10).forEach(function(e,i){if(String(e.name).toLowerCase()==k)tw.appendChild(el("span","troph pt","\u23F1 #"+(i+1)+" Playtime"))})}).catch(function(){});
   var tm=d.playtime&&typeof d.playtime.total_minutes=="number"?d.playtime.total_minutes:null;
   var rows=[["Player ID",pid(d)],["First joined",fmtDate(d.first_joined)],["Total playtime",tm==null?"Unknown":hm(tm)],["Colors owned",String(owns(COLORS,d.name||nm).length)],["Particle effects owned",PLOADED?String(owns(PARTS,d.name||nm).length):"Unknown"]];
@@ -621,7 +622,7 @@ function cName(k){return CNAMES[k]||cap(k.replace(/^interact_with_/,"used ").rep
 function cFmt(k){return /_one_cm$/.test(k)?fCm:(/^(play_time|total_world_time|time_since_|sneak_time)/.test(k)?fTicks:(/^damage_/.test(k)?fHearts:fNum))}
 var TIERS=["total","legendary","epic","rare","uncommon","common","junk"];
 var LCATS=[
- ["server","Server",function(){return [["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["dia_day","Daily Diamonds (Net)"],["dia_week","Weekly Diamonds (Net)"],["dia_month","Monthly Diamonds (Net)"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"],["most1","Most #1 Spots"],["banned","Banned Players"]]
+ ["server","Server",function(){return [["playtime_total","Playtime"],["playtime_afk","AFK Time"],["dia","Diamonds"],["dia_day","Daily Diamonds (Net)"],["dia_week","Weekly Diamonds (Net)"],["dia_month","Monthly Diamonds (Net)"],["colors","Name Colors Owned"],["particles","Particle Effects Owned"],["most1","Most #1 Spots"],["streak","Login Streaks"],["banned","Banned Players"]]
    .concat(TIERS.map(function(t){return ["fishing:"+t,"Fishing Finds ("+cap(t)+")"]})).concat(TIERS.map(function(t){return ["mining:"+t,"Mining Finds ("+cap(t)+")"]}))}],
  ["custom","General Stats",function(){return CUSTOM.map(function(k){return [k,cName(k)]}).sort(function(a,b){return a[1].localeCompare(b[1])})}],
  ["mined","Blocks Mined"],["killed","Mobs Killed"],["killed_by","Killed By"],["crafted","Items Crafted"],["used","Items Used"],["picked_up","Items Picked Up"],["dropped","Items Dropped"],["broken","Items Broken (Worn Out)"]];
@@ -675,6 +676,7 @@ function loadBoard(reset){var cat=lcat.value,st=lstat.value,tok=++LTOK;if(st&&do
  if(cat=="server"&&st=="most1")return leadersJ().then(function(d){var a=d.leaders;show(a.slice(from-1,to).map(function(e,i){return [from+i,e.name,fNum(e.count)+" #1"+(e.count==1?"":"s"),function(b){l1Toggle(b.querySelector(".lv"),b,e)}]}),a.length)}).catch(fail);
  if(cat=="server"&&/^dia_/.test(st))return diaNet(st.slice(4)).then(function(r){show(r.rows.slice(from-1,to).map(function(e,i){return [from+i,e[0],(e[1]>0?"+":"")+fNum(e[1]),function(b){var v=b.querySelector(".lv");if(v)v.classList.add(e[1]>0?"pos":"neg")}]}),r.rows.length);if(tok==LTOK)lsub.textContent+=" "+r.since}).catch(fail);
  // Banned Players: from /ids (banned, banned_until ms; null = forever). Forever bans first, then temp bans by time left; same order as player IDs inside each group.
+ if(cat=="server"&&st=="streak")return streaksJ().then(function(a){a=a.filter(function(e){return e.now>0&&hlOk(e)});show(a.slice(from-1,to).map(function(e,i){return [from+i,e.name,e.now+" day"+(e.now==1?"":"s"),function(b){b.title="Best streak: "+e.best+" day"+(e.best==1?"":"s")+" \u00b7 since "+e.start}]}),a.length)}).catch(fail);
  if(cat=="server"&&st=="banned")return getAll("/ids").then(function(a){var now=Date.now();a=a.filter(function(e){return e&&e.banned&&e.name&&!BLOCK[String(e.name).toLowerCase()]&&!(e.banned_until&&e.banned_until<=now)})
   .sort(function(x,y){var bx=x.banned_until||Infinity,by=y.banned_until||Infinity;return by-bx||(x.id||0)-(y.id||0)});
   show(a.slice(from-1,to).map(function(e,i){var v;if(!e.banned_until)v="Forever";else{var m=Math.ceil((e.banned_until-now)/6e4),d=Math.floor(m/1440);v=(d?d+"d "+Math.floor(m%1440/60)+"h":Math.floor(m/60)+"h "+(m%60)+"m")+" left"}return [from+i,e.name,v]}),a.length)}).catch(fail);
@@ -723,6 +725,13 @@ function tzones(list,idOf,item,tiers){tiersBox.innerHTML="";tpool.innerHTML="";v
   (tiers[t[0]]||[]).forEach(function(id){if(byId[id]&&!used[id]){used[id]=1;z.appendChild(item(byId[id]))}});row.appendChild(z);tiersBox.appendChild(row)});
  list.forEach(function(c){if(!used[idOf(c)])tpool.appendChild(item(c))})}
 // Most #1s: leaders.json is made once a day by scripts/leaders.py (every vanilla stat leaderboard)
+// Login streaks: streaks.json on the online-log branch (scripts/online.py). A streak is still going if the player was seen
+// today or yesterday (ET), or every day since was checker downtime ("forgive", or days after the file stopped updating).
+var STREAK_URL="https://raw.githubusercontent.com/willbobbob/xinaboxsmp/online-log/streaks.json",STRK=null,STRKW=0;
+function streaksJ(){if(!STRK||Date.now()-STRKW>300000){STRKW=Date.now();STRK=fetch(STREAK_URL+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){
+ var t=etDate(),y=dgAdd(t,-1),fg={};(j.forgive||[]).forEach(function(d){fg[d]=1});
+ return Object.keys(j.players||{}).map(function(k){var p=j.players[k],alive=p.last>=y;if(!alive){alive=true;for(var d=dgAdd(p.last,1);d<=y;d=dgAdd(d,1))if(!fg[d]&&!(j.today&&d>j.today)){alive=false;break}}
+  return {name:p.name,now:alive?p.cur:0,cur:p.cur,best:p.best,start:p.start,last:p.last}}).sort(function(a,b){return b.now-a.now||b.best-a.best||(a.name.toLowerCase()<b.name.toLowerCase()?-1:1)})}).catch(function(e){STRK=null;throw e})}return STRK}
 var LDJ=null;function leadersJ(){if(!LDJ)LDJ=fetch("leaders.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).catch(function(e){LDJ=null;throw e});return LDJ}
 var LCAT={mined:"Mined",used:"Used",crafted:"Crafted",broken:"Broken",picked_up:"Picked up",dropped:"Dropped",killed:"Killed",killed_by:"Killed by",custom:""};
 function statName(c,st){var t=String(st).replace(/_/g," ").replace(/\b\w/g,function(x){return x.toUpperCase()});var l=LCAT[c]!=null?LCAT[c]:c;return l?l+": "+t:t}

@@ -880,6 +880,8 @@ document.getElementById("acct").onclick=function(){if(ACCT){if(confirm("Log out 
 // ===== Games: Higher or Lower. Players + stats from the latest daily snapshot (data/snap-DATE.json, written by weekly.py).
 // 1 point per right guess. Points (total over all games), best streak and games played save to your account (acctData().hl = {pts, best, games}) when logged in, else in this browser (localStorage "hl"). Top Streaks ranks accounts by best streak.
 var HL_MIN_PLAY=600; // EDIT HERE: only players with this many minutes (10 h) of active playtime are used
+var HL_BOOST_PLAY=3000,HL_BOOST=1.15; // EDIT HERE: players with 3000+ min (50 h) are picked 15% more often
+function hlRand(pool){var w=function(p){return (p.play||0)>=HL_BOOST_PLAY?HL_BOOST:1},t=0;pool.forEach(function(p){t+=w(p)});var r=Math.random()*t;for(var i=0;i<pool.length;i++){r-=w(pool[i]);if(r<0)return pool[i]}return pool[pool.length-1]}
 var HL_STATS=[["play","Playtime",function(v){return Math.round(v/60)},function(v){return v.toLocaleString()+" h"}],["dia","Diamonds"],["mined","Blocks Mined"],["placed","Blocks Placed"],
  ["mobs","Mob Kills"],["deaths","Deaths"],["fish","Fish Caught"],["jumps","Jumps"],["walk","Distance Walked",Math.round,function(v){return v.toLocaleString()+" km"}],
  ["fly","Elytra Flown",Math.round,function(v){return v.toLocaleString()+" km"}],["craft","Items Crafted"],["chest","Chests Opened"],["colors","Name Colors Owned"]];
@@ -892,7 +894,7 @@ function hlLoad(){var d=new Date(),tries=[];for(var i=0;i<6;i++){tries.push(new 
  return go(0).then(function(j){HL.pool=Object.keys(j.players).map(function(k){return j.players[k]}).filter(function(p){return p.name&&(p.play||0)>=HL_MIN_PLAY})})}
 function hlOk(p){var r=ROLES[String(p.name).toLowerCase()];return r!=BANNED&&r!=ALT}
 function hlPick(a){var stats=HL_STATS.filter(function(s){return s[0]!="colors"||COLORS.length}),pool=HL.pool.filter(hlOk);
- for(var t=0;t<200;t++){var s=stats[Math.floor(Math.random()*stats.length)],b=pool[Math.floor(Math.random()*pool.length)];if(!a||b.name==a.name)continue;if(s==HL.stat&&Math.random()<.6)continue;
+ for(var t=0;t<200;t++){var s=stats[Math.floor(Math.random()*stats.length)],b=hlRand(pool);if(!a||b.name==a.name)continue;if(s==HL.stat&&Math.random()<.6)continue;
   var va=hlVal(a,s),vb=hlVal(b,s);if(va!=vb&&(va>0||vb>0))return {b:b,s:s}}
  return {b:pool[0],s:stats[0]}}
 function hlCard(p,s,shown){var c=el("div","hlc"),im=document.createElement("img");im.alt="";im.src=headURL(p.name,64);im.onerror=function(){im.onerror=null;im.src=headURL("",64)};c.appendChild(im);
@@ -909,7 +911,7 @@ function hlOver(){HL.over=true;var st=HL.st,nb=st>HL.best;HL.games++;HL.pts+=st;
  var g=document.getElementById("hlgame"),o=el("div","hlover");o.appendChild(el("div","","Game over!"));o.appendChild(el("div","big","Streak: "+st));
  o.appendChild(el("div","none",HL.b.name+" has "+hlFmt(hlVal(HL.b,HL.stat),HL.stat)+" "+HL.stat[1].toLowerCase().replace(/^(playtime|distance walked|elytra flown)$/,function(x){return {playtime:"of playtime","distance walked":"walked","elytra flown":"flown with elytra"}[x]})+"."));
  if(nb&&st>0)o.appendChild(el("div","gold","New best!"));var b=el("button","pl","Play again");b.type="button";b.style.marginTop="10px";b.onclick=hlStart;o.appendChild(b);g.appendChild(o);b.focus()}
-function hlStart(){if(!HL.pool||HL.pool.length<3)return;HL.st=0;HL.over=false;hlScore();var pool=HL.pool.filter(hlOk);HL.stat=null;HL.a=pool[Math.floor(Math.random()*pool.length)];var n=hlPick(HL.a);HL.b=n.b;HL.stat=n.s;
+function hlStart(){if(!HL.pool||HL.pool.length<3)return;HL.st=0;HL.over=false;hlScore();var pool=HL.pool.filter(hlOk);HL.stat=null;HL.a=hlRand(pool);var n=hlPick(HL.a);HL.b=n.b;HL.stat=n.s;
  document.getElementById("hlsave").textContent=ACCT?"":"Log in to save your best streak to your account and get on Top Streaks.";hlRound()}
 function hlBest(){var l=hlLocal();HL.best=l.best||0;HL.games=l.games||0;HL.pts=l.pts||0;hlScore();if(ACCT)acctData().then(function(d){var o=(d&&d.hl)||{};HL.best=o.best||0;HL.games=o.games||0;HL.pts=o.pts||0;hlScore()}).catch(function(){})}
 function hlTop(){var box=document.getElementById("hltop");if(!SB_URL||!SB_KEY){box.closest("section").style.display="none";return}

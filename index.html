@@ -72,6 +72,11 @@ select{font:inherit;width:100%;padding:10px;background:#000;color:#fff;border:3p
 .amod h2{margin-top:0}.amod label{display:block;margin:10px 0 4px}.amod input{width:100%;box-sizing:border-box}.amod .arow{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
 .amod .apwr{position:relative}.amod .apwr input{padding-right:64px}.amod .aeye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mute);font:inherit;font-size:.85em;cursor:pointer;padding:4px}.amod .aeye:hover{color:#FFFF55}
 .amod .aerr{color:#FF5555;min-height:1.2em;margin-top:8px;font-size:.9em}.amod .asw{background:none;border:0;color:#FFFF55;text-decoration:underline;cursor:pointer;font:inherit;padding:0}.amod .ax{float:right;background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;font-size:1.2em}
+.gsw{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.gsw .pl{font-size:1em;padding:6px 12px}.gsw .pl.on{outline:2px solid #FFAA00;outline-offset:-2px}
+.gcname{background:#000;border:2px solid var(--edge);padding:26px 10px;text-align:center;font-size:2.4em;margin-bottom:14px;word-break:break-all;min-height:1.3em}
+.gcopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gcopts button{font:inherit;font-size:1.05em;padding:12px 8px;background:var(--chat);color:var(--txt);border:2px solid #000;cursor:pointer}.gcopts button:hover:not(:disabled){filter:brightness(1.3)}
+.gcopts button.ok{background:#2f8f2f;color:#fff}.gcopts button.bad{background:#a83232;color:#fff}.gcopts button:disabled{cursor:default}.gcans{display:inline-block;background:#000;padding:2px 8px;margin-left:4px}
+@media(max-width:560px){.gcname{font-size:1.7em;padding:18px 6px}.gcopts{grid-template-columns:1fr}}
 .hlwrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}.hlhow{margin-top:-6px}
 .hlsc{display:flex;gap:24px;font-size:1.1em;margin:10px 0 14px}.hlsc b{color:#FFFF55}
 .hlcards{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
@@ -147,9 +152,11 @@ h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .os
 <div class="tp" id="p-rivals"><section class="box"><h2 class="gold">Compare Players</h2>
 <div class="rvin"><input id="rva" list="pn" placeholder="First player" autocomplete="off" aria-label="First player"><span class="rvvs">vs</span><input id="rvb" list="pn" placeholder="Second player" autocomplete="off" aria-label="Second player"><button class="pl" id="rvgo" type="button">Compare</button></div>
 <div id="rvout"></div></section></div>
-<div class="tp" id="p-games"><div class="hlwrap"><section class="box"><h2 class="gold">Higher or Lower</h2><p class="none hlhow">Does the second player have a higher or lower stat?</p>
+<div class="tp" id="p-games"><div class="gsw"><button class="pl on" type="button" data-g="hl">Higher or Lower</button><button class="pl" type="button" data-g="gc">Guess the Color</button></div><div class="hlwrap"><div><section class="box" id="g-hl"><h2 class="gold">Higher or Lower</h2><p class="none hlhow">Does the second player have a higher or lower stat?</p>
 <div class="hlsc"><span>Streak: <b id="hlst">0</b></span><span>Best: <b id="hlbest">0</b></span><span>Points: <b id="hlpts">0</b></span></div><div id="hlgame"><p class="none">Loading players...</p></div><p class="none hlsave" id="hlsave"></p></section>
-<section class="box hltop"><h2 class="gold">Top Streaks</h2><p class="none">Best Higher or Lower streaks (logged-in players)</p><div id="hltop"><p class="none">Loading...</p></div></section></div></div>
+<section class="box" id="g-gc" style="display:none"><h2 class="gold">Guess the Color</h2><p class="none hlhow">Which name color is this?</p>
+<div class="hlsc"><span>Streak: <b id="gcst">0</b></span><span>Best: <b id="gcbest">0</b></span><span>Points: <b id="gcpts">0</b></span></div><div id="gcgame"><p class="none">Loading colors...</p></div><p class="none hlsave" id="gcsave"></p></section></div>
+<section class="box hltop"><h2 class="gold">Top Streaks</h2><p class="none" id="hltopsub">Best Higher or Lower streaks (logged-in players)</p><div id="hltop"><p class="none">Loading...</p></div></section></div></div>
 <div class="tp" id="p-tier"><section class="box tbox"><div class="tmodes"><button class="pl tmode" id="tore" type="button">Ore pattern tier list</button><button class="pl tmode" id="tmode" type="button">Player tier list</button></div><h2 class="gold" id="ttl">Name Color Tier List</h2>
 <p class="sub" style="margin-bottom:12px">Click and drag or click name then tier</p>
 <div class="tlop"><div class="cmo"><label for="tun">Username</label><input id="tun" list="pn" maxlength="16" autocomplete="off" placeholder="Steve"></div>
@@ -298,6 +305,7 @@ function openLink(){if(LINKED)return;var o=hashGet(HASH0),t=o.t||(o.c?"colors":"
  if(t=="lookup"&&o.p){tab("lookup");return waitFor(function(){return COLORS.length>40&&COLORS[0][6]&&PLOADED},function(){showPlayer(o.p)})}
  if(t=="compare"||t=="rivals"){tab("rivals");if(o.a&&o.b){rva.value=o.a;rvb.value=o.b;waitFor(function(){return COLORS.length>40&&COLORS[0][6]&&PLOADED},rvGo)}return}
  if(t=="news"){var nb=document.getElementById("news");if(nb)nb.click();return}
+ if(t=="games"){var gb=document.querySelector('.tb[data-t="games"]');if(gb)gb.click();if(o.g=="color")gSet("gc");return}
  var b=document.querySelector('.tb[data-t="'+t+'"]');if(b&&b.style.display!="none")b.click()}
 function show(c){det.className="box det on";det.innerHTML="";linkSet(c[6]);
  var h=el("h2");paint(h,c[0],c.P);det.appendChild(h);
@@ -862,7 +870,7 @@ function acctOut(quiet){if(ACCT&&!quiet)sbReq("/auth/v1/logout",{method:"POST",a
 // for games: acctData() -> your saved data (or null when logged out); acctSave(obj) stores it (replaces the whole object)
 function acctData(){if(!ACCT)return Promise.resolve(null);return sbFresh().then(function(){return sbReq("/rest/v1/accounts?select=data&id=eq."+ACCT.id,{auth:true})}).then(function(a){return (a&&a[0]&&a[0].data)||{}})}
 function acctSave(obj){if(!ACCT)return Promise.resolve(false);return sbFresh().then(function(){return sbReq("/rest/v1/accounts?id=eq."+ACCT.id,{method:"PATCH",auth:true,prefer:"return=minimal",body:{data:obj}})}).then(function(){return true})}
-function acctBtn(){var b=document.getElementById("acct");if(!b)return;if(HL_ON){hlBest();hlTop()}if(!SB_URL||!SB_KEY){b.style.display="none";return}b.style.display="";b.textContent="";
+function acctBtn(){var b=document.getElementById("acct");if(!b)return;if(HL_ON){hlBest();hlTop()}if(GC_ON)gcBest();if(!SB_URL||!SB_KEY){b.style.display="none";return}b.style.display="";b.textContent="";
  if(ACCT){var im=document.createElement("img");im.alt="";im.src=headURL(ACCT.name,16);im.onerror=function(){im.onerror=null;im.src=headURL("",16)};b.appendChild(im);b.appendChild(document.createTextNode(ACCT.name));b.title="Your account"}else{b.textContent="Log in";b.title=""}}
 function acctModal(){var up=false,ov=el("div","amod"),bx=el("section","box"),x=el("button","ax","\u00D7");x.type="button";x.setAttribute("aria-label","Close");bx.appendChild(x);var h=el("h2","gold");bx.appendChild(h);
  var ln=el("label","","Minecraft username"),un=document.createElement("input");un.id="aun";ln.htmlFor="aun";un.autocomplete="username";
@@ -920,11 +928,38 @@ function hlOver(){HL.over=true;var st=HL.st,nb=st>HL.best;HL.games++;HL.pts+=st;
 function hlStart(){if(!HL.pool||HL.pool.length<3)return;HL.st=0;HL.over=false;hlScore();var pool=HL.pool.filter(hlOk);HL.stat=null;HL.a=hlRand(pool);var n=hlPick(HL.a);HL.b=n.b;HL.stat=n.s;
  document.getElementById("hlsave").textContent=ACCT?"":"Log in to save your best streak to your account and get on Top Streaks.";hlRound()}
 function hlBest(){var l=hlLocal();HL.best=l.best||0;HL.games=l.games||0;HL.pts=l.pts||0;hlScore();if(ACCT)acctData().then(function(d){var o=(d&&d.hl)||{};HL.best=o.best||0;HL.games=o.games||0;HL.pts=o.pts||0;hlScore()}).catch(function(){})}
-function hlTop(){var box=document.getElementById("hltop");if(!SB_URL||!SB_KEY){box.closest("section").style.display="none";return}
- sbReq("/rest/v1/accounts?select=mc_name,hl:data->hl").then(function(a){a=(a||[]).filter(function(x){return x.hl&&x.hl.best>0}).sort(function(x,y){return y.hl.best-x.hl.best||(y.hl.pts||0)-(x.hl.pts||0)||x.mc_name.localeCompare(y.mc_name)}).slice(0,10);box.textContent="";
+var GAME="hl";
+function hlTop(){var box=document.getElementById("hltop"),key=GAME;document.getElementById("hltopsub").textContent="Best "+(key=="gc"?"Guess the Color":"Higher or Lower")+" streaks (logged-in players)";if(!SB_URL||!SB_KEY){box.closest("section").style.display="none";return}
+ sbReq("/rest/v1/accounts?select=mc_name,hl:data->"+key).then(function(a){if(key!=GAME)return;a=(a||[]).filter(function(x){return x.hl&&x.hl.best>0}).sort(function(x,y){return y.hl.best-x.hl.best||(y.hl.pts||0)-(x.hl.pts||0)||x.mc_name.localeCompare(y.mc_name)}).slice(0,10);box.textContent="";
   if(!a.length){box.appendChild(el("p","none","No streaks yet. Log in and play to be first!"));return}var ol=el("ol");a.forEach(function(x,i){var li=el("li",ACCT&&ACCT.name&&x.mc_name.toLowerCase()==ACCT.name.toLowerCase()?"me":""),im=document.createElement("img");im.alt="";im.src=headURL(x.mc_name,16);im.onerror=function(){im.onerror=null;im.src=headURL("",16)};
    li.appendChild(el("span","r",(i+1)+"."));li.appendChild(im);li.appendChild(el("span","n",x.mc_name));var sc=el("span","s",String(x.hl.best));sc.title="Points: "+(x.hl.pts||0).toLocaleString()+", games: "+(x.hl.games||0);li.appendChild(sc);ol.appendChild(li)});box.appendChild(ol)},function(){box.textContent="";box.appendChild(el("p","none","Couldn't load Top Streaks."))})}
-var HL_ON=false;document.querySelector('.tb[data-t="games"]').addEventListener("click",function(){hlBest();hlTop();if(HL_ON)return;HL_ON=true;
+// ===== Games: Guess the Color. A name (your username, else the previewer name) is drawn in a random name color; pick its name from 4.
+// Higher streaks get look-alike choices. Saves {pts, best, games} to the account as data.gc (else localStorage "gc").
+var GC={st:0,best:0,games:0,pts:0,c:null,recent:[],busy:false,over:false};
+function gcSig(c){var a=[];[0,4,8].forEach(function(i){a=a.concat(colAt(c.P,i,9))});return a}
+function gcPool(){var seen={};return COLORS.filter(function(c){var k=c[0].toLowerCase();if(seen[k]||!c.P)return false;seen[k]=1;return true})}
+function gcText(){return ACCT&&ACCT.name||(u&&u.value.trim())||"Steve"}
+function gcScore(){document.getElementById("gcst").textContent=GC.st;document.getElementById("gcbest").textContent=Math.max(GC.best,GC.st);document.getElementById("gcpts").textContent=(GC.pts+(GC.over?0:GC.st)).toLocaleString()}
+function gcRound(){var pool=gcPool(),g=document.getElementById("gcgame");g.textContent="";GC.busy=false;if(pool.length<4){g.appendChild(el("p","none","Couldn't load name colors."));return}
+ var pick=pool.filter(function(c){return GC.recent.indexOf(c[0])<0}),c=pick[Math.floor(Math.random()*pick.length)];GC.c=c;GC.recent.push(c[0]);if(GC.recent.length>Math.min(15,pool.length-4))GC.recent.shift();
+ var sc=gcSig(c),others=pool.filter(function(x){return x[0]!=c[0]}).map(function(x){var d=0,sx=gcSig(x);for(var i=0;i<sx.length;i++)d+=(sx[i]-sc[i])*(sx[i]-sc[i]);return {c:x,d:d}}).sort(function(a,b){return a.d-b.d});
+ var near=GC.st>=8?8:GC.st>=3?20:others.length,wrong=[],cand=others.slice(0,Math.max(near,3));
+ while(wrong.length<3){wrong.push(cand.splice(Math.floor(Math.random()*cand.length),1)[0].c)}
+ var opts=wrong.concat([c]).sort(function(){return Math.random()-.5}),nm=el("div","gcname");paint(nm,gcText(),c.P);g.appendChild(nm);
+ var w=el("div","gcopts");opts.forEach(function(o){var b=el("button","",o[0]);b.type="button";b.onclick=function(){gcGuess(o,b,w)};w.appendChild(b)});g.appendChild(w)}
+function gcGuess(o,b,w){if(GC.busy)return;GC.busy=true;var ok=o[0]==GC.c[0];[].forEach.call(w.children,function(x){x.disabled=true;if(x.textContent==GC.c[0])x.className="ok"});if(!ok)b.className="bad";
+ if(ok){GC.st++;gcScore();setTimeout(gcRound,900)}else setTimeout(gcOver,1100)}
+function gcOver(){GC.over=true;var st=GC.st,nb=st>GC.best;GC.games++;GC.pts+=st;if(nb)GC.best=st;var l;try{l=JSON.parse(localStorage.getItem("gc")||"null")||{}}catch(e){l={}}l={pts:(l.pts||0)+st,best:Math.max(l.best||0,st),games:(l.games||0)+1};try{localStorage.setItem("gc",JSON.stringify(l))}catch(e){}
+ var sv=document.getElementById("gcsave");if(ACCT){sv.textContent="Saving...";acctData().then(function(d){d=d||{};var o=d.gc||{};d.gc={pts:(o.pts||0)+st,best:Math.max(o.best||0,st),games:(o.games||0)+1};GC.pts=d.gc.pts;GC.best=d.gc.best;GC.games=d.gc.games;return acctSave(d)}).then(function(){sv.textContent="Saved to "+ACCT.name+"'s account.";gcScore();hlTop()},function(){sv.textContent="Couldn't save to your account (saved in this browser)."})}
+ var g=document.getElementById("gcgame"),ov=el("div","hlover");ov.appendChild(el("div","","Game over!"));ov.appendChild(el("div","big","Streak: "+st));var it=el("div","none","It was ");var an=el("span","gcans");paint(an,GC.c[0],GC.c.P);it.appendChild(an);ov.appendChild(it);
+ if(nb&&st>0)ov.appendChild(el("div","gold","New best!"));var b=el("button","pl","Play again");b.type="button";b.style.marginTop="10px";b.onclick=gcStart;ov.appendChild(b);g.appendChild(ov);b.focus()}
+function gcStart(){GC.st=0;GC.over=false;GC.recent=[];gcScore();document.getElementById("gcsave").textContent=ACCT?"":"Log in to save your best streak to your account and get on Top Streaks.";gcRound()}
+function gcBest(){var l;try{l=JSON.parse(localStorage.getItem("gc")||"null")||{}}catch(e){l={}}GC.best=l.best||0;GC.games=l.games||0;GC.pts=l.pts||0;gcScore();if(ACCT)acctData().then(function(d){var o=(d&&d.gc)||{};GC.best=o.best||0;GC.games=o.games||0;GC.pts=o.pts||0;gcScore()}).catch(function(){})}
+var GC_ON=false;
+function gSet(g){GAME=g;document.querySelectorAll(".gsw .pl").forEach(function(b){b.className="pl"+(b.getAttribute("data-g")==g?" on":"")});document.getElementById("g-hl").style.display=g=="hl"?"":"none";document.getElementById("g-gc").style.display=g=="gc"?"":"none";
+ hashSet(g=="gc"?"games&g=color":"games");hlTop();if(g=="gc"){gcBest();if(!GC_ON){GC_ON=true;waitFor(function(){return COLORS.length>40&&COLORS[0][6]},gcStart)}}}
+document.querySelectorAll(".gsw .pl").forEach(function(b){b.onclick=function(){gSet(b.getAttribute("data-g"))}});
+var HL_ON=false;document.querySelector('.tb[data-t="games"]').addEventListener("click",function(){hlBest();gSet(GAME);if(HL_ON)return;HL_ON=true;
  hlLoad().then(hlStart,function(){var g=document.getElementById("hlgame");g.textContent="";g.appendChild(el("p","none","Couldn't load player stats. Try again later."));HL_ON=false})});
 // open a shared link (name colors wait for live data in loadLive)
 if(HASH0&&hashGet(HASH0).t&&hashGet(HASH0).t!="colors")setTimeout(openLink,0);

@@ -946,14 +946,14 @@ var GC_FAKE=0.15; // EDIT HERE: chance a round shows a made-up color (answer = t
 function gcSigP(P){var a=[];[0,4,8].forEach(function(i){a=a.concat(colAt(P,i,9))});return a}
 function gcDist(a,b){var d=0;for(var i=0;i<a.length;i++)d+=(a[i]-b[i])*(a[i]-b[i]);return d}
 function gcHex(){var h=Math.random()*360,s=.45+Math.random()*.55,l=.3+Math.random()*.45,f=function(n){var k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return hex([f(0),f(8),f(4)])}
-function gcMakeFake(pool){var sigs=pool.map(function(c){return gcSig(c)});for(var t=0;t<300;t++){var k=Math.random(),v=k<.55?gcHex():"g:"+gcHex()+":"+gcHex()+(k>.85?":"+gcHex():""),P=parse(v),s=gcSigP(P);
-  if(sigs.every(function(x){return gcDist(x,s)>6000}))return P}return parse(gcHex())}
+function gcMakeFake(pool){var sigs=pool.map(function(c){return gcSig(c)}),best=null,bd=-1; // easy to spot: of 400 random colors, keep the one furthest from every real color
+ for(var t=0;t<400;t++){var k=Math.random(),v=k<.4?gcHex():"g:"+gcHex()+":"+gcHex()+(k>.7?":"+gcHex():""),P=parse(v),s=gcSigP(P),m=Infinity;sigs.forEach(function(x){m=Math.min(m,gcDist(x,s))});if(m>bd){bd=m;best=P}}return best}
 function gcRound(){var pool=gcPool(),g=document.getElementById("gcgame");g.textContent="";GC.busy=false;if(pool.length<4){g.appendChild(el("p","none","Couldn't load name colors."));return}
  GC.fake=GC.st>0&&Math.random()<GC_FAKE;GC.pat=0;var c=null,P;
  if(GC.fake){P=gcMakeFake(pool)}else{var pick=pool.filter(function(x){return GC.recent.indexOf(x[0])<0});c=pick[Math.floor(Math.random()*pick.length)];GC.recent.push(c[0]);if(GC.recent.length>Math.min(15,pool.length-4))GC.recent.shift();
   P=c.P;if(isPat(c)){GC.pat=1+Math.floor(Math.random()*pal(c[6]).length);P=parse("pat:"+c[6]+":"+GC.pat)}}
  GC.c=c;GC.P=P;var sc=gcSigP(P),others=pool.filter(function(x){return !c||x[0]!=c[0]}).map(function(x){return {c:x,d:gcDist(gcSig(x),sc)}}).sort(function(a,b){return a.d-b.d});
- var need=GC.fake?4:3,near=GC.st>=8?8:GC.st>=3?20:others.length,wrong=[],cand=others.slice(0,Math.max(near,need));
+ var need=GC.fake?4:3,near=GC.fake?others.length:GC.st>=8?8:GC.st>=3?20:others.length,wrong=[],cand=others.slice(0,Math.max(near,need));
  while(wrong.length<need){wrong.push(cand.splice(Math.floor(Math.random()*cand.length),1)[0].c)}
  var opts=(c?wrong.concat([c]):wrong).sort(function(){return Math.random()-.5}),nm=el("div","gcname");paint(nm,gcText(),P);g.appendChild(nm);
  var w=el("div","gcopts");opts.forEach(function(o){var b=el("button","",o[0]);b.type="button";b.onclick=function(){gcGuess(o,b,w,fb)};w.appendChild(b)});g.appendChild(w);

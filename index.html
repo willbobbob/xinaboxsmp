@@ -73,7 +73,8 @@ h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .os
 .lv.pos{color:#55FF55;text-shadow:.125em .125em 0 #153F15}.lv.neg{color:#FF5555;text-shadow:.125em .125em 0 #3F1515}
 .mvpk{margin-left:16px;font-size:12px;opacity:.8}
 .ost .sh{padding:2px 8px;color:#FFAA00}.ost .sh2{padding:6px 8px 2px;color:#FFAA00}.ost .sm{padding:2px 8px;color:#aaa;font-size:13px}#ostp .pl{display:flex;align-items:center;gap:6px;margin:0;padding:3px 8px;text-shadow:none}#ostp img{width:16px;height:16px;image-rendering:pixelated}#ostp .od{display:inline-block;width:7px;height:7px;background:#55FF55;margin-left:4px}
-.trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
+.trw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.troph.myth{background:#B266FF}
+.troph{font-size:11px;line-height:1.3;padding:1px 6px;background:#FFAA00;color:#000;border:1px solid #000;text-transform:uppercase;letter-spacing:.5px}
 .rar{text-shadow:.125em .125em 0 #0008}
 .trw:empty{display:none}.troph.dia{background:#4AEDD9}.troph.pt{background:#7CE07C}
 .tlop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:14px}.tlop>div{flex:1 1 220px}.tchk{display:flex;align-items:center;gap:6px;margin:0 0 10px;cursor:pointer}.tchk input{width:auto;margin:0}#treset,#tcn{margin:0 0 6px}.tbox{position:relative}.tmodes{position:absolute;top:6px;right:8px;display:flex;gap:10px}.tmode{margin:0;font-size:9px;line-height:1.2;padding:1px 4px;background:transparent;border:0;color:var(--mute);opacity:.45}.tmode:hover,.tmode:focus{opacity:1}.pm .cmo{display:none!important}.om .tchk{display:none!important}.tit .opn{font-size:.7em;color:var(--mute);margin-left:4px}.pm .tlop{justify-content:flex-end}.tph{display:inline-flex;align-items:center;gap:6px;font-size:16px}.tph img{width:20px;height:20px;image-rendering:pixelated}#tcn[aria-pressed=true]{border-color:#FFAA00}
@@ -273,7 +274,7 @@ function openLink(){if(LINKED)return;var o=hashGet(HASH0),t=o.t||(o.c?"colors":"
  LINKED=true;
  if(t=="parts"){var tb=document.querySelector('.tb[data-t="parts"]');if(tb)tb.click();if(o.c)waitFor(function(){return PLOADED},function(){var c=PARTS.filter(function(r){return r[6]==o.c})[0];if(c){pshow(c);setTimeout(function(){pdt.scrollIntoView({block:"start"})},50)}});return}
  if(t=="lead"){LINIT=true;if(o.cat&&[].some.call(lcat.options,function(x){return x.value==o.cat}))lcat.value=o.cat;LPEND=o.s||null;tab("lead");fillStats();return}
- if(t=="lookup"&&o.p)return showPlayer(o.p);
+ if(t=="lookup"&&o.p){tab("lookup");return waitFor(function(){return COLORS.length>40&&COLORS[0][6]&&PLOADED},function(){showPlayer(o.p)})}
  if(t=="compare"||t=="rivals"){tab("rivals");if(o.a&&o.b){rva.value=o.a;rvb.value=o.b;waitFor(function(){return COLORS.length>40&&COLORS[0][6]&&PLOADED},rvGo)}return}
  if(t=="news"){var nb=document.getElementById("news");if(nb)nb.click();return}
  var b=document.querySelector('.tb[data-t="'+t+'"]');if(b&&b.style.display!="none")b.click()}
@@ -302,14 +303,14 @@ function ents(o){if(Array.isArray(o))return o.length&&typeof o[0]=="object"&&o[0
 function pid(d){var ks=["player_id","playerId","id","pid","number","num","index"];for(var i=0;i<ks.length;i++){var v=d[ks[i]];if(typeof v=="number"||(typeof v=="string"&&/^\d+$/.test(v)))return "#"+v}return d.uuid||"Unknown"}
 // trophies: whoever owns the most colours / particle effects (ties all get it)
 function topOwners(list){var m={},b=0;list.forEach(function(c){c[5].forEach(function(p){var k=p.toLowerCase();m[k]=(m[k]||0)+1;if(m[k]>b)b=m[k]})});var t={};Object.keys(m).forEach(function(k){if(m[k]==b)t[k]=1});return t}
-function trophies(n){var k=String(n).toLowerCase(),t=[];if(COLORS.length&&topOwners(COLORS)[k])t.push("Most Name Colors");if(PLOADED&&topOwners(PARTS)[k])t.push("Most Particle Effects");var lc=owns(COLORS,n).filter(function(c){return c.rarity=="legendary"}).length;if(lc)t.push({x:lc+" Legendary Color"+(lc==1?"":"s")});return t}
+function trophies(n){var k=String(n).toLowerCase(),t=[];if(COLORS.length&&topOwners(COLORS)[k])t.push("Most Name Colors");if(PLOADED&&topOwners(PARTS)[k])t.push("Most Particle Effects");var mc=owns(COLORS,n).filter(function(c){return c.rarity=="mythic"}).length;if(mc)t.push({x:mc+" Mythic Color"+(mc==1?"":"s"),c:"myth"});var lc=owns(COLORS,n).filter(function(c){return c.rarity=="legendary"}).length;if(lc)t.push({x:lc+" Legendary Color"+(lc==1?"":"s")});return t}
 // diamond tag: top 10 of /dia (refetched at most every 5 minutes)
 var DIAT=null,DIAW=0;function diaTop(){if(!DIAT||Date.now()-DIAW>300000){DIAW=Date.now();DIAT=getJ("/dia?from=1&to=10").then(function(d){return ents(d).slice(0,10)}).catch(function(e){DIAT=null;throw e})}return DIAT}
 function showPlayer(nm){if(BLOCK[String(nm).toLowerCase()])return none(nm);pdet.className="box det on";pdet.innerHTML="";pdet.appendChild(el("div","none","Loading..."));tab("lookup");hashSet("lookup&p="+encodeURIComponent(nm));
  getJ("/players/"+encodeURIComponent(nm)).then(function(d){pdet.innerHTML="";var hd=el("div","phd"),fc=document.createElement("img"),pn=d.name||nm;fc.className="face";fc.alt=pn+"'s head";fc.width=43;fc.height=43;
   fc.src=headURL(pn,64);fc.onerror=function(){fc.onerror=null;fc.src="https://mc-heads.net/avatar/MHF_Steve/64"};
   hd.appendChild(fc);hd.appendChild(el("h2","",pn));roleTag(hd,pn);pdet.appendChild(hd);
-  var tr=trophies(pn),tw=el("div","trw");tr.forEach(function(x){tw.appendChild(el("span","troph",x.x||"\u{1F3C6} "+x))});pdet.appendChild(tw);
+  var tr=trophies(pn),tw=el("div","trw");tr.forEach(function(x){tw.appendChild(el("span","troph"+(x.c?" "+x.c:""),x.x||"\u{1F3C6} "+x))});pdet.appendChild(tw);
   diaTop().then(function(a){var k=String(pn).toLowerCase();a.forEach(function(e,i){if(String(e.name).toLowerCase()==k)tw.appendChild(el("span","troph dia","\u{1F48E} #"+(e.rank||i+1)+" Diamonds"))})}).catch(function(){});
   // playtime tag: top 10 of the same list as the "Total playtime (Rank #N)" row
   playtimeAll().then(function(a){var k=String(pn).toLowerCase();a.slice(0,10).forEach(function(e,i){if(String(e.name).toLowerCase()==k)tw.appendChild(el("span","troph pt","\u23F1 #"+(i+1)+" Playtime"))})}).catch(function(){});

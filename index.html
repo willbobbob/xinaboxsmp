@@ -965,7 +965,7 @@ function gcSigP(P){var a=[];[0,4,8].forEach(function(i){a=a.concat(colAt(P,i,9))
 function gcDist(a,b){var d=0;for(var i=0;i<a.length;i++)d+=(a[i]-b[i])*(a[i]-b[i]);return d}
 function gcHex(){var h=Math.random()*360,s=.45+Math.random()*.55,l=.3+Math.random()*.45,f=function(n){var k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return hex([f(0),f(8),f(4)])}
 // Fake colors: easy (looks like nothing real) at first, then closer to real colors as your streak grows. GC_FAKE_LV = [streak, target distance]; GC_FAKE_MIN = never closer than this
-var GC_FAKE_LV=[[70,3000],[55,5000],[40,9000],[25,20000]],GC_FAKE_MIN=2500; // EDIT HERE
+var GC_FAKE_LV=[[70,10000],[55,15000],[40,25000],[25,40000]],GC_FAKE_MIN=8000; // EDIT HERE
 // Look-alike choices: from this streak on, the 3 wrong choices come from the N most similar colors (before 15 = any color). Reaches the hardest around streak 70.
 var GC_NEAR=[[70,8],[50,12],[30,20],[15,30]]; // EDIT HERE
 function gcVariant(pool,d){var base=pool.filter(function(x){return x.P.t=="solid"||x.P.t=="grad"}),c=base[Math.floor(Math.random()*base.length)];if(!c)return null;

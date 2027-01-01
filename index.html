@@ -980,8 +980,10 @@ function gcBest(){var l;try{l=JSON.parse(localStorage.getItem("gc")||"null")||{}
 // ===== Games: Daily Guess. Same mystery player for everyone each day (new one at 12am US Eastern, etDate()).
 // Players + stats come from YESTERDAY's snapshot (data/snap-DATE.json), so the list and numbers are the same all day for everyone.
 // Progress and stats save to the account as data.dg (else localStorage "dg"): {streak, best, played, wins, last (date of last win), day, guesses}.
-var SHOW_DAILY=false; // EDIT HERE: Daily Guess is HIDDEN for now; set true to bring it back
+var SHOW_DAILY=true; // EDIT HERE: Daily Guess is HIDDEN for now; set true to bring it back
 var DG_MAX=8,DG_START="2027-01-01"; // EDIT HERE: guesses allowed; DG_START = Daily #1
+var DG_MIN_PLAY=3000; // EDIT HERE: only players with 3000+ min (50 h) of active playtime can be guessed or be the mystery player
+var DG_TOP={"2027-01-01":20}; // EDIT HERE: on these days the mystery player is picked only from the top N by playtime
 var DG={pool:null,ans:null,day:"",guesses:[],done:false,won:false,st:{streak:0,best:0,played:0,wins:0,last:""}};
 function dgAdd(d,n){var t=new Date(d+"T12:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
 function dgNum(d){return Math.round((Date.parse(d+"T12:00:00Z")-Date.parse(DG_START+"T12:00:00Z"))/864e5)+1}
@@ -989,8 +991,8 @@ function dgHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(
 function dgRole(p){var r=ROLES[String(p.name).toLowerCase()];return r==OWNER?"Owner":r==ADMIN?"Admin":r==MOD?"Mod":"Player"}
 function dgLoad(){var d=etDate(),tries=[1,2,3,4].map(function(n){return dgAdd(d,-n)});
  var go=function(i){if(i>=tries.length)return Promise.reject(new Error("no snapshot"));return fetch("https://raw.githubusercontent.com/willbobbob/xinaboxsmp/main/data/snap-"+tries[i]+".json",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).catch(function(){return go(i+1)})};
- return go(0).then(function(j){DG.day=d;DG.pool=Object.keys(j.players).map(function(k){return j.players[k]}).filter(function(p){return p.name&&(p.play||0)>=HL_MIN_PLAY&&hlOk(p)}).sort(function(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1});
-  var n=DG.pool.length,i=dgHash("xinabox-daily-"+d)%n;DG.ans=DG.pool[i]})}
+ return go(0).then(function(j){DG.day=d;DG.pool=Object.keys(j.players).map(function(k){return j.players[k]}).filter(function(p){return p.name&&(p.play||0)>=DG_MIN_PLAY&&hlOk(p)}).sort(function(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1});
+  var cand=DG.pool;if(DG_TOP[d])cand=DG.pool.slice().sort(function(a,b){return (b.play||0)-(a.play||0)}).slice(0,DG_TOP[d]).sort(function(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1});DG.ans=cand[dgHash("xinabox-daily-"+d)%cand.length]})}
 // columns: [label, value(p), show(v), kind]  kind: "num" (higher/lower, close = within 25%), "date" (earlier/later, close = within 30 days), "eq" (match or not)
 function dgK(v){return v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,"")+"M":v>=1e4?Math.round(v/1e3)+"k":v.toLocaleString()}
 var DG_COLS=[["Joined",function(p){return p.first_joined||0},function(v){if(!v)return "?";var d=new Date(v);return d.toLocaleDateString("en-US",{month:"short",timeZone:"America/New_York"})+" '"+d.toLocaleDateString("en-US",{year:"2-digit",timeZone:"America/New_York"})},"date"],
@@ -1004,7 +1006,7 @@ function dgRender(){var g=document.getElementById("dggame");g.textContent="";if(
  var hd=el("div","dgtop");hd.appendChild(el("span","gold","Daily #"+dgNum(DG.day)));hd.appendChild(el("span","none",DG.guesses.length+"/"+DG_MAX+" guesses"));g.appendChild(hd);
  if(!DG.done){var row=el("div","dgin"),inp=document.createElement("input");inp.id="dgq";inp.placeholder="Type a player name";inp.setAttribute("list","dgnames");inp.autocomplete="off";
   var dl=document.getElementById("dgnames");if(!dl){dl=document.createElement("datalist");dl.id="dgnames";document.body.appendChild(dl)}dl.textContent="";DG.pool.forEach(function(p){if(DG.guesses.indexOf(p.name)<0){var o=document.createElement("option");o.value=p.name;dl.appendChild(o)}});
-  var b=el("button","pl","Guess");b.type="button";var er=el("div","aerr");er.id="dgerr";var go=function(){var p=dgFind(inp.value);if(!p){er.textContent=inp.value.trim()?"That player isn't in the game (10+ hours of playtime).":"Type a player name.";return}if(DG.guesses.indexOf(p.name)>=0){er.textContent="You already guessed "+p.name+".";return}dgGuess(p)};
+  var b=el("button","pl","Guess");b.type="button";var er=el("div","aerr");er.id="dgerr";var go=function(){var p=dgFind(inp.value);if(!p){er.textContent=inp.value.trim()?"That player isn't in the game (50+ hours of playtime).":"Type a player name.";return}if(DG.guesses.indexOf(p.name)>=0){er.textContent="You already guessed "+p.name+".";return}dgGuess(p)};
   b.onclick=go;inp.onkeydown=function(e){if(e.key=="Enter")go()};row.appendChild(inp);row.appendChild(b);g.appendChild(row);g.appendChild(er);setTimeout(function(){inp.focus({preventScroll:true})},0)}
  var tw=el("div","dgtw"),t=el("div","dgt");t.style.gridTemplateColumns="minmax(110px,1.3fr) repeat("+DG_COLS.length+",minmax(64px,1fr))";t.appendChild(el("div","dgh","Player"));var DG_SHORT={"Playtime":"Time","Diamonds":"Dias","Name Colors":"Colors","Blocks Mined":"Mined","Mob Kills":"Kills","Fish Caught":"Fish"};DG_COLS.forEach(function(c){var h=el("div","dgh");h.appendChild(el("span","dgl",c[0]));h.appendChild(el("span","dgs",DG_SHORT[c[0]]||c[0]));t.appendChild(h)});
  DG.guesses.slice().reverse().forEach(function(n){var p=dgFind(n);if(!p)return;var nc=el("div","dgc dgp"+(p.name==DG.ans.name?" g":"")),im=document.createElement("img");im.alt="";im.src=headURL(p.name,32);im.onerror=function(){im.onerror=null;im.src=headURL("",32)};nc.appendChild(im);nc.appendChild(el("span","",p.name));t.appendChild(nc);

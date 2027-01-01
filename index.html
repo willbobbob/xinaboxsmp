@@ -1023,7 +1023,7 @@ function ssStart(){SS.st=0;SS.over=false;SS.recent=[];ssScore();document.getElem
 function ssShift(L,d){for(var t=0;t<40;t++){var v=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1],m=Math.hypot(v[0],v[1],v[2])||1,out=L.map(function(q){return q.map(function(x,j){return Math.max(0,Math.min(255,Math.round(x+v[j]/m*d)))})});
  var real=0;L.forEach(function(q,i){real+=Math.hypot(q[0]-out[i][0],q[1]-out[i][1],q[2]-out[i][2])});if(real/L.length>=d*.7)return out}return null}
 function ssDist(a,b){var s=0;a.forEach(function(q,i){s+=Math.hypot(q[0]-b[i][0],q[1]-b[i][1],q[2]-b[i][2])});return s/a.length}
-function ssRound(){var pool=gcPool(),g=document.getElementById("ssgame");g.textContent="";SS.busy=false;if(pool.length<4){g.appendChild(el("p","none","Couldn't load name colors."));return}
+function ssRound(){var pool=gcPool().filter(function(x){return !isPat(x)}),g=document.getElementById("ssgame");g.textContent="";SS.busy=false;if(pool.length<4){g.appendChild(el("p","none","Couldn't load name colors."));return}
  var nm=gcText(),d=SS_LV[SS_LV.length-1][1];SS_LV.some(function(l){if(SS.st>=l[0]){d=l[1];return true}});
  for(var t=0;t<50;t++){var pick=pool.filter(function(x){return SS.recent.indexOf(x[0])<0}),c=pick[Math.floor(Math.random()*pick.length)],P=c.P;SS.pat=0;if(isPat(c)){SS.pat=1+Math.floor(Math.random()*pal(c[6]).length);P=parse("pat:"+c[6]+":"+SS.pat)}
   var L=[];for(var i=0;i<nm.length;i++)L.push(colAt(P,i,nm.length).map(Math.round));var opts=[L];

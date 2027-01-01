@@ -56,6 +56,13 @@ label{display:block;margin-bottom:6px}
 .pl{font:inherit;color:inherit;cursor:pointer;display:inline-block;margin:4px 6px 0 0;padding:4px 10px;background:#000;border:2px solid #555}
 .none{color:var(--mute)}
 select{font:inherit;width:100%;padding:10px;background:#000;color:#fff;border:3px solid #555;border-top-color:#222;border-left-color:#222;outline:none}select:focus{border-color:#fff}.lsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.lv{color:#FFAA00;text-shadow:.125em .125em 0 #2A2A00;white-space:nowrap;text-align:right}
+.rvin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.rvin input{flex:1 1 160px;min-width:0}.rvvs{color:var(--mute)}
+.rvhd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center;margin-bottom:6px}.rvp{cursor:pointer;background:none;border:0;font:inherit;color:inherit}.rvp img{width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto 6px}.rvp .role{margin-left:6px}
+.rvid{font-size:.8em;white-space:nowrap}@media(max-width:560px){.rvid{white-space:normal}.rvsc{font-size:1.4em!important}.rvp img{width:48px;height:48px}.rvhd{gap:4px}.rvr .lab{font-size:.75em}}
+.rvsc{font-size:2em;color:#FFAA00;text-shadow:.125em .125em 0 #3F2A00;white-space:nowrap}.rvvd{text-align:center;color:#55FF55;margin:2px 0 4px}.rved{text-align:center;color:var(--mute);font-size:.85em;margin-bottom:10px}
+.rvr{display:grid;grid-template-columns:1fr minmax(90px,auto) 1fr;gap:10px;align-items:center;padding:5px 0;border-top:2px solid var(--edge)}.rvr .a{text-align:right}.rvr .lab{text-align:center;color:var(--mute);font-size:.85em}
+.rvr .w{color:#55FF55}.rvr .w::after{content:" \25C0";font-size:.7em}.rvr .b.w::after{content:""}.rvr .b.w::before{content:"\25B6 ";font-size:.7em}
+.rvbar{grid-column:1/-1;display:flex;height:5px;background:var(--edge)}.rvbar i{display:block;height:100%}.rvbar .x{background:#55FFFF}.rvbar .y{background:#FF55FF}
 .ilist{margin-top:12px}.ir{display:grid;grid-template-columns:64px 32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:6px 4px;font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid var(--edge);text-align:left;cursor:pointer}.ir:hover{background:#0002}.ir .gold{text-align:right}.ir img{width:32px;height:32px;image-rendering:pixelated;background:#0004}.inm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.idt{color:var(--mute);white-space:nowrap}@media (max-width:520px){.ir{grid-template-columns:52px 32px minmax(0,1fr)}.idt,.lv{grid-column:3;font-size:13px;margin-top:-6px}.lv{text-align:left}}
 .hov{position:relative;cursor:help;outline:none}.hovn{text-decoration:underline dotted;text-underline-offset:4px}.tip{display:none;position:absolute;right:0;top:100%;z-index:20;margin-top:6px;width:max-content;max-width:min(560px,85vw);padding:8px 10px;background:var(--chat);border:3px solid #000;box-shadow:4px 4px 0 #0008;text-align:left;word-break:normal}.hov:hover .tip,.hov:focus .tip{display:flex;flex-wrap:wrap;gap:4px 12px}.tc{white-space:nowrap}.wn{display:flex;align-items:center;gap:6px;min-width:0}.wr{flex:none}.wnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wc .lbr b{white-space:nowrap;flex:none}.wh{width:16px;height:16px;image-rendering:pixelated;flex:none;background:#0003}.pct{color:#bbb;text-shadow:none}.role.ban,.role.small{font-size:9px;padding:0 4px;border-width:1px}.phd:has(.ban) h2,.inm:has(.ban)>span:first-child{color:#d0d0d0}.phd:has(.ban) img,.ir:has(.ban) img{filter:grayscale(1)}.role{font-size:9px;line-height:1.3;padding:0 4px;background:#AA0000;color:#fff;border:1px solid #000;text-shadow:.125em .125em 0 #0008;text-transform:uppercase;letter-spacing:.5px}
 .phd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.phd h2{margin:0}.face{width:43px;height:43px;image-rendering:pixelated;border:3px solid #000;background:#000;flex:none}
@@ -87,7 +94,7 @@ h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .os
 <div class="tbtns"><button class="t" id="news" type="button">News</button><button class="t" id="th" type="button">Theme</button></div>
 <h1>xinabox SMP <span class="onl hov" id="onl" tabindex="0"><span class="dot"></span><span id="onc">...</span><span class="tip" id="onp"></span></span><span class="ost hov" id="ost" tabindex="0">stats<span class="tip" id="ostp"></span></span></h1>
 
-<nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="lead" role="tab">Leaderboards</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button><button class="tb" type="button" data-t="ids" role="tab">Player IDs</button><button class="tb" type="button" data-t="tier" role="tab">Tier List</button><button class="tb" type="button" data-t="wheel" role="tab">Wheel</button></nav>
+<nav class="tabs" role="tablist"><button class="tb on" type="button" data-t="colors" role="tab">Colors</button><button class="tb" type="button" data-t="parts" role="tab">Particle Effects</button><button class="tb" type="button" data-t="lead" role="tab">Leaderboards</button><button class="tb" type="button" data-t="weekly" role="tab">Weekly Report</button><button class="tb" type="button" data-t="lookup" role="tab">Player Lookup</button><button class="tb" type="button" data-t="rivals" role="tab">Compare</button><button class="tb" type="button" data-t="ids" role="tab">Player IDs</button><button class="tb" type="button" data-t="tier" role="tab">Tier List</button><button class="tb" type="button" data-t="wheel" role="tab">Wheel</button></nav>
 <div class="tp" id="p-news"><section class="box"><h2>News</h2><div id="nwl"></div></section></div>
 <div class="tp on" id="p-colors">
 <div class="top"><section class="box"><h2>Username previewer</h2>
@@ -118,6 +125,9 @@ h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .os
 <label for="pl">Player lookup</label>
 <input id="pl" list="pn" placeholder="Type a username and press Enter" autocomplete="off"><datalist id="pn"></datalist>
 <section class="box det" id="pdet" aria-live="polite" style="margin-top:14px"></section></div>
+<div class="tp" id="p-rivals"><section class="box"><h2 class="gold">Compare Players</h2>
+<div class="rvin"><input id="rva" list="pn" placeholder="First player" autocomplete="off" aria-label="First player"><span class="rvvs">vs</span><input id="rvb" list="pn" placeholder="Second player" autocomplete="off" aria-label="Second player"><button class="pl" id="rvgo" type="button">Compare</button></div>
+<div id="rvout"></div></section></div>
 <div class="tp" id="p-tier"><section class="box tbox"><div class="tmodes"><button class="pl tmode" id="tore" type="button">Ore pattern tier list</button><button class="pl tmode" id="tmode" type="button">Player tier list</button></div><h2 class="gold" id="ttl">Name Color Tier List</h2>
 <p class="sub" style="margin-bottom:12px">Click and drag or click name then tier</p>
 <div class="tlop"><div class="cmo"><label for="tun">Username</label><input id="tun" list="pn" maxlength="16" autocomplete="off" placeholder="Steve"></div>
@@ -264,6 +274,7 @@ function openLink(){if(LINKED)return;var o=hashGet(HASH0),t=o.t||(o.c?"colors":"
  if(t=="parts"){var tb=document.querySelector('.tb[data-t="parts"]');if(tb)tb.click();if(o.c)waitFor(function(){return PLOADED},function(){var c=PARTS.filter(function(r){return r[6]==o.c})[0];if(c){pshow(c);setTimeout(function(){pdt.scrollIntoView({block:"start"})},50)}});return}
  if(t=="lead"){LINIT=true;if(o.cat&&[].some.call(lcat.options,function(x){return x.value==o.cat}))lcat.value=o.cat;LPEND=o.s||null;tab("lead");fillStats();return}
  if(t=="lookup"&&o.p)return showPlayer(o.p);
+ if(t=="rivals"){tab("rivals");if(o.a&&o.b){rva.value=o.a;rvb.value=o.b;waitFor(function(){return COLORS.length>40&&COLORS[0][6]&&PLOADED},rvGo)}return}
  if(t=="news"){var nb=document.getElementById("news");if(nb)nb.click();return}
  var b=document.querySelector('.tb[data-t="'+t+'"]');if(b&&b.style.display!="none")b.click()}
 function show(c){det.className="box det on";det.innerHTML="";linkSet(c[6]);
@@ -775,6 +786,39 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(
 q.oninput=render;try{var su=localStorage.getItem("previewName");if(su!=null)u.value=su}catch(e){}
 u.oninput=function(){try{localStorage.setItem("previewName",u.value)}catch(e){}preview()};render();preview();board();rare();fillNames();weekly();prender();pboard();onlineCheck();setInterval(onlineCheck,60000);todayLoad();setInterval(todayLoad,120000);applyBans();loadLive();setInterval(loadLive,300000);
 document.getElementById("news").onclick=function(){if(this.className.indexOf("on")>=0)return tab(lastTab);newsRender();tab("news")};var th=document.getElementById("th");th.onclick=function(){var d=document.documentElement,dark=d.getAttribute("data-theme")?d.getAttribute("data-theme")=="dark":!matchMedia("(prefers-color-scheme: light)").matches;d.setAttribute("data-theme",dark?"light":"dark")};
+// Compare tab: two players side by side (profile /players/<name> + /stats/<name> + owned colors/particles). Link: #rivals&a=<name>&b=<name>
+var rva=document.getElementById("rva"),rvb=document.getElementById("rvb"),rvout=document.getElementById("rvout"),RVTOK=0;
+function rvOwned(list,n,f){var k=String(n).toLowerCase();return list.filter(function(c){return c[5].some(function(x){return String(x).toLowerCase()==k})&&(!f||f(c))}).length}
+function rvData(n){return Promise.all([getJ("/players/"+encodeURIComponent(n)),getJ("/stats/"+encodeURIComponent(n)).catch(function(){return {}})]).then(function(r){return (r[0]&&r[0].id?getJ("/ids/"+r[0].id).then(function(d){var q=(d&&d.players||[])[0];if(q&&q.first_joined)r[0].first_joined=q.first_joined;return r},function(){return r}):r)}).then(function(r){var P=r[0]||{},st=(r[1]&&r[1].stats)||{},c={};
+  Object.keys(st["minecraft:custom"]||{}).forEach(function(k){c[bare(k)]=st["minecraft:custom"][k]});var ps=P.stats||{},pt=P.playtime||{};
+  return {name:P.name||n,id:P.id,first:P.first_joined,v:{
+   play:pt.active_minutes!=null?pt.active_minutes:Math.floor((c.play_time||0)/1200),dia:(P.diamonds||{}).total||0,
+   colors:rvOwned(COLORS,P.name||n),parts:rvOwned(PARTS,P.name||n),leg:rvOwned(COLORS,P.name||n,function(x){return x.rarity=="legendary"||x.rarity=="mythic"}),
+   mined:ps.blocks_mined||0,mfind:(P.mining||{}).total||0,mleg:(P.mining||{}).legendary||0,fish:ps.fish_caught||c.fish_caught||0,ffind:(P.fishing||{}).total||0,fleg:(P.fishing||{}).legendary||0,
+   mobs:ps.mob_kills||c.mob_kills||0,pvp:ps.player_kills||c.player_kills||0,deaths:ps.deaths||c.deaths||0,walk:(c.walk_one_cm||0)/1e5,fly:(c.aviate_one_cm||0)/1e5,
+   bred:c.animals_bred||0,ench:c.enchant_item||0,chest:c.open_chest||0,trade:c.traded_with_villager||0,craft:ps.items_crafted||0,jump:ps.jumps||c.jump||0,age:P.first_joined?-P.first_joined:null}}})}
+var RVROWS=[["play","Playtime",function(v){return hm(v).replace(/ min$/,"m").replace(" h ","h ")}],["dia","Diamonds"],["colors","Name Colors"],["leg","Legendary+ Colors"],["parts","Particle Effects"],
+ ["mined","Blocks Mined"],["mfind","Mining Finds"],["mleg","Legendary Mining Finds"],["fish","Fish Caught"],["ffind","Fishing Finds"],["fleg","Legendary Fishing Finds"],
+ ["mobs","Mob Kills"],["pvp","Player Kills"],["deaths","Deaths (fewer wins)",null,1],["walk","Distance Walked",function(v){return fNum(Math.round(v))+" km"}],["fly","Elytra Flown",function(v){return fNum(Math.round(v))+" km"}],
+ ["bred","Animals Bred"],["ench","Items Enchanted"],["chest","Chests Opened"],["trade","Villager Trades"],["craft","Items Crafted"],["jump","Jumps"],
+ ["age","Joined First",function(v,d,o){if(!d.first)return "?";var f=function(t,x){return new Date(t).toLocaleString("en-US",Object.assign({timeZone:"America/New_York"},x))},dd={month:"short",day:"numeric",year:"numeric"};return f(d.first,dd)+(o&&o.first&&f(o.first,dd)==f(d.first,dd)?" "+f(d.first,{hour:"numeric",minute:"2-digit"}):"")}]];
+function rvPlayer(d){var b=el("button","rvp");b.type="button";var im=document.createElement("img");im.alt="";im.src=headURL(d.name,64);im.onerror=function(){im.onerror=null;im.src=headURL("",64)};b.appendChild(im);
+ var nm=el("div");nm.appendChild(el("span","",d.name));roleTag(nm,d.name);b.appendChild(nm);if(d.id)b.appendChild(el("div","none rvid","Player ID #"+d.id));b.onclick=function(){showPlayer(d.name)};return b}
+function rvGo(){var a=rva.value.trim(),b=rvb.value.trim();if(!a||!b){rvout.innerHTML="";rvout.appendChild(el("p","none","Type two usernames."));return}
+ var tok=++RVTOK;hashSet("rivals&a="+encodeURIComponent(a)+"&b="+encodeURIComponent(b));rvout.innerHTML="";rvout.appendChild(el("p","none","Loading..."));
+ Promise.all([rvData(a).catch(function(){return null}),rvData(b).catch(function(){return null})]).then(function(r){if(tok!=RVTOK)return;rvout.innerHTML="";
+  if(!r[0]||!r[1]){rvout.appendChild(el("p","none","No player named "+(!r[0]?a:b)+" found."));return}
+  var A=r[0],B=r[1],sa=0,sb=0,edge=[null,null],rows=el("div");
+  RVROWS.forEach(function(x){var va=A.v[x[0]],vb=B.v[x[0]];if(va==null||vb==null)return;var f=x[2]||fNum,low=x[3],w=va==vb?0:((va>vb)!=!!low?1:2);if(w==1)sa++;if(w==2)sb++;
+   if(w&&x[0]!="age"){var hi=Math.max(va,vb),lo=Math.min(va,vb),ratio=low?(hi+1)/(lo+1):(hi+1)/(lo+1),i=w-1;if(!edge[i]||ratio>edge[i][1])edge[i]=[x[1].replace(/ \(.*\)$/,""),ratio]}
+   var row=el("div","rvr");row.appendChild(el("span","a"+(w==1?" w":""),f(va,A,B)));row.appendChild(el("span","lab",x[1]));row.appendChild(el("span","b"+(w==2?" w":""),f(vb,B,A)));
+   if(x[0]!="age"){var bar=el("div","rvbar"),t=Math.abs(va)+Math.abs(vb),pa=t?Math.abs(va)/t*100:50,ia=el("i","x"),ib=el("i","y");ia.style.width=pa+"%";ib.style.width=(100-pa)+"%";bar.appendChild(ia);bar.appendChild(ib);row.appendChild(bar)}
+   rows.appendChild(row)});
+  var hd=el("div","rvhd");hd.appendChild(rvPlayer(A));hd.appendChild(el("div","rvsc",sa+" - "+sb));hd.appendChild(rvPlayer(B));rvout.appendChild(hd);
+  rvout.appendChild(el("div","rvvd",sa==sb?"It's a tie!":(sa>sb?A.name:B.name)+" wins "+Math.max(sa,sb)+"-"+Math.min(sa,sb)+"!"));
+  var ed=[];[[A,edge[0]],[B,edge[1]]].forEach(function(q){if(q[1])ed.push(q[0].name+"'s biggest edge: "+q[1][0]+(q[1][1]>=1.95?" ("+(q[1][1]>=10?Math.round(q[1][1]):q[1][1].toFixed(1))+"x)":""))});
+  if(ed.length){var eb=el("div","rved");ed.forEach(function(t){eb.appendChild(el("div","",t))});rvout.appendChild(eb)}rvout.appendChild(rows)})}
+document.getElementById("rvgo").onclick=rvGo;[rva,rvb].forEach(function(i){i.onkeydown=function(e){if(e.key=="Enter")rvGo()}});
 // open a shared link (name colors wait for live data in loadLive)
 if(HASH0&&hashGet(HASH0).t&&hashGet(HASH0).t!="colors")setTimeout(openLink,0);
 </script></body></html>

@@ -8,6 +8,9 @@ Every run it:
   3. posts a message for each new copy (found / caught / got) and each new owner of a copy (traded),
   4. saves the new state.
 
+It also posts login streak milestones (7, 14, 30, 50, 75, 100... days in a row) from streaks.json on the
+online-log branch (written by online.py); those are remembered in data/streak-announced.json.
+
 The very first run (no state file yet) only records what everyone already owns and posts nothing.
 Only uses Python's standard library. The webhook link comes from the DISCORD_WEBHOOK secret.
 """
@@ -33,6 +36,13 @@ HIDE = {"zorroranchname", "blackname", "lightpurplename", "candycanename", "eqtn
 BLOCK = {"enferie"}                     # players never announced (lowercase)
 ONLY = {"underwatername": {"cadaver"}}  # items only announced for these players
 CATEGORIES = {"name-color", "particle"}
+
+STREAK_URL = "https://raw.githubusercontent.com/%s/online-log/streaks.json" % os.environ.get("GITHUB_REPOSITORY", "willbobbob/xinaboxsmp")
+STREAK_STATE = os.path.join("data", "streak-announced.json")
+MILESTONES = [7, 14, 30, 50, 75, 100, 150, 200, 250, 300, 365]   # then every 100 days
+# Alt accounts (same as ROLES in index.html); banned players come from /ids
+ALTS = {"crucifix", "pvp_dojo", "znzc", "p_ug", "disguisal", "vniu", "combosses", "momz", "tuhh", "lizzolover",
+        "dysondaniels", "b0j", "veggiesplease"}
 
 
 def get(path, tries=4):
@@ -184,7 +194,78 @@ def post(embeds):
     raise RuntimeError("Discord kept rate limiting")
 
 
+def milestone(n):
+    """Highest milestone reached with a streak of n days (0 if none)."""
+    m = max([x for x in MILESTONES if x <= n] or [0])
+    if n >= 400:
+        m = max(m, n // 100 * 100)
+    return m
+
+
+def streaks():
+    """Post login streak milestones. Returns nothing; errors are printed, never fatal."""
+    try:
+        req = urllib.request.Request(STREAK_URL + "?t=%d" % time.time(), headers={"User-Agent": "xinabox-announcer/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.load(r)
+    except Exception as e:
+        print("No login streaks yet:", e)
+        return
+    players = data.get("players") or {}
+    today = data.get("today") or ""
+    try:
+        import datetime as dt
+        yday = (dt.date.fromisoformat(today) - dt.timedelta(days=1)).isoformat()
+    except Exception:
+        yday = today
+    banned = set()
+    try:
+        f, rows = 1, []
+        while True:
+            page = as_list(get("/ids?from=%d&to=%d" % (f, f + 499)))
+            rows += page
+            if len(page) < 500:
+                break
+            f += 500
+        for e in rows:
+            if isinstance(e, dict) and e.get("banned") and e.get("name"):
+                if not e.get("banned_until") or e["banned_until"] > time.time() * 1000:
+                    banned.add(str(e["name"]).lower())
+    except Exception as e:
+        print("couldn't read bans:", e)
+    old = None
+    if os.path.exists(STREAK_STATE):
+        with open(STREAK_STATE) as fh:
+            old = json.load(fh)
+    state, ev = {}, []
+    for k, p in players.items():
+        m = milestone(p.get("cur", 0))
+        if not m:
+            continue
+        state[k] = {"start": p.get("start"), "m": m}
+        if old is None or k in BLOCK or k in ALTS or k in banned or (p.get("last") or "") < yday:
+            continue
+        prev = old.get(k)
+        if prev and prev.get("start") == p.get("start") and prev.get("m", 0) >= m:
+            continue
+        ev.append({"description": "\U0001F525 **%s** hit a **%d-day** login streak!" % (p["name"], m), "color": 0xFF8A3D,
+                   "thumbnail": {"url": face(p["name"])}, "footer": {"text": "Best streak: %d days" % max(p.get("best", 0), m)}})
+    if old is None:
+        print("First streak run: recorded %d milestones, nothing announced." % len(state))
+    print("%d login streak milestone(s)." % len(ev))
+    if ev and WEBHOOK and len(ev) <= MAX_POSTS:
+        for i in range(0, len(ev), 10):
+            post(ev[i:i + 10])
+    elif ev:
+        print("Not posted (no webhook or too many).")
+    if old != state:
+        os.makedirs("data", exist_ok=True)
+        with open(STREAK_STATE, "w") as fh:
+            json.dump(state, fh, separators=(",", ":"), sort_keys=True)
+
+
 def main():
+    streaks()
     now = read_all()
     if len(now) < 5:
         print("Found too few cosmetics (%d). Stopping so nothing wrong gets saved." % len(now))

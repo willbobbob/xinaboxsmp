@@ -10,6 +10,10 @@ Also writes dia.json there: everyone's diamond total (/dia) at 12am US Eastern e
 can show Daily / Weekly / Monthly Diamonds (Net) = live total minus the total at the start of the day,
 week (Sunday) or month. Older days come from the weekly report's snapshots in data/ until there are
 real midnight ones ("t" is null for those).
+
+Also writes streaks.json there: daily login streaks (days in a row a player was seen online, 12am-12am
+US Eastern). "cov" counts the successful checks each day; a missed day doesn't break anyone's streak
+if the checker itself was down for much of that day (fewer than GOOD_DAY checks).
 """
 import glob
 import datetime as dt
@@ -31,6 +35,10 @@ POLL = 30                        # seconds between checks
 SAVE = 300                       # push at most every 5 minutes (sooner for a new max)
 RUN_FOR = int(os.environ.get("RUN_FOR", 5 * 3600 + 45 * 60))
 KEEP_DAYS = 7
+STREAK_FILE = "streaks.json"
+STREAKS = {}                     # {"since": date, "cov": {date: checks}, "players": {lower name: {...}}}
+GOOD_DAY = int(0.6 * 86400 / POLL)   # a day with fewer checks than this counts as checker downtime
+KEEP_COV = 90
 
 
 def git(*a, cwd=DIR, check=True):
@@ -53,6 +61,11 @@ def setup():
     except Exception:
         pass
     try:
+        with open(os.path.join(DIR, STREAK_FILE)) as f:
+            STREAKS.update(json.load(f))
+    except Exception:
+        pass
+    try:
         with open(os.path.join(DIR, FILE)) as f:
             return json.load(f)
     except Exception:
@@ -65,10 +78,13 @@ def push(data):
     prune_dia()
     with open(os.path.join(DIR, DIA_FILE), "w") as f:
         json.dump({"updated": int(time.time() * 1000), "tz": "America/New_York", "days": DIA}, f, separators=(",", ":"))
+    prune_streaks()
+    with open(os.path.join(DIR, STREAK_FILE), "w") as f:
+        json.dump(STREAKS, f, separators=(",", ":"))
     for name in os.listdir(DIR):
-        if name not in (FILE, DIA_FILE, ".git"):
+        if name not in (FILE, DIA_FILE, STREAK_FILE, ".git"):
             git("rm", "-rfq", name, check=False)
-    git("add", FILE, DIA_FILE)
+    git("add", FILE, DIA_FILE, STREAK_FILE)
     # one commit only, made fresh each time, so the branch never grows
     tree = git("write-tree").stdout.strip()
     commit = git("commit-tree", tree, "-m", "Online log").stdout.strip()
@@ -148,6 +164,68 @@ def prune_dia():
         del DIA[k]
 
 
+def day_add(d, n):
+    return (dt.date.fromisoformat(d) + dt.timedelta(days=n)).isoformat()
+
+
+def forgiven(day):
+    """True if the checker was down for much of this day (so a missed day doesn't count)."""
+    return day >= STREAKS.get("since", "9999") and STREAKS["cov"].get(day, 0) < GOOD_DAY
+
+
+def seen(name, day):
+    """A player was seen online on this day: extend or restart their streak."""
+    pl = STREAKS.setdefault("players", {})
+    k = name.lower()
+    p = pl.get(k)
+    if p is None:
+        pl[k] = {"name": name, "cur": 1, "best": 1, "start": day, "last": day}
+        return True
+    p["name"] = name
+    if p["last"] >= day:
+        return False
+    d, ok = day_add(p["last"], 1), True
+    while d < day:
+        if not forgiven(d):
+            ok = False
+            break
+        d = day_add(d, 1)
+    if ok:
+        p["cur"] += 1
+    else:
+        p["cur"], p["start"] = 1, day
+    p["best"] = max(p.get("best", 0), p["cur"])
+    p["last"] = day
+    return True
+
+
+def seed_streaks(days, today):
+    """First run: build streaks from the days already in today.json (those days count as fully checked)."""
+    if STREAKS.get("players"):
+        return
+    STREAKS.clear()
+    past = sorted(k for k in days if k < today)
+    STREAKS["since"] = today
+    STREAKS["cov"] = {k: GOOD_DAY for k in past}
+    STREAKS["players"] = {}
+    for k in past + ([today] if today in days else []):
+        for n in days[k].get("players", {}):
+            seen(n, k)
+    print("seeded login streaks for", len(STREAKS["players"]), "players from", len(past), "earlier days")
+
+
+def prune_streaks():
+    cov = STREAKS.get("cov", {})
+    for k in sorted(cov)[:-KEEP_COV]:
+        del cov[k]
+    t = dt.datetime.now(TZ).date().isoformat()
+    STREAKS["today"] = t
+    STREAKS["updated"] = int(time.time() * 1000)
+    STREAKS["good_day"] = GOOD_DAY
+    # completed days the checker was mostly down: the site doesn't end streaks over these
+    STREAKS["forgive"] = sorted(k for k in cov if k < t and forgiven(k))
+
+
 def get_server():
     req = urllib.request.Request(API, headers={"User-Agent": "xinaboxsmp-site"})
     with urllib.request.urlopen(req, timeout=20) as r:
@@ -159,6 +237,7 @@ def main():
     days = old.get("days", {}) if isinstance(old, dict) else {}
     weekly_sent = old.get("weekly_sent") if isinstance(old, dict) else None
     seed_dia(dt.datetime.now(TZ).date().isoformat())
+    seed_streaks(days, dt.datetime.now(TZ).date().isoformat())
     start = time.time()
     last_push = 0
     dirty = False
@@ -188,6 +267,11 @@ def main():
             print("check failed:", e)
             names, count = None, 0
         if names is not None:
+            cov = STREAKS.setdefault("cov", {})
+            cov[today] = cov.get(today, 0) + 1
+            for n in names:
+                if seen(n, today):
+                    dirty = True
             d = days.setdefault(today, {"max": 0, "max_at": None, "players": {}})
             ms = int(now * 1000)
             new_max = max(count, len(names)) > d["max"]

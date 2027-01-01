@@ -31,3 +31,4 @@ create trigger on_auth_user_created after insert on auth.users for each row exec
 -- Stop people from renaming their account to someone else's username.
 revoke insert, update, delete on public.accounts from anon, authenticated;
 grant update (data) on public.accounts to authenticated;
+grant select on public.accounts to anon, authenticated;

@@ -951,6 +951,7 @@ function gcSig(c){var a=[];[0,4,8].forEach(function(i){a=a.concat(colAt(c.P,i,9)
 function gcPool(){var seen={};return COLORS.filter(function(c){var k=c[0].toLowerCase();if(seen[k]||!c.P||GC_SKIP.test(c[0]))return false;seen[k]=1;return true})}
 function gcText(){return ACCT&&ACCT.name||(u&&u.value.trim())||"Steve"}
 function gcScore(){document.getElementById("gcst").textContent=GC.st;document.getElementById("gcbest").textContent=Math.max(GC.best,GC.st);document.getElementById("gcpts").textContent=(GC.pts+(GC.over?0:GC.st)).toLocaleString()}
+var GC_PAIRS=[["Neon Bloom","Light Raspberry"],["Denim","Midnight"]]; // EDIT HERE: look-alikes; when one is the answer, the other is always a choice
 var GC_FAKE=0.15; // EDIT HERE: chance a round shows a made-up color (answer = the small "Fake color" button)
 function gcSigP(P){var a=[];[0,4,8].forEach(function(i){a=a.concat(colAt(P,i,9))});return a}
 function gcDist(a,b){var d=0;for(var i=0;i<a.length;i++)d+=(a[i]-b[i])*(a[i]-b[i]);return d}
@@ -971,6 +972,7 @@ function gcRound(){var pool=gcPool(),g=document.getElementById("gcgame");g.textC
  GC.c=c;GC.P=P;var sc=gcSigP(P),others=pool.filter(function(x){return !c||x[0]!=c[0]}).map(function(x){return {c:x,d:gcDist(gcSig(x),sc)}}).sort(function(a,b){return a.d-b.d});
  var need=GC.fake?4:3,near=GC.fake?others.length:GC.st>=8?8:GC.st>=3?20:others.length,wrong=[],cand=others.slice(0,Math.max(near,need));
  while(wrong.length<need){wrong.push(cand.splice(Math.floor(Math.random()*cand.length),1)[0].c)}
+ if(c)GC_PAIRS.forEach(function(pr){var k=pr.indexOf(c[0]);if(k<0)return;var mate=pool.filter(function(x){return x[0]==pr[1-k]})[0];if(mate&&wrong.indexOf(mate)<0)wrong[0]=mate});
  var opts=(c?wrong.concat([c]):wrong).sort(function(){return Math.random()-.5}),nm=el("div","gcname");paint(nm,gcText(),P);g.appendChild(nm);
  var w=el("div","gcopts");opts.forEach(function(o){var b=el("button","",o[0]);b.type="button";b.onclick=function(){gcGuess(o,b,w,fb)};w.appendChild(b)});g.appendChild(w);
  var fr=el("div","gcfr"),fb=el("button","gcfake","Fake color");fb.type="button";fb.onclick=function(){gcGuess(null,fb,w,fb)};fr.appendChild(fb);g.appendChild(fr)}

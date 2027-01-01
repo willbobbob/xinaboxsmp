@@ -935,9 +935,10 @@ function hlTop(){var box=document.getElementById("hltop"),key=GAME;document.getE
    li.appendChild(el("span","r",(i+1)+"."));li.appendChild(im);li.appendChild(el("span","n",x.mc_name));var sc=el("span","s",String(x.hl.best));sc.title="Points: "+(x.hl.pts||0).toLocaleString()+", games: "+(x.hl.games||0);li.appendChild(sc);ol.appendChild(li)});box.appendChild(ol)},function(){box.textContent="";box.appendChild(el("p","none","Couldn't load Top Streaks."))})}
 // ===== Games: Guess the Color. A name (your username, else the previewer name) is drawn in a random name color; pick its name from 4.
 // Higher streaks get look-alike choices. Saves {pts, best, games} to the account as data.gc (else localStorage "gc").
+var GC_SKIP=/amethyst|snowflake|new ?years?/i; // EDIT HERE: moving (animated) name colors left out of Guess the Color, matched by name
 var GC={st:0,best:0,games:0,pts:0,c:null,recent:[],busy:false,over:false};
 function gcSig(c){var a=[];[0,4,8].forEach(function(i){a=a.concat(colAt(c.P,i,9))});return a}
-function gcPool(){var seen={};return COLORS.filter(function(c){var k=c[0].toLowerCase();if(seen[k]||!c.P)return false;seen[k]=1;return true})}
+function gcPool(){var seen={};return COLORS.filter(function(c){var k=c[0].toLowerCase();if(seen[k]||!c.P||GC_SKIP.test(c[0]))return false;seen[k]=1;return true})}
 function gcText(){return ACCT&&ACCT.name||(u&&u.value.trim())||"Steve"}
 function gcScore(){document.getElementById("gcst").textContent=GC.st;document.getElementById("gcbest").textContent=Math.max(GC.best,GC.st);document.getElementById("gcpts").textContent=(GC.pts+(GC.over?0:GC.st)).toLocaleString()}
 function gcRound(){var pool=gcPool(),g=document.getElementById("gcgame");g.textContent="";GC.busy=false;if(pool.length<4){g.appendChild(el("p","none","Couldn't load name colors."));return}

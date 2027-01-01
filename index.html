@@ -1000,7 +1000,7 @@ function gcBest(){var l=gLS("gc");GC.best=l.best||0;GC.games=l.games||0;GC.pts=l
 var SHOW_DAILY=true; // EDIT HERE: Daily Guess is HIDDEN for now; set true to bring it back
 var DG_MAX=8,DG_START="2027-01-01"; // EDIT HERE: guesses allowed; DG_START = Daily #1
 var DG_MIN_PLAY=3000; // EDIT HERE: only players with 3000+ min (50 h) of active playtime can be guessed or be the mystery player
-var DG_TOP={"2027-01-01":20}; // EDIT HERE: on these days the mystery player is picked only from the top N by playtime
+var DG_TOP={"2027-01-01":20,"2027-01-02":25}; // EDIT HERE: on these days the mystery player is picked only from the top N by playtime
 var DG={pool:null,ans:null,day:"",guesses:[],done:false,won:false,st:{streak:0,best:0,played:0,wins:0,last:""}};
 function dgAdd(d,n){var t=new Date(d+"T12:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
 function dgNum(d){return Math.round((Date.parse(d+"T12:00:00Z")-Date.parse(DG_START+"T12:00:00Z"))/864e5)+1}

@@ -148,7 +148,7 @@ h1:has(.ost:hover) .onl .tip,h1:has(.ost:focus) .onl .tip,h1:has(.onl:hover) .os
 <div id="rvout"></div></section></div>
 <div class="tp" id="p-games"><div class="hlwrap"><section class="box"><h2 class="gold">Higher or Lower</h2><p class="none hlhow">Does the second player have a higher or lower stat? Every right guess is 1 point; one wrong guess ends the game.</p>
 <div class="hlsc"><span>Streak: <b id="hlst">0</b></span><span>Best: <b id="hlbest">0</b></span><span>Points: <b id="hlpts">0</b></span></div><div id="hlgame"><p class="none">Loading players...</p></div><p class="none hlsave" id="hlsave"></p></section>
-<section class="box hltop"><h2 class="gold">Top Points</h2><p class="none">Total Higher or Lower points, all games added up (logged-in players)</p><div id="hltop"><p class="none">Loading...</p></div></section></div></div>
+<section class="box hltop"><h2 class="gold">Top Streaks</h2><p class="none">Best Higher or Lower streaks (logged-in players)</p><div id="hltop"><p class="none">Loading...</p></div></section></div></div>
 <div class="tp" id="p-tier"><section class="box tbox"><div class="tmodes"><button class="pl tmode" id="tore" type="button">Ore pattern tier list</button><button class="pl tmode" id="tmode" type="button">Player tier list</button></div><h2 class="gold" id="ttl">Name Color Tier List</h2>
 <p class="sub" style="margin-bottom:12px">Click and drag or click name then tier</p>
 <div class="tlop"><div class="cmo"><label for="tun">Username</label><input id="tun" list="pn" maxlength="16" autocomplete="off" placeholder="Steve"></div>
@@ -878,7 +878,7 @@ function acctModal(){var up=false,ov=el("div","amod"),bx=el("section","box"),x=e
 try{ACCT=JSON.parse(localStorage.getItem("acct")||"null")}catch(e){ACCT=null}
 document.getElementById("acct").onclick=function(){if(ACCT){if(confirm("Log out of "+ACCT.name+"?"))acctOut()}else acctModal()};acctBtn();
 // ===== Games: Higher or Lower. Players + stats from the latest daily snapshot (data/snap-DATE.json, written by weekly.py).
-// 1 point per right guess. Points (total over all games), best streak and games played save to your account (acctData().hl = {pts, best, games}) when logged in, else in this browser (localStorage "hl"). Top Points ranks accounts by pts.
+// 1 point per right guess. Points (total over all games), best streak and games played save to your account (acctData().hl = {pts, best, games}) when logged in, else in this browser (localStorage "hl"). Top Streaks ranks accounts by best streak.
 var HL_MIN_PLAY=600; // EDIT HERE: only players with this many minutes (10 h) of active playtime are used
 var HL_STATS=[["play","Playtime",function(v){return Math.round(v/60)},function(v){return v.toLocaleString()+" h"}],["dia","Diamonds"],["mined","Blocks Mined"],["placed","Blocks Placed"],
  ["mobs","Mob Kills"],["deaths","Deaths"],["fish","Fish Caught"],["jumps","Jumps"],["walk","Distance Walked",Math.round,function(v){return v.toLocaleString()+" km"}],
@@ -910,12 +910,12 @@ function hlOver(){HL.over=true;var st=HL.st,nb=st>HL.best;HL.games++;HL.pts+=st;
  o.appendChild(el("div","none",HL.b.name+" has "+hlFmt(hlVal(HL.b,HL.stat),HL.stat)+" "+HL.stat[1].toLowerCase().replace(/^(playtime|distance walked|elytra flown)$/,function(x){return {playtime:"of playtime","distance walked":"walked","elytra flown":"flown with elytra"}[x]})+"."));
  if(nb&&st>0)o.appendChild(el("div","gold","New best!"));var b=el("button","pl","Play again");b.type="button";b.style.marginTop="10px";b.onclick=hlStart;o.appendChild(b);g.appendChild(o);b.focus()}
 function hlStart(){if(!HL.pool||HL.pool.length<3)return;HL.st=0;HL.over=false;hlScore();var pool=HL.pool.filter(hlOk);HL.stat=null;HL.a=pool[Math.floor(Math.random()*pool.length)];var n=hlPick(HL.a);HL.b=n.b;HL.stat=n.s;
- document.getElementById("hlsave").textContent=ACCT?"":"Log in to save your points to your account and get on Top Points.";hlRound()}
+ document.getElementById("hlsave").textContent=ACCT?"":"Log in to save your best streak to your account and get on Top Streaks.";hlRound()}
 function hlBest(){var l=hlLocal();HL.best=l.best||0;HL.games=l.games||0;HL.pts=l.pts||0;hlScore();if(ACCT)acctData().then(function(d){var o=(d&&d.hl)||{};HL.best=o.best||0;HL.games=o.games||0;HL.pts=o.pts||0;hlScore()}).catch(function(){})}
 function hlTop(){var box=document.getElementById("hltop");if(!SB_URL||!SB_KEY){box.closest("section").style.display="none";return}
- sbReq("/rest/v1/accounts?select=mc_name,hl:data->hl").then(function(a){a=(a||[]).filter(function(x){return x.hl&&x.hl.pts>0}).sort(function(x,y){return y.hl.pts-x.hl.pts||y.hl.best-x.hl.best||x.mc_name.localeCompare(y.mc_name)}).slice(0,10);box.textContent="";
-  if(!a.length){box.appendChild(el("p","none","No points yet. Log in and play to be first!"));return}var ol=el("ol");a.forEach(function(x,i){var li=el("li",ACCT&&ACCT.name&&x.mc_name.toLowerCase()==ACCT.name.toLowerCase()?"me":""),im=document.createElement("img");im.alt="";im.src=headURL(x.mc_name,16);im.onerror=function(){im.onerror=null;im.src=headURL("",16)};
-   li.appendChild(el("span","r",(i+1)+"."));li.appendChild(im);li.appendChild(el("span","n",x.mc_name));var sc=el("span","s",x.hl.pts.toLocaleString()+" pts");sc.title="Best streak: "+(x.hl.best||0)+", games: "+(x.hl.games||0);li.appendChild(sc);ol.appendChild(li)});box.appendChild(ol)},function(){box.textContent="";box.appendChild(el("p","none","Couldn't load Top Points."))})}
+ sbReq("/rest/v1/accounts?select=mc_name,hl:data->hl").then(function(a){a=(a||[]).filter(function(x){return x.hl&&x.hl.best>0}).sort(function(x,y){return y.hl.best-x.hl.best||(y.hl.pts||0)-(x.hl.pts||0)||x.mc_name.localeCompare(y.mc_name)}).slice(0,10);box.textContent="";
+  if(!a.length){box.appendChild(el("p","none","No streaks yet. Log in and play to be first!"));return}var ol=el("ol");a.forEach(function(x,i){var li=el("li",ACCT&&ACCT.name&&x.mc_name.toLowerCase()==ACCT.name.toLowerCase()?"me":""),im=document.createElement("img");im.alt="";im.src=headURL(x.mc_name,16);im.onerror=function(){im.onerror=null;im.src=headURL("",16)};
+   li.appendChild(el("span","r",(i+1)+"."));li.appendChild(im);li.appendChild(el("span","n",x.mc_name));var sc=el("span","s",String(x.hl.best));sc.title="Points: "+(x.hl.pts||0).toLocaleString()+", games: "+(x.hl.games||0);li.appendChild(sc);ol.appendChild(li)});box.appendChild(ol)},function(){box.textContent="";box.appendChild(el("p","none","Couldn't load Top Streaks."))})}
 var HL_ON=false;document.querySelector('.tb[data-t="games"]').addEventListener("click",function(){hlBest();hlTop();if(HL_ON)return;HL_ON=true;
  hlLoad().then(hlStart,function(){var g=document.getElementById("hlgame");g.textContent="";g.appendChild(el("p","none","Couldn't load player stats. Try again later."));HL_ON=false})});
 // open a shared link (name colors wait for live data in loadLive)

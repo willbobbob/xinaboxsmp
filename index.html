@@ -75,7 +75,8 @@ select{font:inherit;width:100%;padding:10px;background:#000;color:#fff;border:3p
 .gsw{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.gsw .pl{font-size:1em;padding:6px 12px}.gsw .pl.on{outline:2px solid #FFAA00;outline-offset:-2px}
 .gcname{background:#000;border:2px solid var(--edge);padding:26px 10px;text-align:center;font-size:2.4em;margin-bottom:14px;word-break:break-all;min-height:1.3em}
 .gcopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gcopts button{font:inherit;font-size:1.05em;padding:12px 8px;background:var(--chat);color:var(--txt);border:2px solid #000;cursor:pointer}.gcopts button:hover:not(:disabled){filter:brightness(1.3)}
-.gcopts button.ok{background:#2f8f2f;color:#fff}.gcopts button.bad{background:#a83232;color:#fff}.gcopts button:disabled{cursor:default}.gcans{display:inline-block;background:#000;padding:2px 8px;margin-left:4px}
+.gcopts button.ok{background:#2f8f2f;color:#fff}.gcopts button.bad{background:#a83232;color:#fff}.gcopts button:disabled{cursor:default}.gcfr{text-align:center;margin-top:10px}.gcfake{font:inherit;font-size:.85em;padding:5px 14px;background:var(--chat);color:var(--mute);border:2px solid #000;cursor:pointer}.gcfake:hover:not(:disabled){color:var(--txt)}.gcfake.ok{background:#2f8f2f;color:#fff}.gcfake.bad{background:#a83232;color:#fff}.gcfake:disabled{cursor:default}
+.gcans{display:inline-block;background:#000;padding:2px 8px;margin-left:4px}
 @media(max-width:560px){.gcname{font-size:1.7em;padding:18px 6px}.gcopts{grid-template-columns:1fr}}
 .hlwrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}.hlhow{margin-top:-6px}
 .hlsc{display:flex;gap:24px;font-size:1.1em;margin:10px 0 14px}.hlsc b{color:#FFFF55}
@@ -941,18 +942,29 @@ function gcSig(c){var a=[];[0,4,8].forEach(function(i){a=a.concat(colAt(c.P,i,9)
 function gcPool(){var seen={};return COLORS.filter(function(c){var k=c[0].toLowerCase();if(seen[k]||!c.P||GC_SKIP.test(c[0]))return false;seen[k]=1;return true})}
 function gcText(){return ACCT&&ACCT.name||(u&&u.value.trim())||"Steve"}
 function gcScore(){document.getElementById("gcst").textContent=GC.st;document.getElementById("gcbest").textContent=Math.max(GC.best,GC.st);document.getElementById("gcpts").textContent=(GC.pts+(GC.over?0:GC.st)).toLocaleString()}
+var GC_FAKE=0.15; // EDIT HERE: chance a round shows a made-up color (answer = the small "Fake color" button)
+function gcSigP(P){var a=[];[0,4,8].forEach(function(i){a=a.concat(colAt(P,i,9))});return a}
+function gcDist(a,b){var d=0;for(var i=0;i<a.length;i++)d+=(a[i]-b[i])*(a[i]-b[i]);return d}
+function gcHex(){var h=Math.random()*360,s=.45+Math.random()*.55,l=.3+Math.random()*.45,f=function(n){var k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return hex([f(0),f(8),f(4)])}
+function gcMakeFake(pool){var sigs=pool.map(function(c){return gcSig(c)});for(var t=0;t<300;t++){var k=Math.random(),v=k<.55?gcHex():"g:"+gcHex()+":"+gcHex()+(k>.85?":"+gcHex():""),P=parse(v),s=gcSigP(P);
+  if(sigs.every(function(x){return gcDist(x,s)>6000}))return P}return parse(gcHex())}
 function gcRound(){var pool=gcPool(),g=document.getElementById("gcgame");g.textContent="";GC.busy=false;if(pool.length<4){g.appendChild(el("p","none","Couldn't load name colors."));return}
- var pick=pool.filter(function(c){return GC.recent.indexOf(c[0])<0}),c=pick[Math.floor(Math.random()*pick.length)];GC.c=c;GC.recent.push(c[0]);if(GC.recent.length>Math.min(15,pool.length-4))GC.recent.shift();
- var sc=gcSig(c),others=pool.filter(function(x){return x[0]!=c[0]}).map(function(x){var d=0,sx=gcSig(x);for(var i=0;i<sx.length;i++)d+=(sx[i]-sc[i])*(sx[i]-sc[i]);return {c:x,d:d}}).sort(function(a,b){return a.d-b.d});
- var near=GC.st>=8?8:GC.st>=3?20:others.length,wrong=[],cand=others.slice(0,Math.max(near,3));
- while(wrong.length<3){wrong.push(cand.splice(Math.floor(Math.random()*cand.length),1)[0].c)}
- var opts=wrong.concat([c]).sort(function(){return Math.random()-.5}),nm=el("div","gcname");paint(nm,gcText(),c.P);g.appendChild(nm);
- var w=el("div","gcopts");opts.forEach(function(o){var b=el("button","",o[0]);b.type="button";b.onclick=function(){gcGuess(o,b,w)};w.appendChild(b)});g.appendChild(w)}
-function gcGuess(o,b,w){if(GC.busy)return;GC.busy=true;var ok=o[0]==GC.c[0];[].forEach.call(w.children,function(x){x.disabled=true;if(x.textContent==GC.c[0])x.className="ok"});if(!ok)b.className="bad";
+ GC.fake=GC.st>0&&Math.random()<GC_FAKE;GC.pat=0;var c=null,P;
+ if(GC.fake){P=gcMakeFake(pool)}else{var pick=pool.filter(function(x){return GC.recent.indexOf(x[0])<0});c=pick[Math.floor(Math.random()*pick.length)];GC.recent.push(c[0]);if(GC.recent.length>Math.min(15,pool.length-4))GC.recent.shift();
+  P=c.P;if(isPat(c)){GC.pat=1+Math.floor(Math.random()*pal(c[6]).length);P=parse("pat:"+c[6]+":"+GC.pat)}}
+ GC.c=c;GC.P=P;var sc=gcSigP(P),others=pool.filter(function(x){return !c||x[0]!=c[0]}).map(function(x){return {c:x,d:gcDist(gcSig(x),sc)}}).sort(function(a,b){return a.d-b.d});
+ var need=GC.fake?4:3,near=GC.st>=8?8:GC.st>=3?20:others.length,wrong=[],cand=others.slice(0,Math.max(near,need));
+ while(wrong.length<need){wrong.push(cand.splice(Math.floor(Math.random()*cand.length),1)[0].c)}
+ var opts=(c?wrong.concat([c]):wrong).sort(function(){return Math.random()-.5}),nm=el("div","gcname");paint(nm,gcText(),P);g.appendChild(nm);
+ var w=el("div","gcopts");opts.forEach(function(o){var b=el("button","",o[0]);b.type="button";b.onclick=function(){gcGuess(o,b,w,fb)};w.appendChild(b)});g.appendChild(w);
+ var fr=el("div","gcfr"),fb=el("button","gcfake","Fake color");fb.type="button";fb.onclick=function(){gcGuess(null,fb,w,fb)};fr.appendChild(fb);g.appendChild(fr)}
+function gcGuess(o,b,w,fb){if(GC.busy)return;GC.busy=true;var ok=GC.fake?o===null:!!o&&o[0]==GC.c[0];
+ [].forEach.call(w.children,function(x){x.disabled=true;if(!GC.fake&&x.textContent==GC.c[0])x.className="ok"});fb.disabled=true;if(GC.fake)fb.className="gcfake ok";if(!ok)b.className=(b==fb?"gcfake ":"")+"bad";
  if(ok){GC.st++;gcScore();setTimeout(gcRound,900)}else setTimeout(gcOver,1100)}
 function gcOver(){GC.over=true;var st=GC.st,nb=st>GC.best;GC.games++;GC.pts+=st;if(nb)GC.best=st;var l;try{l=JSON.parse(localStorage.getItem("gc")||"null")||{}}catch(e){l={}}l={pts:(l.pts||0)+st,best:Math.max(l.best||0,st),games:(l.games||0)+1};try{localStorage.setItem("gc",JSON.stringify(l))}catch(e){}
  var sv=document.getElementById("gcsave");if(ACCT){sv.textContent="Saving...";acctData().then(function(d){d=d||{};var o=d.gc||{};d.gc={pts:(o.pts||0)+st,best:Math.max(o.best||0,st),games:(o.games||0)+1};GC.pts=d.gc.pts;GC.best=d.gc.best;GC.games=d.gc.games;return acctSave(d)}).then(function(){sv.textContent="Saved to "+ACCT.name+"'s account.";gcScore();hlTop()},function(){sv.textContent="Couldn't save to your account (saved in this browser)."})}
- var g=document.getElementById("gcgame"),ov=el("div","hlover");ov.appendChild(el("div","","Game over!"));ov.appendChild(el("div","big","Streak: "+st));var it=el("div","none","It was ");var an=el("span","gcans");paint(an,GC.c[0],GC.c.P);it.appendChild(an);ov.appendChild(it);
+ var g=document.getElementById("gcgame"),ov=el("div","hlover");ov.appendChild(el("div","","Game over!"));ov.appendChild(el("div","big","Streak: "+st));var it=el("div","none","It was ");var an=el("span","gcans");
+ if(GC.fake){paint(an,"a fake color",GC.P);it.appendChild(an);it.appendChild(document.createTextNode("!"))}else{paint(an,GC.c[0],GC.P);it.appendChild(an);if(GC.pat)it.appendChild(document.createTextNode(" (pattern #"+GC.pat+")"))}ov.appendChild(it);
  if(nb&&st>0)ov.appendChild(el("div","gold","New best!"));var b=el("button","pl","Play again");b.type="button";b.style.marginTop="10px";b.onclick=gcStart;ov.appendChild(b);g.appendChild(ov);b.focus()}
 function gcStart(){GC.st=0;GC.over=false;GC.recent=[];gcScore();document.getElementById("gcsave").textContent=ACCT?"":"Log in to save your best streak to your account and get on Top Streaks.";gcRound()}
 function gcBest(){var l;try{l=JSON.parse(localStorage.getItem("gc")||"null")||{}}catch(e){l={}}GC.best=l.best||0;GC.games=l.games||0;GC.pts=l.pts||0;gcScore();if(ACCT)acctData().then(function(d){var o=(d&&d.gc)||{};GC.best=o.best||0;GC.games=o.games||0;GC.pts=o.pts||0;gcScore()}).catch(function(){})}

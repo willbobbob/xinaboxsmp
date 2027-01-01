@@ -799,8 +799,8 @@ function rvData(n){return Promise.all([getJ("/players/"+encodeURIComponent(n)),g
    bred:c.animals_bred||0,ench:c.enchant_item||0,chest:c.open_chest||0,trade:c.traded_with_villager||0,craft:ps.items_crafted||0,jump:ps.jumps||c.jump||0,age:P.first_joined?-P.first_joined:null}}})}
 var RVROWS=[["play","Playtime",function(v){return hm(v).replace(/ min$/,"m").replace(" h ","h ")}],["dia","Diamonds"],["colors","Name Colors"],["leg","Legendary+ Colors"],["parts","Particle Effects"],
  ["mined","Blocks Mined"],["mfind","Mining Finds"],["mleg","Legendary Mining Finds"],["fish","Fish Caught"],["ffind","Fishing Finds"],["fleg","Legendary Fishing Finds"],
- ["mobs","Mob Kills"],["pvp","Player Kills"],["deaths","Deaths (fewer wins)",null,1],["walk","Distance Walked",function(v){return fNum(Math.round(v))+" km"}],["fly","Elytra Flown",function(v){return fNum(Math.round(v))+" km"}],
- ["bred","Animals Bred"],["ench","Items Enchanted"],["chest","Chests Opened"],["trade","Villager Trades"],["craft","Items Crafted"],["jump","Jumps"],
+ ["mobs","Mob Kills"],["deaths","Deaths (fewer wins)",null,1],["walk","Distance Walked",function(v){return fNum(Math.round(v))+" km"}],["fly","Elytra Flown",function(v){return fNum(Math.round(v))+" km"}],
+ ["jump","Jumps"],
  ["age","Joined First",function(v,d,o){if(!d.first)return "?";var f=function(t,x){return new Date(t).toLocaleString("en-US",Object.assign({timeZone:"America/New_York"},x))},dd={month:"short",day:"numeric",year:"numeric"};return f(d.first,dd)+(o&&o.first&&f(o.first,dd)==f(d.first,dd)?" "+f(d.first,{hour:"numeric",minute:"2-digit"}):"")}]];
 function rvPlayer(d){var b=el("button","rvp");b.type="button";var im=document.createElement("img");im.alt="";im.src=headURL(d.name,64);im.onerror=function(){im.onerror=null;im.src=headURL("",64)};b.appendChild(im);
  var nm=el("div");nm.appendChild(el("span","",d.name));roleTag(nm,d.name);b.appendChild(nm);if(d.id)b.appendChild(el("div","none rvid","Player ID #"+d.id));b.onclick=function(){showPlayer(d.name)};return b}

@@ -826,7 +826,7 @@ function rvGo(){var a=rva.value.trim(),b=rvb.value.trim();if(!a||!b){rvout.inner
 document.getElementById("rvgo").onclick=rvGo;[rva,rvb].forEach(function(i){i.onkeydown=function(e){if(e.key=="Enter")rvGo()}});
 // ===== Accounts (Supabase): sign up / log in with a Minecraft username + password. Table + rules: supabase/setup.sql =====
 // EDIT HERE: your Supabase project's URL and publishable (anon) key (Project Settings > API). Both are meant to be public. Empty = login hidden.
-var SB_URL="",SB_KEY="";
+var SB_URL="https://rlebsuzhoolmfkkzisvc.supabase.co",SB_KEY="sb_publishable_byc3aIFOfovq9pkucKzY_w_J3ItDN1v";
 // Supabase needs an email, so each username gets a made-up one (no emails are ever sent; turn off "Confirm email" in Supabase).
 var SB_MAIL="@players.xinabox.net",ACCT=null;
 function sbMail(n){n=String(n).trim().toLowerCase();return (/^\./.test(n)?"bedrock-"+n.slice(1).replace(/[^a-z0-9_]/g,"-"):n)+SB_MAIL}

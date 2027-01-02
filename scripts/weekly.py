@@ -295,6 +295,15 @@ def write_json(path, obj):
         json.dump(obj, fh, separators=(",", ":"))
 
 
+def archive(report):
+    """Keep a copy of every published report in data/weekly/<from>.json (+ index.json), so the site can score
+    Player of the Week predictions for past weeks."""
+    os.makedirs(os.path.join("data", "weekly"), exist_ok=True)
+    write_json(os.path.join("data", "weekly", report["from"] + ".json"), report)
+    weeks = sorted(f[:-5] for f in os.listdir(os.path.join("data", "weekly")) if f[:4].isdigit() and f.endswith(".json"))
+    write_json(os.path.join("data", "weekly", "index.json"), {"weeks": weeks})
+
+
 def main():
     t = today()
     sun_file = os.path.join(DATA_DIR, "snap-%s.json" % t.isoformat())
@@ -342,6 +351,7 @@ def main():
             "categories": compute(cur, snaps[base_date], base_date),
         }
         write_json(OUT, report)
+        archive(report)
         print("Published the report for %s to %s." % (report["from"], report["to"]))
     else:
         # Not a publishing day (or no starting snapshot yet): keep the last report as it is.

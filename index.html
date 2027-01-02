@@ -1018,7 +1018,7 @@ function gcStart(){GC.st=0;GC.over=false;GC.recent=[];gcScore();document.getElem
 function gcBest(){var l=gLS("gc");GC.best=l.best||0;GC.games=l.games||0;GC.pts=l.pts||0;gcScore();gSync("gc",function(o,up){GC.best=o.best||0;GC.games=o.games||0;GC.pts=o.pts||0;gcScore();if(up&&GAME=="gc")hlTop()})}
 // ===== Games: Spot the Shade. A name color's name + 4 versions of your username: the real color and 3 shades of it
 // (every letter moved by the same random color shift). The shift gets smaller as the streak grows (SS_LV = [streak, shift]).
-var SHOW_SHADE=false; // EDIT HERE: false hides the game
+var SHOW_SHADE=true; // EDIT HERE: false hides the game
 var SS_LV=[[70,12],[60,15],[50,19],[40,24],[30,30],[20,38],[10,50],[5,65],[0,85]]; // EDIT HERE: smaller shift = harder
 var SS={st:0,best:0,games:0,pts:0,c:null,pat:0,recent:[],busy:false,over:false},SS_ON=false;
 function ssScore(){document.getElementById("ssst").textContent=SS.st;document.getElementById("ssbest").textContent=Math.max(SS.best,SS.st);document.getElementById("sspts").textContent=(SS.pts+(SS.over?0:SS.st)).toLocaleString()}

@@ -1248,12 +1248,15 @@ function hhNear(m){var r=m[0]/255,g=m[1]/255,b=m[2]/255,mx=Math.max(r,g,b),mn=Ma
  if(d){H=mx==r?((g-b)/d)%6:mx==g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}
  var y=0,bd=1e9;for(var k=0;k<HH_ROWS;k++){var dl=Math.abs(90-k*(70/(HH_ROWS-1))-L*100);if(dl<bd){bd=dl;y=k}}
  var x=(S<HH_GRAY||d<.06)?0:1+Math.round(H/(360/HH_COLS))%HH_COLS;return[x,y]}
+// put each color's exact average into the board at its hue/lightness square (hhNear); if another color already took it, the closest free square within 2
+function hhPlace(){var used={};HH.pool.forEach(function(c){var t=hhNear(c.hhm),best=null,bd=1e9;for(var r=0;r<=2&&!best;r++)for(var y=t[1]-r;y<=t[1]+r;y++)for(var x=t[0]-r;x<=t[0]+r;x++){if(y<0||y>=HH_ROWS||x<0||x>HH_COLS||used[x+","+y]||Math.max(Math.abs(x-t[0]),Math.abs(y-t[1]))!=r)continue;var d=hhD(HH.board[y][x],c.hhm);if(d<bd){bd=d;best=[x,y]}}
+ if(!best)best=t;used[best[0]+","+best[1]]=1;HH.board[best[1]][best[0]]=c.hhm.slice();c.hhAt=best})}
 function hhScore(){document.getElementById("hhrd").textContent=Math.min(HH.r+1,HH_ROUNDS)+"/"+HH_ROUNDS;document.getElementById("hhsc").textContent=HH.sc;document.getElementById("hhbest").textContent=HH.best}
 function hhBest(){var l=gLS("hh");HH.best=l.best||0;HH.games=l.games||0;HH.pts=l.pts||0;hhScore();gSync("hh",function(o,up){HH.best=o.best||0;HH.games=o.games||0;HH.pts=o.pts||0;hhScore();if(up&&GAME=="hh")hlTop()})}
 function hhOpen(){hhBest();if(HH.on)return;HH.on=true;waitFor(function(){return COLORS.length>40&&COLORS[0][6]},hhStart)}
-function hhStart(){HH.board=hhBoard();HH.pool=hhPoolMake();HH.r=0;HH.sc=0;HH.over=false;hhScore();document.getElementById("hhsave").textContent=ACCT?"":"Log in to save your best score to your account and get on Top Scores.";hhRound()}
+function hhStart(){HH.board=hhBoard();HH.pool=hhPoolMake();hhPlace();HH.r=0;HH.sc=0;HH.over=false;hhScore();document.getElementById("hhsave").textContent=ACCT?"":"Log in to save your best score to your account and get on Top Scores.";hhRound()}
 function hhRound(){var box=document.getElementById("hhgame"),p=HH.pool.filter(function(c){return HH.recent.indexOf(c[0])<0});if(!p.length)p=HH.pool;HH.c=p[Math.floor(Math.random()*p.length)];HH.recent.push(HH.c[0]);if(HH.recent.length>15)HH.recent.shift();
- HH.tgt=hhNear(HH.c.hhm);HH.pick=null;HH.lock=false;hhScore();box.textContent="";var q=el("div","hhq","Find: ");q.appendChild(el("b","",HH.c[0]));box.appendChild(q);
+ HH.tgt=HH.c.hhAt;HH.pick=null;HH.lock=false;hhScore();box.textContent="";var q=el("div","hhq","Find: ");q.appendChild(el("b","",HH.c[0]));box.appendChild(q);
  var g=el("div","hhb");g.style.gridTemplateColumns="repeat("+(HH_COLS+1)+",minmax(0,1fr))";g.tabIndex=0;g.setAttribute("aria-label","Color board: arrow keys move, Enter locks in");
  HH.board.forEach(function(row,y){row.forEach(function(c,x){var d=el("div","hhs");d.style.background=hex(c);d.dataset.x=x;d.dataset.y=y;g.appendChild(d)})});box.appendChild(g);
  g.onclick=function(e){var d=e.target.closest(".hhs");if(!d||HH.lock)return;hhMove(+d.dataset.x,+d.dataset.y)};

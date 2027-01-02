@@ -975,6 +975,10 @@ function gcPool(){var seen={};return COLORS.filter(function(c){var k=c[0].toLowe
 function gcText(){return ACCT&&ACCT.name||(u&&u.value.trim())||"Steve"}
 function gcScore(){document.getElementById("gcst").textContent=GC.st;document.getElementById("gcbest").textContent=Math.max(GC.best,GC.st);document.getElementById("gcpts").textContent=(GC.pts+(GC.over?0:GC.st)).toLocaleString()}
 var GC_PAIRS=[["Neon Bloom","Light Raspberry"],["Denim","Midnight"]]; // EDIT HERE: look-alikes; when one is the answer, the other is always a choice
+// Sky patterns that touch these palette positions (the pink/purple sunrise and sunset parts) are never rolled (too hard to tell apart)
+var GC_PAT_SKIP={skyname:[[55,67],[203,214]]}; // EDIT HERE: {pattern color id: [[from, to] palette positions]}
+function gcPatRoll(id){var L=pal(id).length,sk=GC_PAT_SKIP[id],n=gcText().length;for(var t=0;t<500;t++){var k=1+Math.floor(Math.random()*L);
+ if(!sk||!Array.from({length:n},function(_,i){return (k-1+i)%L+1}).some(function(x){return sk.some(function(r){return x>=r[0]&&x<=r[1]})}))return k}return k}
 var GC_FAKE=0.15; // EDIT HERE: chance a round shows a made-up color (answer = the small "Fake color" button)
 function gcSigP(P){var a=[];[0,4,8].forEach(function(i){a=a.concat(colAt(P,i,9))});return a}
 function gcDist(a,b){var d=0;for(var i=0;i<a.length;i++)d+=(a[i]-b[i])*(a[i]-b[i]);return d}
@@ -993,7 +997,7 @@ function gcMakeFake(pool){var sigs=pool.map(function(c){return gcSig(c)}),T=0,st
 function gcRound(){var pool=gcPool(),g=document.getElementById("gcgame");g.textContent="";GC.busy=false;if(pool.length<4){g.appendChild(el("p","none","Couldn't load name colors."));return}
  GC.fake=GC.st>0&&Math.random()<GC_FAKE;GC.pat=0;var c=null,P;
  if(GC.fake){P=gcMakeFake(pool)}else{var pick=pool.filter(function(x){return GC.recent.indexOf(x[0])<0});c=pick[Math.floor(Math.random()*pick.length)];GC.recent.push(c[0]);if(GC.recent.length>Math.min(15,pool.length-4))GC.recent.shift();
-  P=c.P;if(isPat(c)){GC.pat=1+Math.floor(Math.random()*pal(c[6]).length);P=parse("pat:"+c[6]+":"+GC.pat)}}
+  P=c.P;if(isPat(c)){GC.pat=gcPatRoll(c[6]);P=parse("pat:"+c[6]+":"+GC.pat)}}
  GC.c=c;GC.P=P;var sc=gcSigP(P),others=pool.filter(function(x){return !c||x[0]!=c[0]}).map(function(x){return {c:x,d:gcDist(gcSig(x),sc)}}).sort(function(a,b){return a.d-b.d});
  var need=GC.fake?4:3,near=others.length;if(!GC.fake)GC_NEAR.some(function(l){if(GC.st>=l[0]){near=l[1];return true}}),wrong=[],cand=others.slice(0,Math.max(near,need));
  while(wrong.length<need){wrong.push(cand.splice(Math.floor(Math.random()*cand.length),1)[0].c)}

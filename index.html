@@ -1248,15 +1248,20 @@ function hhNear(m){var r=m[0]/255,g=m[1]/255,b=m[2]/255,mx=Math.max(r,g,b),mn=Ma
  if(d){H=mx==r?((g-b)/d)%6:mx==g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}
  var y=0,bd=1e9;for(var k=0;k<HH_ROWS;k++){var dl=Math.abs(90-k*(70/(HH_ROWS-1))-L*100);if(dl<bd){bd=dl;y=k}}
  var x=(S<HH_GRAY||d<.06)?0:1+Math.round(H/(360/HH_COLS))%HH_COLS;return[x,y]}
-// put each color's exact average into the board at its hue/lightness square (hhNear); if another color already took it, the closest free square within 2
-function hhPlace(){var used={};HH.pool.forEach(function(c){var t=hhNear(c.hhm),best=null,bd=1e9;for(var r=0;r<=2&&!best;r++)for(var y=t[1]-r;y<=t[1]+r;y++)for(var x=t[0]-r;x<=t[0]+r;x++){if(y<0||y>=HH_ROWS||x<0||x>HH_COLS||used[x+","+y]||Math.max(Math.abs(x-t[0]),Math.abs(y-t[1]))!=r)continue;var d=hhD(HH.board[y][x],c.hhm);if(d<bd){bd=d;best=[x,y]}}
- if(!best)best=t;used[best[0]+","+best[1]]=1;HH.board[best[1]][best[0]]=c.hhm.slice();c.hhAt=best})}
+// a new board each question: the smooth board, bent so the right square is exactly the color's average hex and the squares
+// around it blend toward it (HH_BLEND squares out); HH_DECOYS other spots get a similar bend so the bend itself doesn't give it away
+var HH_BLEND=3,HH_DECOYS=3; // EDIT HERE
+function hhWarp(m,t){var B=hhBoard(),bend=function(x0,y0,dv){for(var y=0;y<HH_ROWS;y++)for(var x=0;x<=HH_COLS;x++){var d=Math.hypot(x-x0,y-y0),w=Math.max(0,1-d/(HH_BLEND+1));if(w>0)B[y][x]=B[y][x].map(function(v,k){return Math.max(0,Math.min(255,Math.round(v+dv[k]*w)))})}};
+ var base=B[t[1]][t[0]],dv=[0,1,2].map(function(k){return m[k]-base[k]}),mag=Math.hypot(dv[0],dv[1],dv[2]);
+ for(var n=0,tries=0;n<HH_DECOYS&&tries<200;tries++){var x=Math.floor(Math.random()*(HH_COLS+1)),y=Math.floor(Math.random()*HH_ROWS);if(Math.max(Math.abs(x-t[0]),Math.abs(y-t[1]))<5)continue;
+  var v=[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1],vm=Math.hypot(v[0],v[1],v[2])||1,sz=Math.max(25,mag)*(.7+Math.random()*.5);bend(x,y,v.map(function(q){return q/vm*sz}));n++}
+ bend(t[0],t[1],dv);B[t[1]][t[0]]=m.slice();return B}
 function hhScore(){document.getElementById("hhrd").textContent=Math.min(HH.r+1,HH_ROUNDS)+"/"+HH_ROUNDS;document.getElementById("hhsc").textContent=HH.sc;document.getElementById("hhbest").textContent=HH.best}
 function hhBest(){var l=gLS("hh");HH.best=l.best||0;HH.games=l.games||0;HH.pts=l.pts||0;hhScore();gSync("hh",function(o,up){HH.best=o.best||0;HH.games=o.games||0;HH.pts=o.pts||0;hhScore();if(up&&GAME=="hh")hlTop()})}
 function hhOpen(){hhBest();if(HH.on)return;HH.on=true;waitFor(function(){return COLORS.length>40&&COLORS[0][6]},hhStart)}
-function hhStart(){HH.board=hhBoard();HH.pool=hhPoolMake();hhPlace();HH.r=0;HH.sc=0;HH.over=false;hhScore();document.getElementById("hhsave").textContent=ACCT?"":"Log in to save your best score to your account and get on Top Scores.";hhRound()}
+function hhStart(){HH.pool=hhPoolMake();HH.r=0;HH.sc=0;HH.over=false;hhScore();document.getElementById("hhsave").textContent=ACCT?"":"Log in to save your best score to your account and get on Top Scores.";hhRound()}
 function hhRound(){var box=document.getElementById("hhgame"),p=HH.pool.filter(function(c){return HH.recent.indexOf(c[0])<0});if(!p.length)p=HH.pool;HH.c=p[Math.floor(Math.random()*p.length)];HH.recent.push(HH.c[0]);if(HH.recent.length>15)HH.recent.shift();
- HH.tgt=HH.c.hhAt;HH.pick=null;HH.lock=false;hhScore();box.textContent="";var q=el("div","hhq","Find: ");q.appendChild(el("b","",HH.c[0]));box.appendChild(q);
+ HH.tgt=hhNear(HH.c.hhm);HH.board=hhWarp(HH.c.hhm,HH.tgt);HH.pick=null;HH.lock=false;hhScore();box.textContent="";var q=el("div","hhq","Find: ");q.appendChild(el("b","",HH.c[0]));box.appendChild(q);
  var g=el("div","hhb");g.style.gridTemplateColumns="repeat("+(HH_COLS+1)+",minmax(0,1fr))";g.tabIndex=0;g.setAttribute("aria-label","Color board: arrow keys move, Enter locks in");
  HH.board.forEach(function(row,y){row.forEach(function(c,x){var d=el("div","hhs");d.style.background=hex(c);d.dataset.x=x;d.dataset.y=y;g.appendChild(d)})});box.appendChild(g);
  g.onclick=function(e){var d=e.target.closest(".hhs");if(!d||HH.lock)return;hhMove(+d.dataset.x,+d.dataset.y)};
